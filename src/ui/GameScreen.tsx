@@ -96,6 +96,12 @@ interface Props {
   winPicture?: Picture;
   /** Bu seviye bir haritayı bitiriyorsa: kazanınca harita ödülü gösterilir */
   winMap?: MapDef;
+  /** "Baştan başla" bedeli (1 can). false = can yok (üst bileşen can panelini açar). Yoksa ücretsiz. */
+  payRestart?(): boolean;
+  /** Tıkanınca elmasla devam (+1 yer): ödenirse true */
+  payContinue?(): boolean;
+  /** Elmasla devam fiyatı (gösterim) */
+  continueGems?: number;
   /** Yarım kalan seviyeden devam (kayıtlı durum) */
   resume?: State;
   /** Seviye durumu değişince kayıt (null = kayıt sil). Yalnızca ray boşken çağrılır. */
@@ -318,6 +324,9 @@ export default function GameScreen(props: Props) {
   };
 
   const restart = () => {
+    // Hamle yapılmış bir denemeyi baştan başlatmak 1 can harcar
+    const played = history.length > 0 || railRef.current.s.launches > 0;
+    if (played && props.payRestart && !props.payRestart()) return;
     const fresh = railFrom(initialState(level));
     railRef.current = fresh;
     setRail(fresh);
@@ -375,6 +384,16 @@ export default function GameScreen(props: Props) {
     usedHelp.current = true;
     update((p) => ({ ...p, rescueAdsToday: { day: today, count: rescueAdsUsed + 1 } }));
     track({ name: 'booster_used', kind: 'extraSlot', source: 'ad' });
+    setRail((cur) => rescue(level, cur));
+  };
+
+  const gemContinueUsed = useRef(false);
+  const rescueByGems = () => {
+    if (gemContinueUsed.current || !props.payContinue) return;
+    if (!props.payContinue()) return;
+    gemContinueUsed.current = true;
+    usedHelp.current = true;
+    track({ name: 'booster_used', kind: 'extraSlot', source: 'gems' });
     setRail((cur) => rescue(level, cur));
   };
 
@@ -646,7 +665,7 @@ export default function GameScreen(props: Props) {
           disabled={s.status !== 'playing'}
           onPress={extraSlot}
         />
-        <Tool icon="↻" label={t('game.restart')} onPress={restart} />
+        <Tool icon="↻" label={props.payRestart ? `${t('game.restart')} ♥1` : t('game.restart')} onPress={restart} />
       </View>
 
       {s.status === 'won' && pops.length === 0 && (
@@ -707,11 +726,14 @@ export default function GameScreen(props: Props) {
           {s.overflow && canRescueAd && (
             <Btn label={t('game.rescueAd')} gold loading={adBusy} onPress={rescueByAd} />
           )}
+          {s.overflow && props.payContinue && !gemContinueUsed.current && (
+            <Btn label={`💎 ${props.continueGems ?? ''} · ${t('game.continueGems')}`} primary onPress={rescueByGems} />
+          )}
           {s.overflow && (
-            <Btn label={t('game.rescueSpend', { cost: boosterLabel('extraSlot') })} primary onPress={rescueBySpend} />
+            <Btn label={t('game.rescueSpend', { cost: boosterLabel('extraSlot') })} primary={!props.payContinue} onPress={rescueBySpend} />
           )}
           <Btn label={t('game.undoCost', { cost: boosterLabel('undo') })} onPress={undo} />
-          <Btn label={t('game.restartFull')} onPress={restart} />
+          <Btn label={props.payRestart ? t('game.restartLife') : t('game.restartFull')} onPress={restart} />
           <TextLink label={t('common.home')} onPress={props.onExit} />
         </Overlay>
       )}

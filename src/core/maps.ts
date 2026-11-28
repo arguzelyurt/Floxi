@@ -3,9 +3,12 @@
 // 400'den sonra oyun sonsuz seviyelerle sürer; haritaların hepsi tamamlanmış görünür.
 
 import { Booster } from './monetization';
+import { CASH_REWARD, mapGems } from './prices';
 
 export interface MapReward {
   coins: number;
+  gems: number;
+  cash: number;
   boosters: Partial<Record<Booster, number>>;
 }
 
@@ -50,7 +53,7 @@ export function rewardFor(i: number): MapReward {
   };
   if (i >= 1) boosters.pick = 1 + Math.floor(i / 4);
   if (i >= 3) boosters.extraSlot = 1 + Math.floor(i / 6);
-  return { coins: 100 + 50 * i + (i === SIZES.length - 1 ? 1000 : 0), boosters };
+  return { coins: 100 + 50 * i + (i === SIZES.length - 1 ? 1000 : 0), gems: mapGems(i), cash: CASH_REWARD.map, boosters };
 }
 
 export const MAPS: MapDef[] = (() => {

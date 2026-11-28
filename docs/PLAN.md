@@ -79,6 +79,20 @@ Not: İlk planda "Süper Flox" (bir rengi tek turda temizle) vardı. Çıkarıld
 - [x] Yerleşim hesapları `src/core/mapLayout.ts` (testli), animasyonlar Animated + native driver, yeni yerel paket yok. "Hareketi azalt" açıksa animasyonlar durur
 - [ ] Telefonda his testi: animasyon akıcılığı, 45 seviyelik haritalarda kaydırma
 
+### Faz 4.6 — Üç para, canlar, sandıklar ve Şans Çarkı (canlılık)
+- [x] Üç para: **Coin** (bol, günlük), **Elmas** (değerli), **Kağıt para** (sandık, çark, özel ürünler). Bütün fiyat ve ödüller `src/core/prices.ts`; cüzdan ve hareket kaydı `src/core/wallet.ts`; kayıt üzerindeki işlemler `src/game/economy.ts`. Kural: para seviye satın almaz. Eski kayıtlara bir kez 20 elmas + 1 kağıt para
+- [x] Elmas kazanılan yerler: harita bitirme (10 + 2 × harita), koleksiyona yeni resim (3), Günlük Mozaik serisinin 7. (5) ve 30. (30) günü, görev sandığı (2), çark, sandık. Kağıt para: her harita (1), görev sandığı (%50), çark, reklam (günde 5 hak: 25 coin ya da 1 kağıt para)
+- [x] Elmasla: tıkanınca devam +1 yer (15, seviye başına 1), 30 dk sınırsız can (20), canları doldur (10), 15 dk coin x2 (25), seri koruyucu (40, en çok 3), takas 10 → 500 coin (tek yön), destansı (60) / efsane (150) kozmetikler, özel ürünler (Altın Saray 200, Kuzey Işıkları 250, Elmas kaide 150)
+- [x] Kağıt parayla: Gümüş (2) ve Altın (5) sandık, çarkı tekrar çevirme (1), Süper güçlendirici paketi (3), özel ürünler (Şekerleme teması 6, Banknot kaide 4). Bronz sandık 400 coin
+- [x] Sandıklar (`src/core/chests.ts`): olasılıklar ekranda; açılış animasyonu (ışınlar, sallanma, kartlar). Şans Çarkı: günde 1 bedava (yerel gün), 8 dilim; ana sayfada dönen çark kutusu + "Bedava!", markette tam çark
+- [x] Canlar (`src/core/lives.ts`): 5 can, her biri 10 dakikada dolar. Seviyeye girmek için en az 1 can; "Baştan başla" (oyunda ya da tıkanınca) 1 can harcar; kazanınca ve çıkınca (seviye kaydedilir) can gitmez. Can paneli: reklamla +1, 300 coin ya da 10 elmasla doldur, 30 dk sınırsız can. Günlük Mozaik cansız
+- [x] Market üç sayfa: Görünüm · Sandık & Çark · Elmas (elmas paketleri, elmasla alınanlar, takas). Üstte üç para hapı
+- [x] Gerçek para: coin paketleri yerine elmas paketleri (`floxi.gems_80/500/1200/2800`), başlangıç paketi 300 elmas + 2.000 coin + 3 kağıt para, destekçiye 500 elmas
+- [x] Ana sayfa canlı: harfleri dalga gibi zıplayan renkli logo, çevresindeki rayda dönen flox'lar, süzülen pikseller, zıplayan vitrin, nefes alan "Oyna" düğmesi (can yoksa sayaç), çark / Günlük Mozaik / koleksiyon kutuları, can ve üç para sayacı
+- [x] Alt bar renkli: her sekmenin kendi rengi ve çizim ikonu (`scripts/make_icons.py`), seçilen ikon zıplar, renkli baloncuk ve kayan çizgi, bekleyen şeyde atan kırmızı ışık
+- [ ] App Store Connect: elmas ürünlerini aç, coin ürünlerini satıştan kaldır (docs/STORE.md)
+- [ ] Telefonda denge ve his testi
+
 ### Faz 4 — Yayın (şu an) · ayrıntı: docs/RELEASE.md
 - [x] Floxi ikonu, adaptif ikon, açılış ekranı
 - [x] Gizlilik politikası + KVKK taslağı (ad/e-posta eksik, herkese açık yapılmalı)

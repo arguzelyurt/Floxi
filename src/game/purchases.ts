@@ -1,7 +1,8 @@
 // Satın alınan ürünün oyuna etkisi. Saf fonksiyon: aynı satın alma kimliği ikinci kez gelirse
 // (iOS yeniden oynatma, geri yükleme) hiçbir şey değişmez.
 
-import { PRODUCTS } from '../core/monetization';
+import { GEM_PACKS, LEGACY_COIN_PACKS, PRODUCTS, STARTER_PACK, SUPPORTER_GEMS } from '../core/monetization';
+import { earn } from '../core/wallet';
 import type { Progress } from './storage';
 
 export type ProductKey = keyof typeof PRODUCTS;
@@ -9,25 +10,20 @@ export type ProductKey = keyof typeof PRODUCTS;
 export const productKeyById = (id: string): ProductKey | undefined =>
   (Object.keys(PRODUCTS) as ProductKey[]).find((k) => PRODUCTS[k].id === id);
 
-const COIN_PACKS: Partial<Record<ProductKey, number>> = {
-  coins500: 500,
-  coins1800: 1800,
-  coins5500: 5500,
-  coins16000: 16000,
-};
-
 export function applyPurchase(p: Progress, productId: string, purchaseId: string, now: number): Progress {
   if (p.processedPurchases.includes(purchaseId)) return p;
   const key = productKeyById(productId);
-  if (!key) return p;
-  const next: Progress = {
+  const legacy = LEGACY_COIN_PACKS[productId];
+  if (!key && !legacy) return p;
+  let next: Progress = {
     ...p,
     boosters: { ...p.boosters },
     ads: { ...p.ads, lastPurchaseAt: now }, // her satın almadan sonra 24 saat geçiş reklamı yok
     processedPurchases: [...p.processedPurchases, purchaseId].slice(-100),
   };
-  const coins = COIN_PACKS[key];
-  if (coins) next.coins += coins;
+  const why = `iap:${productId}`;
+  if (legacy) return earn(next, { coins: legacy }, why, now);
+  if (key && key in GEM_PACKS) return earn(next, { gems: GEM_PACKS[key as keyof typeof GEM_PACKS] }, why, now);
   switch (key) {
     case 'removeAds':
       next.ads.removeAds = true;
@@ -36,11 +32,13 @@ export function applyPurchase(p: Progress, productId: string, purchaseId: string
     case 'supporter':
       next.ads.removeAds = true;
       next.skipRewarded = true;
+      next = earn(next, { gems: SUPPORTER_GEMS }, why, now);
       break;
     case 'starter':
-      next.coins += 800;
-      next.boosters.extraSlot += 3;
-      next.boosters.pick += 3;
+      next = earn(next, { gems: STARTER_PACK.gems, coins: STARTER_PACK.coins, cash: STARTER_PACK.cash }, why, now);
+      next.boosters.extraSlot += STARTER_PACK.boosters.extraSlot;
+      next.boosters.pick += STARTER_PACK.boosters.pick;
+      next.boosters.hint += STARTER_PACK.boosters.hint;
       next.starterBought = true;
       break;
     case 'rescue':

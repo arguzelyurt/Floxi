@@ -5,6 +5,7 @@
 // her gün 3 ürün indirimli (Günün fırsatı, tarihten türetilir), setler %25 indirimli.
 
 import { Booster } from './monetization';
+import type { Money } from './prices';
 import { MAPS } from './maps';
 import { hashSeed, mulberry32, shuffle } from './rng';
 import { Key, t } from '../i18n';
@@ -28,6 +29,8 @@ export interface MarketItem {
   /** Bu harita (indeks) bitince ücretsiz açılır */
   unlockMap?: number;
   desc?: string;
+  /** Özel ürün: yalnız elmas ya da kağıt parayla alınır (coin fiyatı yok, sandıktan çıkmaz) */
+  cost?: Money;
 }
 
 const c = (id: string, name: string, rarity: Rarity, extra: Partial<MarketItem> = {}): MarketItem => ({
@@ -65,6 +68,10 @@ export const MARKET: MarketItem[] = [
   c('theme:buzul', 'Buzul', 'epic', { unlockMap: 8 }),
   c('theme:lav', 'Lav', 'legendary', { unlockMap: 9 }),
   c('theme:galaksi', 'Galaksi', 'legendary', { unlockMap: 15 }),
+  // Özel temalar: yalnız elmas / kağıt para
+  c('theme:altin', 'Altın Saray', 'legendary', { cost: { gems: 200 } }),
+  c('theme:aurora', 'Kuzey Işıkları', 'legendary', { cost: { gems: 250 } }),
+  c('theme:sekerleme', 'Şekerleme', 'epic', { cost: { cash: 6 } }),
 
   // Flox görünümleri
   free('flox:damla', 'Damla'),
@@ -101,6 +108,8 @@ export const MARKET: MarketItem[] = [
   c('pedestal:kristal', 'Kristal', 'rare'),
   c('pedestal:altin', 'Altın', 'epic'),
   c('pedestal:neon', 'Neon', 'legendary'),
+  c('pedestal:elmas', 'Elmas', 'legendary', { cost: { gems: 150 } }),
+  c('pedestal:banknot', 'Banknot', 'epic', { cost: { cash: 4 } }),
 ];
 
 export interface MarketSet {
@@ -156,7 +165,7 @@ export const isEquipped = (w: Wallet, item: MarketItem): boolean =>
   item.kind !== 'booster' && w.cosmetics[item.kind] === item.id;
 
 /** Satılan (coin ile alınabilen) kozmetikler */
-const forSale = (m: MarketItem) => m.kind !== 'booster' && !m.free && m.unlockMap === undefined;
+const forSale = (m: MarketItem) => m.kind !== 'booster' && !m.free && m.unlockMap === undefined && !m.cost;
 
 export interface Deal {
   id: string;
@@ -195,7 +204,7 @@ export function buyItem(w: Wallet, id: string, dateKey?: string): BuyResult {
   const item = itemById(id);
   if (!item) return { ok: false, reason: 'unknown' };
   if (item.kind !== 'booster' && ownsItem(w, item)) return { ok: false, reason: 'owned' };
-  if (item.unlockMap !== undefined) return { ok: false, reason: 'locked' };
+  if (item.unlockMap !== undefined || item.cost) return { ok: false, reason: 'locked' };
   const price = priceFor(item, dateKey);
   if (w.coins < price) return { ok: false, reason: 'coins' };
   const next: Wallet = { ...w, coins: w.coins - price, boosters: { ...w.boosters }, cosmetics: { ...w.cosmetics } };

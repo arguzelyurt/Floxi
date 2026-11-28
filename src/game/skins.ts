@@ -22,6 +22,9 @@ export const THEMES: Record<string, Theme> = {
   'theme:buzul': { bg: '#0E1C26', board: '#0A1620', rail: '#2A5468', railEdge: '#9FDCF2', stop: '#E4F7FF', panel: '#183444' },
   'theme:lav': { bg: '#1A0A06', board: '#120503', rail: '#4A1A0C', railEdge: '#FF6A2A', stop: '#FFC14A', panel: '#331208' },
   'theme:galaksi': { bg: '#0A0818', board: '#05040F', rail: '#24184A', railEdge: '#7A6BFF', stop: '#FFE680', panel: '#1A1438' },
+  'theme:altin': { bg: '#1C1606', board: '#120E03', rail: '#4A3A10', railEdge: '#FFC93C', stop: '#FFF0A8', panel: '#3A2F12' },
+  'theme:aurora': { bg: '#061A1A', board: '#031010', rail: '#123C44', railEdge: '#3DDC97', stop: '#C77DFF', panel: '#0F2E33' },
+  'theme:sekerleme': { bg: '#2A1030', board: '#1C0820', rail: '#5A2266', railEdge: '#FF8FC8', stop: '#9FF0FF', panel: '#3E1748' },
 };
 
 export const themeFor = (id: string): Theme => THEMES[id] ?? THEMES['theme:gece'];
@@ -50,5 +53,7 @@ export const PEDESTALS: Record<string, Pedestal> = {
   'pedestal:kristal': { bg: '#1B3A4E', base: '#9FDCF2', border: '#6FC3E6' },
   'pedestal:altin': { bg: '#3A2F12', base: '#F2C94C', border: '#F2C94C' },
   'pedestal:neon': { bg: '#18112E', base: '#3DF5FF', border: '#B04CFF' },
+  'pedestal:elmas': { bg: '#10304E', base: '#4FA3FF', border: '#CFEAFF' },
+  'pedestal:banknot': { bg: '#173A2A', base: '#3BCE7A', border: '#BDF5D2' },
 };
 export const pedestalFor = (id: string): Pedestal => PEDESTALS[id] ?? PEDESTALS['pedestal:sade'];

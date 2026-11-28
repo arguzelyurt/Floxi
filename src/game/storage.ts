@@ -6,6 +6,8 @@ import { AdState, Booster, initialAdState } from '../core/monetization';
 import type { MissionState } from '../core/missions';
 import { Cosmetics, DEFAULT_COSMETICS } from '../core/market';
 import type { State } from '../core/rules';
+import { initialLives, Lives } from '../core/lives';
+import type { LogEntry } from '../core/wallet';
 import { LangSetting, t } from '../i18n';
 import { hasNativeModule } from '../services/native';
 
@@ -57,6 +59,24 @@ export interface Progress {
   savedLevel: { id: string; s: State } | null;
   /** Saat geri alma hilesine karşı: en son görülen zaman */
   lastSeenAt: number;
+  /** Elmas: değerli para */
+  gems: number;
+  /** Kağıt para: sandık, çark ve özel ürünler */
+  cash: number;
+  /** Para hareketleri (son 200) */
+  walletLog: LogEntry[];
+  /** Canlar: en çok 5, 10 dakikada bir dolar */
+  lives: Lives;
+  /** Süreli güçler: bitiş anları */
+  boosts: { infiniteLivesUntil: number; coinX2Until: number };
+  /** Şans çarkının bedava çevrildiği son yerel gün */
+  wheelDay: string | null;
+  /** Günlük Mozaik seri koruyucu sayısı */
+  streakShield: number;
+  /** Reklamla para: bugünkü sayı */
+  adMoney: { day: string; count: number };
+  /** Ekonomi sürümü (eski kayıt taşıması bir kez yapılsın) */
+  economyV: number;
 }
 
 const KEY = 'floxi.progress.v1';
@@ -89,6 +109,15 @@ export const defaultProgress = (): Progress => ({
   mapsClaimed: [],
   savedLevel: null,
   lastSeenAt: Date.now(),
+  gems: 20,
+  cash: 1,
+  walletLog: [],
+  lives: initialLives(Date.now()),
+  boosts: { infiniteLivesUntil: 0, coinX2Until: 0 },
+  wheelDay: null,
+  streakShield: 0,
+  adMoney: { day: '', count: 0 },
+  economyV: 1,
 });
 
 interface Backend {
@@ -146,6 +175,20 @@ export async function loadProgress(): Promise<Progress> {
     if (!(p.speed in SPEED_MS)) p.speed = 'normal';
     if (!['auto', 'tr', 'en'].includes(p.lang)) p.lang = 'auto';
     p.ads = { ...initialAdState(todayUTC()), ...saved.ads, firstSession: !saved.ads };
+    // Üç paralı ekonomi: eski kayıtlara hoş geldin hediyesi (20 elmas + 1 kağıt para) bir kez
+    if (!saved.economyV) {
+      p.gems = 20;
+      p.cash = 1;
+      p.economyV = 1;
+    }
+    const num = (v: unknown, def: number) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : def);
+    p.gems = num(p.gems, 0);
+    p.cash = num(p.cash, 0);
+    if (!Array.isArray(p.walletLog)) p.walletLog = [];
+    if (!p.lives || !Number.isFinite(p.lives.count) || !Number.isFinite(p.lives.since)) p.lives = initialLives(Date.now());
+    p.boosts = { ...d.boosts, ...saved.boosts };
+    if (!p.adMoney || typeof p.adMoney.day !== 'string') p.adMoney = d.adMoney;
+    p.streakShield = num(p.streakShield, 0);
     return p;
   } catch {
     return defaultProgress();

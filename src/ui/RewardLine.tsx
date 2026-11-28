@@ -14,6 +14,16 @@ export default function RewardLine({ reward, dim }: { reward: MapReward; dim?: b
       <View style={styles.chip}>
         <Text style={[styles.text, { color: UI.gold }]}>● {reward.coins}</Text>
       </View>
+      {reward.gems > 0 && (
+        <View style={styles.chip}>
+          <Text style={[styles.text, { color: '#9FD0FF' }]}>💎 {reward.gems}</Text>
+        </View>
+      )}
+      {reward.cash > 0 && (
+        <View style={styles.chip}>
+          <Text style={[styles.text, { color: '#8FF0B4' }]}>💵 {reward.cash}</Text>
+        </View>
+      )}
       {ORDER.filter((k) => reward.boosters[k]).map((k) => (
         <View key={k} style={styles.chip}>
           <Text style={styles.text}>

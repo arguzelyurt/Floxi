@@ -61,6 +61,33 @@ import DailyScreen from './src/ui/DailyScreen';
 import SettingsScreen from './src/ui/SettingsScreen';
 import TabBar, { Tab } from './src/ui/TabBar';
 import { buyItem, buySet, equipItem, Wallet } from './src/core/market';
+import { freeSpinReady } from './src/core/chests';
+import { GEM_COST, GEM_REWARD, CASH_REWARD, Currency } from './src/core/prices';
+import { localDay } from './src/core/time';
+import { earn } from './src/core/wallet';
+import {
+  adMoneyLeft,
+  buyBoost,
+  buyCashPack,
+  buyItemWithMoney,
+  buyShield,
+  canStartLevel,
+  grantAdMoney,
+  levelCoins,
+  openChest,
+  payContinue,
+  payRestart,
+  spin,
+  streakAfterDaily,
+  tradeGems,
+} from './src/game/economy';
+import { starterOfferActive } from './src/game/purchases';
+import { MarketPage } from './src/ui/MarketScreen';
+import { LivesPanel } from './src/ui/money';
+import { Wheel } from './src/ui/Fortune';
+import ChestOpen from './src/ui/ChestOpen';
+import type { Reward } from './src/core/chests';
+import Sheet from './src/ui/Sheet';
 
 type Screen =
   | { kind: 'tabs' }
@@ -74,6 +101,10 @@ export default function App() {
   const [shopOpen, setShopOpen] = useState(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'tabs' });
   const [tab, setTab] = useState<Tab>('home');
+  const [marketPage, setMarketPage] = useState<MarketPage>('looks');
+  const [livesOpen, setLivesOpen] = useState(false);
+  const [wheelOpen, setWheelOpen] = useState(false);
+  const [wheelReward, setWheelReward] = useState<Reward | null>(null);
   const [, setAdsTick] = useState(0); // izin formu sonrası "gizlilik tercihleri" düğmesi için
   const progressRef = useRef<Progress | null>(null);
   progressRef.current = progress;
@@ -188,7 +219,9 @@ export default function App() {
         ...p,
         level: nextLevel,
         starterOfferAt,
-        coins: p.coins + coinsForLevel(r.stars, !!level.hard),
+        coins: p.coins + levelCoins(p, coinsForLevel(r.stars, !!level.hard), trustedNow(p)),
+        // Koleksiyona yeni resim girince elmas
+        gems: p.gems + (winPicture && !(p.stars[level.id] ?? 0) ? GEM_REWARD.newPicture : 0),
         piggy: piggyAfterLevel(p.piggy, p.level),
         stars: { ...p.stars, [level.id]: Math.max(r.stars, p.stars[level.id] ?? 0) },
         ads: onLevelWon(p.ads),
@@ -201,7 +234,7 @@ export default function App() {
         }),
         };
       }),
-    [update, level, n],
+    [update, level, n, winPicture],
   );
 
   /** Günlük ödül yalnızca günün ilk bitirişinde; her 7 günlük seride bonus. */
@@ -218,12 +251,16 @@ export default function App() {
   const onDailyWin = useCallback(
     (key: string, r: WinResult) => {
       const coins = dailyCoins(key);
-      update((p) => ({
+      update((p) => {
+        const st = streakAfterDaily(p, key);
+        return {
         ...p,
         coins: p.coins + coins,
+        gems: p.gems + st.gems,
+        streakShield: p.streakShield - st.shields,
         daily: {
           lastDoneKey: key,
-          streak: nextStreak(p.daily.lastDoneKey, p.daily.streak, key),
+          streak: p.daily.lastDoneKey === key ? p.daily.streak : st.streak,
           stars: { ...p.daily.stars, [key]: Math.max(r.stars, p.daily.stars[key] ?? 0) },
         },
         missions: applyWin(ensureMissions(p.missions, todayUTC()), {
@@ -233,7 +270,8 @@ export default function App() {
           isDaily: true,
           hard: true,
         }),
-      }));
+        };
+      });
     },
     [update, dailyCoins],
   );
@@ -252,12 +290,16 @@ export default function App() {
       update((p) => {
         const m = ensureMissions(p.missions, todayUTC());
         if (!m.claimed.every(Boolean) || m.chestClaimed) return p;
-        return {
-          ...p,
-          coins: p.coins + MISSION_CHEST.coins,
-          boosters: { ...p.boosters, hint: p.boosters.hint + MISSION_CHEST.hint },
-          missions: { ...m, chestClaimed: true },
-        };
+        const cash = Math.random() * 100 < CASH_REWARD.missionChestPct ? 1 : 0;
+        return earn(
+          {
+            ...p,
+            boosters: { ...p.boosters, hint: p.boosters.hint + MISSION_CHEST.hint },
+            missions: { ...m, chestClaimed: true },
+          },
+          { coins: MISSION_CHEST.coins, gems: GEM_REWARD.missionChest, cash },
+          'missions:chest',
+        );
       }),
     [update],
   );
@@ -334,6 +376,61 @@ export default function App() {
     [update],
   );
 
+  /** Seviyeye gir: can yoksa (sınırsız can da yoksa) can paneli açılır */
+  const startLevel = useCallback((next: Screen) => {
+    const p = progressRef.current;
+    if (!p) return;
+    if (!canStartLevel(p, trustedNow(p))) {
+      setLivesOpen(true);
+      return;
+    }
+    setScreen(next);
+  }, []);
+
+  /** "Baştan başla": 1 can. Can yoksa can paneli açılır. */
+  const onPayRestart = useCallback((): boolean => {
+    const p = progressRef.current;
+    if (!p) return false;
+    const paid = payRestart(p, trustedNow(p));
+    if (!paid) {
+      setLivesOpen(true);
+      return false;
+    }
+    update(() => paid);
+    return true;
+  }, [update]);
+
+  /** Tıkanınca elmasla devam; elmas yetmezse Elmas sayfası */
+  const onPayContinue = useCallback((): boolean => {
+    const p = progressRef.current;
+    if (!p) return false;
+    const paid = payContinue(p);
+    if (!paid) {
+      setShopOpen(true);
+      return false;
+    }
+    update(() => paid);
+    return true;
+  }, [update]);
+
+  /** Para hapına dokununca ilgili market sayfası */
+  const goMoney = useCallback((k: Currency) => {
+    setScreen({ kind: 'tabs' });
+    setTab('market');
+    setMarketPage(k === 'cash' ? 'chests' : 'gems');
+  }, []);
+
+  /** Aynı rastgele sonucu ekrana ve kayda yazmak için: hesap bir kez yapılır, kayda sonuç işlenir */
+  const runEconomy = useCallback(<T,>(fn: (p: Progress) => { p: Progress; out: T } | null): T | null => {
+    const p = progressRef.current;
+    if (!p) return null;
+    const r = fn(p);
+    if (!r) return null;
+    progressRef.current = r.p;
+    update(() => r.p);
+    return r.out;
+  }, [update]);
+
   const todayMissions = progress ? ensureMissions(progress.missions, todayUTC()) : null;
   const missionsClaimable =
     !!todayMissions &&
@@ -369,7 +466,13 @@ export default function App() {
       }
     }
     update((cur) => ({ ...cur, ads: after }));
-    setScreen({ kind: 'level', n: Math.max(progressRef.current?.level ?? playedN + 1, playedN + 1) });
+    const cur = progressRef.current;
+    if (cur && !canStartLevel(cur, trustedNow(cur))) {
+      setScreen({ kind: 'tabs' });
+      setLivesOpen(true);
+      return;
+    }
+    setScreen({ kind: 'level', n: Math.max(cur?.level ?? playedN + 1, playedN + 1) });
   }, [update]);
 
   return (
@@ -393,7 +496,10 @@ export default function App() {
                     <HomeScreen
                       progress={progress}
                       todayKey={today}
-                      onPlay={() => setScreen({ kind: 'level', n: progress.level })}
+                      onPlay={() => startLevel({ kind: 'level', n: progress.level })}
+                      onMoney={goMoney}
+                      onLives={() => setLivesOpen(true)}
+                      onWheel={() => setWheelOpen(true)}
                       onDaily={() => setTab('daily')}
                       onAlbum={() => setTab('album')}
                       onMaps={() => setScreen({ kind: 'maps' })}
@@ -414,10 +520,54 @@ export default function App() {
                   {tab === 'market' && (
                     <MarketScreen
                       wallet={walletOf(progress)}
+                      money={progress}
+                      page={marketPage}
+                      onPage={setMarketPage}
                       dateKey={todayUTC()}
                       onBuy={marketBuy}
                       onEquip={marketEquip}
+                      onBuyMoney={(id) => update((p) => buyItemWithMoney(p, id) ?? p)}
                       onOpenShop={() => money.openShop()}
+                      chests={{
+                        money: progress,
+                        wheelFree: freeSpinReady(progress.wheelDay, localDay(trustedNow(progress))),
+                        onChest: (kind) => runEconomy((p) => {
+                          const r = openChest(p, kind);
+                          return r && { p: r.p, out: r.reward };
+                        }),
+                        onSpin: () => runEconomy((p) => {
+                          const r = spin(p, localDay(trustedNow(p)));
+                          return r && { p: r.p, out: r.index };
+                        }),
+                        onCashPack: () => !!runEconomy((p) => {
+                          const r = buyCashPack(p);
+                          return r && { p: r, out: true };
+                        }),
+                        adLeft: adMoneyLeft(progress, localDay(trustedNow(progress))),
+                        adAvailable: money.rewardedAvailable(),
+                        onAdMoney: async (kind) => {
+                          const ok = await money.watchAd(`money_${kind}`);
+                          if (ok) update((p) => grantAdMoney(p, kind, localDay(trustedNow(p))) ?? p);
+                          return ok;
+                        },
+                        onNeed: (k) => setMarketPage(k === 'cash' ? 'chests' : 'gems'),
+                      }}
+                      gems={{
+                        money: progress,
+                        now: Date.now(),
+                        starter: starterOfferActive(progress, Date.now()),
+                        boosts: progress.boosts,
+                        shields: progress.streakShield,
+                        storeReady: Iap.iapAvailable(),
+                        onIap: buy,
+                        onGem: (kind) =>
+                          !!runEconomy((p) => {
+                            const now = trustedNow(p);
+                            const r =
+                              kind === 'trade' ? tradeGems(p) : kind === 'shield' ? buyShield(p) : buyBoost(p, kind, now);
+                            return r && { p: r, out: true };
+                          }),
+                      }}
                     />
                   )}
                   {tab === 'album' && (
@@ -442,6 +592,7 @@ export default function App() {
                   onTab={setTab}
                   dots={{
                     daily: progress.daily.lastDoneKey !== today,
+                    market: freeSpinReady(progress.wheelDay, localDay(trustedNow(progress))),
                     home: missionsClaimable,
                   }}
                 />
@@ -462,7 +613,7 @@ export default function App() {
                 index={screen.index}
                 onBack={() => setScreen({ kind: 'maps' })}
                 onShop={() => money.openShop()}
-                onPlay={(lv, replay) => setScreen({ kind: 'level', n: lv, replay, from: screen.index })}
+                onPlay={(lv, replay) => startLevel({ kind: 'level', n: lv, replay, from: screen.index })}
                 onClaim={(i) => update((p) => grantMapReward(p, i))}
               />
             )}
@@ -475,7 +626,10 @@ export default function App() {
                 progress={progress}
                 update={update}
                 money={money}
-                coinsFor={(stars) => (screen.replay ? 0 : coinsForLevel(stars, !!level.hard))}
+                coinsFor={(stars) => (screen.replay ? 0 : levelCoins(progress, coinsForLevel(stars, !!level.hard), Date.now()))}
+                payRestart={onPayRestart}
+                payContinue={onPayContinue}
+                continueGems={GEM_COST.continue}
                 onWin={onLevelWin}
                 winPicture={screen.replay ? undefined : winPicture}
                 winMap={screen.replay ? undefined : winMap}
@@ -507,6 +661,52 @@ export default function App() {
                 extraWinAction={{ label: t('daily.share'), onPress: (r) => shareDaily(screen.key, r) }}
               />
             )}
+            <Sheet visible={livesOpen} onClose={() => setLivesOpen(false)}>
+              <LivesPanel
+                progress={progress}
+                update={update}
+                adAvailable={money.rewardedAvailable()}
+                watchAd={() => money.watchAd('life')}
+                onNeed={(k) => {
+                  setLivesOpen(false);
+                  if (k === 'gems') setShopOpen(true);
+                  else goMoney(k);
+                }}
+                onClose={() => setLivesOpen(false)}
+                onPlay={
+                  screen.kind === 'tabs'
+                    ? () => {
+                        setLivesOpen(false);
+                        startLevel({ kind: 'level', n: progress.level });
+                      }
+                    : undefined
+                }
+              />
+            </Sheet>
+            <Sheet visible={wheelOpen} onClose={() => setWheelOpen(false)}>
+              <Wheel
+                compact
+                size={230}
+                free={freeSpinReady(progress.wheelDay, localDay(trustedNow(progress)))}
+                cash={progress.cash}
+                onSpin={() =>
+                  runEconomy((p) => {
+                    const r = spin(p, localDay(trustedNow(p)));
+                    return r && { p: r.p, out: r.index };
+                  })
+                }
+                onNeed={() => {
+                  setWheelOpen(false);
+                  goMoney('cash');
+                }}
+                onReward={(r) => {
+                  setWheelOpen(false);
+                  // Pencere kapanırken ikinci pencere açılmasın (iOS): kısa bir bekleme
+                  setTimeout(() => setWheelReward(r), 350);
+                }}
+              />
+            </Sheet>
+            {wheelReward && <ChestOpen look="wheel" title={t('wheel.title').toLocaleUpperCase()} reward={wheelReward} onClose={() => setWheelReward(null)} />}
             <ShopSheet
               visible={shopOpen}
               progress={progress}

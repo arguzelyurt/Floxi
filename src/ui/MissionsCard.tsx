@@ -1,3 +1,4 @@
+import { GEM_REWARD } from '../core/prices';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
@@ -62,7 +63,7 @@ export default function MissionsCard({ state, onClaim, onClaimChest }: Props) {
           style={[styles.chest, chestReady && styles.chestReady]}
         >
           <Text style={[styles.chestText, chestReady && { color: UI.bg }]}>
-            {t('missions.chest', { coins: MISSION_CHEST.coins, hint: MISSION_CHEST.hint })}
+            {t('missions.chest', { coins: MISSION_CHEST.coins, hint: MISSION_CHEST.hint, gems: GEM_REWARD.missionChest })}
             {chestReady ? t('missions.open') : ''}
           </Text>
         </Pressable>

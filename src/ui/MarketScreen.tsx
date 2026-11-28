@@ -28,13 +28,25 @@ import { Key, t } from '../i18n';
 import { COLORS, UI } from '../game/palette';
 import { cellStyleFor, floxStyleFor, pedestalFor, popStyleFor, themeFor, trailStyleFor } from '../game/skins';
 import { FloxView, Pixel, PopView, TrailDot } from './GameScreen';
-import { TabHeader } from './kit';
+import { ChestsPage, GemsPage } from './Fortune';
+import { enough, MoneyBar, Money3, PriceTag } from './money';
+import { gemPriceFor, Currency } from '../core/prices';
 import { mapName } from './MapsScreen';
 import PixelArt from './PixelArt';
 import { BOOSTER_ICON } from './RewardLine';
 
+export type MarketPage = 'looks' | 'chests' | 'gems';
+const PAGES: MarketPage[] = ['looks', 'chests', 'gems'];
+
 interface Props {
   wallet: Wallet;
+  money: Money3;
+  page: MarketPage;
+  onPage(p: MarketPage): void;
+  /** Kozmetiği elmas / kağıt parayla al (destansı ve efsane için elmas seçeneği, özel ürünler) */
+  onBuyMoney(id: string): void;
+  chests: React.ComponentProps<typeof ChestsPage>;
+  gems: React.ComponentProps<typeof GemsPage>;
   /** Günün fırsatı için bugünün anahtarı (YYYY-MM-DD) */
   dateKey: string;
   onBuy(id: string): void;
@@ -72,7 +84,7 @@ function untilReset(): { h: number; m: number } {
   return { h: Math.floor(mins / 60), m: mins % 60 };
 }
 
-export default function MarketScreen({ wallet, dateKey, onBuy, onEquip, onOpenShop }: Props) {
+export default function MarketScreen({ wallet, money, page, onPage, onBuyMoney, chests, gems, dateKey, onBuy, onEquip }: Props) {
   const { width } = useWindowDimensions();
   const [tab, setTab] = useState<Tab>('theme');
   const [detail, setDetail] = useState<MarketItem | null>(null);
@@ -82,12 +94,43 @@ export default function MarketScreen({ wallet, dateKey, onBuy, onEquip, onOpenSh
   const cardW = Math.floor((width - 24 * 2 - 12) / 2);
   const tileW = Math.floor((width - 24 * 2 - 16 * 2 - 10 * 2) / 3);
 
+  // Coin yetmezse Elmas sayfasına (takas ve paketler)
+  const onOpenShop = () => onPage('gems');
   const buy = (item: MarketItem) => (wallet.coins >= priceFor(item, dateKey) ? onBuy(item.id) : onOpenShop());
+  const buyMoney = (item: MarketItem) => {
+    const cost = item.cost ?? { gems: gemPriceFor(item) ?? 0 };
+    if (enough(money, cost)) return onBuyMoney(item.id);
+    onPage(cost.cash ? 'chests' : 'gems');
+  };
+  const nav = (k: Currency) => onPage(k === 'cash' ? 'chests' : 'gems');
 
   return (
     <View style={{ flex: 1 }}>
-      <TabHeader title={t('market.title')} coins={wallet.coins} onCoins={onOpenShop} />
+      <View style={styles.head}>
+        <Text style={styles.title}>{t('market.title')}</Text>
+        <MoneyBar money={money} small onPress={nav} />
+      </View>
+      <View style={styles.pages}>
+        {PAGES.map((k) => (
+          <Pressable key={k} onPress={() => onPage(k)} style={[styles.page, page === k && styles.pageOn]} accessibilityRole="tab">
+            <Text style={[styles.pageText, page === k && { color: UI.bg }]} numberOfLines={1}>
+              {t(`market.page.${k}` as Key)}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
 
+      {page === 'chests' && (
+        <ScrollView contentContainerStyle={styles.list}>
+          <ChestsPage {...chests} />
+        </ScrollView>
+      )}
+      {page === 'gems' && (
+        <ScrollView contentContainerStyle={styles.list}>
+          <GemsPage {...gems} />
+        </ScrollView>
+      )}
+      {page === 'looks' && (
       <ScrollView contentContainerStyle={styles.list}>
         <View style={styles.colRow}>
           <Text style={styles.colText}>{t('market.collection', { a: col.owned, b: col.total })}</Text>
@@ -187,13 +230,14 @@ export default function MarketScreen({ wallet, dateKey, onBuy, onEquip, onOpenSh
                     {itemName(item)}
                   </Text>
                   {!item.free && <Text style={[styles.rarity, { color: rc }]}>{rarityName(item.rarity ?? 'common')}</Text>}
-                  <Action wallet={wallet} item={item} dateKey={dateKey} onBuy={() => buy(item)} onEquip={() => onEquip(item.id)} />
+                  <Action wallet={wallet} money={money} item={item} dateKey={dateKey} onBuy={() => buy(item)} onBuyMoney={() => buyMoney(item)} onEquip={() => onEquip(item.id)} />
                 </Pressable>
               );
             })}
           </View>
         )}
       </ScrollView>
+      )}
 
       <Modal visible={!!detail} transparent animationType="fade" onRequestClose={() => setDetail(null)}>
         <Pressable style={styles.backdrop} onPress={() => setDetail(null)}>
@@ -209,6 +253,8 @@ export default function MarketScreen({ wallet, dateKey, onBuy, onEquip, onOpenSh
               <View style={{ alignSelf: 'stretch', marginTop: 12 }}>
                 <Action
                   wallet={wallet}
+                  money={money}
+                  onBuyMoney={() => buyMoney(detail)}
                   item={detail}
                   dateKey={dateKey}
                   wide
@@ -236,7 +282,16 @@ function PriceBtn({ price, affordable, onPress, wide }: { price: number; afforda
 }
 
 /** Kartın alt düğmesi: Kullanılıyor / Kullan / harita kilidi / fiyat */
-function Action(props: { wallet: Wallet; item: MarketItem; dateKey: string; wide?: boolean; onBuy(): void; onEquip(): void }) {
+function Action(props: {
+  wallet: Wallet;
+  money: Money3;
+  item: MarketItem;
+  dateKey: string;
+  wide?: boolean;
+  onBuy(): void;
+  onBuyMoney(): void;
+  onEquip(): void;
+}) {
   const { wallet, item, wide } = props;
   const st = itemState(wallet, item);
   if (st.equipped) return <Text style={[styles.using, wide && styles.btnWide]}>{t('market.using')}</Text>;
@@ -252,7 +307,24 @@ function Action(props: { wallet: Wallet; item: MarketItem; dateKey: string; wide
         🔒 {t('market.locked', { map: mapName(MAPS[item.unlockMap!].key) })}
       </Text>
     );
+  if (item.cost)
+    return (
+      <Pressable onPress={props.onBuyMoney} style={[{ marginTop: 4 }, wide && styles.btnWide]} accessibilityRole="button">
+        <PriceTag cost={item.cost} dim={!enough(props.money, item.cost)} />
+      </Pressable>
+    );
   const price = priceFor(item, props.dateKey);
+  const gems = gemPriceFor(item);
+  if (gems)
+    return (
+      <View style={[{ gap: 4 }, wide && { alignSelf: 'stretch' }]}>
+        <PriceBtn price={price} affordable={wallet.coins >= price} onPress={props.onBuy} wide={wide} />
+        <Pressable onPress={props.onBuyMoney} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center' }}>
+          <Text style={styles.or}>{t('market.orGems')}</Text>
+          <PriceTag cost={{ gems }} dim={props.money.gems < gems} />
+        </Pressable>
+      </View>
+    );
   return <PriceBtn price={price} affordable={wallet.coins >= price} onPress={props.onBuy} wide={wide} />;
 }
 
@@ -439,6 +511,13 @@ const styles = StyleSheet.create({
   dealPrice: { color: UI.gold, fontSize: 14, fontWeight: '900' },
   dealOwned: { color: UI.accent, fontSize: 13, fontWeight: '800' },
   oldPrice: { color: UI.dim, textDecorationLine: 'line-through', fontWeight: '600' },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 12, gap: 8 },
+  title: { color: UI.text, fontSize: 28, fontWeight: '900', flexShrink: 1 },
+  pages: { flexDirection: 'row', gap: 6, paddingHorizontal: 20, paddingTop: 10 },
+  page: { flex: 1, minHeight: 44, borderRadius: 14, backgroundColor: UI.bg2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  pageOn: { backgroundColor: UI.gold },
+  pageText: { color: UI.text, fontWeight: '900', fontSize: 14 },
+  or: { color: UI.dim, fontSize: 12, fontWeight: '800' },
   tabs: { gap: 6, paddingVertical: 2 },
   tab: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 14, backgroundColor: UI.bg2 },
   tabOn: { backgroundColor: UI.accent },

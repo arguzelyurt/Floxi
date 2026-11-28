@@ -61,6 +61,19 @@ export const ECONOMY = {
   starterUnlockLevel: 15,
 } as const;
 
+/** Artık satılmayan coin ürünleri: yarım kalmış bir satın alma gelirse yine işlenir */
+export const LEGACY_COIN_PACKS: Record<string, number> = {
+  'floxi.coins_500': 500,
+  'floxi.coins_1800': 1800,
+  'floxi.coins_5500': 5500,
+  'floxi.coins_16000': 16000,
+};
+
+/** Elmas paketleri (gerçek para). Coin ve kağıt para doğrudan satılmaz, oyunda kazanılır ya da takasla alınır. */
+export const GEM_PACKS = { gems80: 80, gems500: 500, gems1200: 1200, gems2800: 2800 } as const;
+export const STARTER_PACK = { gems: 300, coins: 2000, cash: 3, boosters: { extraSlot: 3, pick: 3, hint: 3 } } as const;
+export const SUPPORTER_GEMS = 500;
+
 export type Booster = keyof typeof ECONOMY.prices;
 
 /** Güçlendiricinin ekranda görünen adı (dile göre) */
@@ -156,8 +169,8 @@ export const PRODUCTS = {
   starter: { id: 'floxi.starter_pack', type: 'consumable', usd: 1.99 },
   rescue: { id: 'floxi.rescue', type: 'consumable', usd: 0.99 },
   piggy: { id: 'floxi.piggy_bank', type: 'consumable', usd: 2.99 },
-  coins500: { id: 'floxi.coins_500', type: 'consumable', usd: 0.99 },
-  coins1800: { id: 'floxi.coins_1800', type: 'consumable', usd: 2.99 },
-  coins5500: { id: 'floxi.coins_5500', type: 'consumable', usd: 7.99 },
-  coins16000: { id: 'floxi.coins_16000', type: 'consumable', usd: 19.99 },
+  gems80: { id: 'floxi.gems_80', type: 'consumable', usd: 0.99 },
+  gems500: { id: 'floxi.gems_500', type: 'consumable', usd: 4.99 },
+  gems1200: { id: 'floxi.gems_1200', type: 'consumable', usd: 9.99 },
+  gems2800: { id: 'floxi.gems_2800', type: 'consumable', usd: 19.99 },
 } as const;

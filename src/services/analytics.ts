@@ -8,7 +8,7 @@ export type AnalyticsEvent =
   | { name: 'level_start'; level: number | string; hard: boolean }
   | { name: 'level_complete'; level: number | string; launches: number; parked: number; stars: number }
   | { name: 'level_stuck'; level: number | string; launches: number; overflow: boolean }
-  | { name: 'booster_used'; kind: Booster; source: 'inventory' | 'coins' | 'ad' }
+  | { name: 'booster_used'; kind: Booster; source: 'inventory' | 'coins' | 'ad' | 'gems' }
   | { name: 'ad_shown'; type: 'interstitial' | 'rewarded'; placement: string }
   | { name: 'iap_offer_shown'; product: string; placement: string }
   | { name: 'iap_purchase'; product: string }

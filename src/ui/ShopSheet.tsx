@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ECONOMY, PRODUCTS } from '../core/monetization';
+import { ECONOMY, GEM_PACKS, PRODUCTS, STARTER_PACK, SUPPORTER_GEMS } from '../core/monetization';
 import { UI } from '../game/palette';
 import { ProductKey, starterOfferActive, STARTER_WINDOW_MS } from '../game/purchases';
 import { Progress } from '../game/storage';
@@ -16,11 +16,11 @@ interface Props {
   onRestore(): void;
 }
 
-const COIN_ROWS: { key: ProductKey; amount: number; note?: 'shop.more20' | 'shop.more40' | 'shop.best' }[] = [
-  { key: 'coins500', amount: 500 },
-  { key: 'coins1800', amount: 1800, note: 'shop.more20' },
-  { key: 'coins5500', amount: 5500, note: 'shop.more40' },
-  { key: 'coins16000', amount: 16000, note: 'shop.best' },
+const GEM_ROWS: { key: ProductKey; amount: number; note?: 'gems.popular' | 'shop.best' }[] = [
+  { key: 'gems80', amount: GEM_PACKS.gems80 },
+  { key: 'gems500', amount: GEM_PACKS.gems500 },
+  { key: 'gems1200', amount: GEM_PACKS.gems1200, note: 'gems.popular' },
+  { key: 'gems2800', amount: GEM_PACKS.gems2800, note: 'shop.best' },
 ];
 
 export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore }: Props) {
@@ -31,7 +31,9 @@ export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore
   return (
     <Sheet visible={visible} onClose={onClose}>
       <Text style={styles.title}>{t('shop.title')}</Text>
-      <Text style={styles.coins}>● {progress.coins}</Text>
+      <Text style={styles.coins}>
+        ● {num(progress.coins)}   💎 {num(progress.gems)}
+      </Text>
       {!iapAvailable() && (
         <Text style={styles.warn}>
           {t('shop.unavailable')}
@@ -42,7 +44,7 @@ export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore
           <Row
             highlight
             label={t('shop.starter')}
-            sub={t('shop.starterSub', { h: hoursLeft })}
+            sub={t('shop.starterSub', { h: hoursLeft, g: STARTER_PACK.gems, c: num(STARTER_PACK.coins), k: STARTER_PACK.cash })}
             price={priceFor(PRODUCTS.starter.id, PRODUCTS.starter.usd)}
             onPress={() => onBuy('starter')}
           />
@@ -58,7 +60,7 @@ export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore
         {!progress.skipRewarded && (
           <Row
             label={t('shop.supporter')}
-            sub={t('shop.supporterSub')}
+            sub={t('shop.supporterSub', { g: SUPPORTER_GEMS })}
             price={priceFor(PRODUCTS.supporter.id, PRODUCTS.supporter.usd)}
             onPress={() => onBuy('supporter')}
           />
@@ -82,10 +84,10 @@ export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore
             disabled={progress.piggy < 300}
           />
         )}
-        {COIN_ROWS.map((r) => (
+        {GEM_ROWS.map((r) => (
           <Row
             key={r.key}
-            label={t('shop.coins', { n: num(r.amount) })}
+            label={`💎 ${t('shop.gems', { n: num(r.amount) })}`}
             sub={r.note ? t(r.note) : undefined}
             price={priceFor(PRODUCTS[r.key].id, PRODUCTS[r.key].usd)}
             onPress={() => onBuy(r.key)}
