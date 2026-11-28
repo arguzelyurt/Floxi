@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { pictureName } from '../core/pictures';
 import { UI } from '../game/palette';
 import { albumEntries, SHOWCASE_SIZE, showcaseEntries } from '../game/album';
@@ -7,6 +7,7 @@ import { Progress } from '../game/storage';
 import { t } from '../i18n';
 import { TabHeader } from './kit';
 import PixelArt from './PixelArt';
+import { useAppSize } from './layout';
 
 interface Props {
   progress: Progress;
@@ -15,7 +16,7 @@ interface Props {
 }
 
 export default function AlbumScreen({ progress, onShop, onToggleShowcase }: Props) {
-  const { width } = useWindowDimensions();
+  const { width } = useAppSize();
   const entries = albumEntries(progress);
   const shown = showcaseEntries(progress);
   const doneCount = entries.filter((e) => e.done).length;

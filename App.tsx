@@ -51,6 +51,8 @@ import { initFirebase } from './src/services/firebase';
 import GameScreen, { MonetizationApi, WinResult } from './src/ui/GameScreen';
 import ShopSheet from './src/ui/ShopSheet';
 import HomeScreen from './src/ui/HomeScreen';
+import { PiggySheet } from './src/ui/PiggyBank';
+import { MAX_W } from './src/ui/layout';
 import AlbumScreen from './src/ui/AlbumScreen';
 import { toggleShowcase } from './src/game/album';
 import { grantMapReward } from './src/game/mapRewards';
@@ -113,6 +115,7 @@ export default function App() {
   const [marketPage, setMarketPage] = useState<MarketPage>('looks');
   const [livesOpen, setLivesOpen] = useState(false);
   const [missionsOpen, setMissionsOpen] = useState(false);
+  const [piggyOpen, setPiggyOpen] = useState(false);
   const [wheelOpen, setWheelOpen] = useState(false);
   const [wheelReward, setWheelReward] = useState<Reward | null>(null);
   const [, setAdsTick] = useState(0); // izin formu sonrası "gizlilik tercihleri" düğmesi için
@@ -518,6 +521,7 @@ export default function App() {
               : UI.bg,
         }}
       >
+        <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         {progress ? (
           <>
             {screen.kind === 'tabs' && (
@@ -538,6 +542,7 @@ export default function App() {
                       missions={ensureMissions(progress.missions, mDay())}
                       weekly={ensureWeekly(progress.weekly, wKey())}
                       onMissions={() => setMissionsOpen(true)}
+                      onPiggy={() => setPiggyOpen(true)}
                     />
                   )}
                   {tab === 'daily' && (
@@ -591,6 +596,9 @@ export default function App() {
                         shields: progress.streakShield,
                         storeReady: Iap.iapAvailable(),
                         onIap: buy,
+                        piggy: progress.piggy,
+                        level: progress.level,
+                        onPiggy: () => setPiggyOpen(true),
                         onGem: (kind) =>
                           !!runEconomy((p) => {
                             const now = trustedNow(p);
@@ -771,6 +779,15 @@ export default function App() {
               />
             </Sheet>
             {wheelReward && <ChestOpen look="wheel" title={t('wheel.title').toLocaleUpperCase()} reward={wheelReward} onClose={() => setWheelReward(null)} />}
+            <PiggySheet
+              visible={piggyOpen}
+              piggy={progress.piggy}
+              level={progress.level}
+              price={Iap.priceFor(PRODUCTS.piggy.id, PRODUCTS.piggy.usd)}
+              storeReady={Iap.iapAvailable()}
+              onBuy={() => buy('piggy')}
+              onClose={() => setPiggyOpen(false)}
+            />
             <ShopSheet
               visible={shopOpen}
               progress={progress}
@@ -784,6 +801,7 @@ export default function App() {
             <ActivityIndicator color={UI.accent} />
           </View>
         )}
+        </View>
       </SafeAreaView>
     </SafeAreaProvider>
   );

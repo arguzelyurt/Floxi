@@ -3,7 +3,7 @@
 // Haftalık: 3 görev, elmas + kağıt para. Toplanmayan ödül gün (haftalıkta hafta) bitince silinir:
 // kalan süre ve uyarı görünür.
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { canClaimChest, canClaimMission, chestCash, MISSION_CHEST, MISSION_ICON, missionDone, missionLabel, MissionState } from '../core/missions';
 import { GEM_REWARD } from '../core/prices';
 import { msToLocalMidnight, msToNextWeek } from '../core/time';
@@ -59,6 +59,7 @@ export default function MissionsPanel(props: Props) {
     Animated.spring(a, { toValue: 1, friction: 7, tension: 70, useNativeDriver: true }).start();
   }, [a, visible]);
 
+  const side = Math.max(14, (useWindowDimensions().width - 600) / 2);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={{ flex: 1 }}>
@@ -66,6 +67,7 @@ export default function MissionsPanel(props: Props) {
         <Animated.View
           style={[
             styles.card,
+            side > 14 && { left: side, right: side },
             {
               opacity: a,
               transform: [

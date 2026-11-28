@@ -102,6 +102,9 @@ Not: İlk planda "Süper Flox" (bir rengi tek turda temizle) vardı. Çıkarıld
 - [x] Reklam ilkesi: zorunlu reklam yok, geçiş reklamı kaldırıldı. Altta küçük banner (`src/ui/AdBanner.tsx`; oyunda yer ayrılır, tahta küçülür, hiçbir şeyin üstüne binmez; "Reklamsız" ile kalkar). İsteğe bağlı videolar: tıkanınca, can, güçlendirici bitince 1 bedava (seviye başına), 2x coin, reklam parası
 - [x] İsabet izi kozmetik oldu: Market'te ayrı "İsabet" sekmesi; Standart (bedava), Lazer, Noktalı, Şimşek, Yıldız tozu, Gökkuşağı, Altın ışın (120 elmas, özel). Çizim `GameScreen.BeamView`
 - [x] Oyun ekranı banner ile sığar: tahta, diğer parçalar (başlık, bilgi, yıldız, rıhtım, en az 2 sıra şerit, güçlendiriciler, banner) yerleştikten sonra kalan alana göre büyür (`CHROME_H`, güvenli alan payları dahil); güçlendirici düğmeleri ve flox'lar biraz küçüldü; yer varsa şeritlerde 3 sıra
+- [x] Elmas kumbarası (`src/ui/PiggyBank.tsx`): 30. seviyeden sonra her seviye +1 elmas, 300'de dolar, 150'den sonra gerçek parayla (`floxi.piggy_bank`, 2,99 $) kırılır. Ana sayfada haritanın altında ve Market > Elmas'ta hareketli kart: kumbara zıplar ve sallanır, yarığına elmaslar düşer, dolum çubuğu parlar (150'de kırılır çizgisi), sağda "İçinde 💎 N"; kırılabilirken çerçeve nabız gibi parlar, dolunca DOLU. 15. seviyeden itibaren kilitli hali görünür ("En çok 💎 300"). Dokununca pencere: büyük kumbara, kazanılacak elmas, adımlar, "Kır · fiyat"; kırılınca elmaslar fışkırır. Eski coin birikimi elmasa çevrildi (15 coin = 1 elmas)
+- [x] iPad: `supportsTablet` + `requireFullScreen` (yalnız dikey). İçerik ortada en çok 640 genişlikte sütun (`src/ui/layout.ts` `useAppSize`), pencereler de ortalanır; oyunda tahta hücresi tablette 46'ya kadar büyür
+- [ ] App Store için iPad ekran görüntüleri (13", 2064×2752)
 - [ ] AdMob banner birim kimlikleri (PROD_UNITS.banner)
 
 ### Faz 4 — Yayın (şu an) · ayrıntı: docs/RELEASE.md

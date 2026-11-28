@@ -56,7 +56,8 @@ export const ECONOMY = {
   prices: { undo: 30, hint: 50, pick: 80, extraSlot: 150 },
   /** Tıkanınca ödüllü reklamla +1 rıhtım yeri: günde en fazla */
   rescueAdsPerDay: 3,
-  piggy: { perLevel: 15, cap: 3000, unlockLevel: 30 },
+  /** Elmas kumbarası: 30. seviyeden sonra her seviyede 1 elmas, 300'de dolar; 150'den sonra kırılabilir */
+  piggy: { perLevel: 1, cap: 300, unlockLevel: 30, minBreak: 150 },
   /** Başlangıç paketi bu seviyeden sonra 48 saatliğine açılır */
   starterUnlockLevel: 15,
 } as const;
@@ -156,6 +157,9 @@ export const canShowRewarded = (s: AdState, R: AdRules = AD_RULES): boolean => s
 export function coinsForLevel(stars: number, hard: boolean): number {
   return (ECONOMY.levelComplete + stars * ECONOMY.perStar) * (hard ? ECONOMY.hardMultiplier : 1);
 }
+
+/** Kumbara kırılabilir mi (gerçek parayla) */
+export const piggyBreakable = (piggy: number): boolean => piggy >= ECONOMY.piggy.minBreak;
 
 export function piggyAfterLevel(piggy: number, level: number): number {
   if (level < ECONOMY.piggy.unlockLevel) return piggy;

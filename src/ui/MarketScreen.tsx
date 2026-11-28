@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   collection,
   Cosmetics,
@@ -34,6 +34,7 @@ import { gemPriceFor, Currency } from '../core/prices';
 import { mapName } from './MapsScreen';
 import PixelArt from './PixelArt';
 import { BOOSTER_ICON } from './RewardLine';
+import { useAppSize } from './layout';
 
 export type MarketPage = 'looks' | 'chests' | 'gems';
 const PAGES: MarketPage[] = ['looks', 'chests', 'gems'];
@@ -85,7 +86,7 @@ function untilReset(): { h: number; m: number } {
 }
 
 export default function MarketScreen({ wallet, money, page, onPage, onBuyMoney, chests, gems, dateKey, onBuy, onEquip }: Props) {
-  const { width } = useWindowDimensions();
+  const { width } = useAppSize();
   const [tab, setTab] = useState<Tab>('theme');
   const [detail, setDetail] = useState<MarketItem | null>(null);
   const col = collection(wallet);

@@ -7,6 +7,7 @@ import { AD_MONEY, BOOST_MS, CASH_PACK, CHEST_COST, CHEST_KINDS, ChestKind, Curr
 import { UI } from '../game/palette';
 import { Key, num, t } from '../i18n';
 import { priceFor } from '../services/iap';
+import { PiggyCard, PIGGY_TEASER_LEVEL } from './PiggyBank';
 import ChestOpen, { ChestLook } from './ChestOpen';
 import { ICONS } from './icons';
 import { Move } from './map/motion';
@@ -214,6 +215,9 @@ export function GemsPage(p: {
   storeReady: boolean;
   onIap(key: keyof typeof PRODUCTS): void;
   onGem(kind: 'infiniteLives' | 'coinX2' | 'shield' | 'trade'): boolean;
+  piggy: number;
+  level: number;
+  onPiggy(): void;
 }) {
   const packs = Object.keys(GEM_PACKS) as (keyof typeof GEM_PACKS)[];
   const gemBtn = (cost: number, kind: 'infiniteLives' | 'coinX2' | 'shield' | 'trade', disabled?: boolean) => (
@@ -224,6 +228,11 @@ export function GemsPage(p: {
   const left = (until: number) => (until > p.now ? ` · ${fmtMs(until - p.now)}` : '');
   return (
     <View style={{ gap: 12 }}>
+      {p.level >= PIGGY_TEASER_LEVEL && (
+        <View style={{ marginTop: -12 }}>
+          <PiggyCard piggy={p.piggy} level={p.level} onPress={p.onPiggy} />
+        </View>
+      )}
       {p.starter && (
         <Pressable onPress={() => p.onIap('starter')} style={[styles.row, { borderColor: UI.gold, borderWidth: 2 }]} accessibilityRole="button">
           <Move kind="pulse" ms={900}>

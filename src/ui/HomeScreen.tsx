@@ -2,7 +2,7 @@
 // üstte can ve üç para, vitrin, nefes alan "Oyna" düğmesi, harita, Şans Çarkı, Günlük Mozaik,
 // koleksiyon ve görevler. "Hareketi azalt" açıksa süs hareketleri durur.
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { freeSpinReady } from '../core/chests';
 import { streakAlive } from '../core/daily';
 import { isHardLevel } from '../core/generator';
@@ -25,10 +25,12 @@ import { WeeklyState, weeklyReady } from '../core/weekly';
 import MapEntry from './map/MapEntry';
 import { Wiggle } from './MissionsPanel';
 import PixelArt from './PixelArt';
+import { PiggyCard, PIGGY_TEASER_LEVEL } from './PiggyBank';
 import { ICONS } from './icons';
 import { Beads } from './map/Beads';
 import { Move, useReduceMotion } from './map/motion';
 import { fmtMs, LivesPill, MoneyBar, useNow } from './money';
+import { useAppSize } from './layout';
 
 interface Props {
   progress: Progress;
@@ -44,6 +46,7 @@ interface Props {
   missions: MissionState;
   weekly: WeeklyState;
   onMissions(): void;
+  onPiggy(): void;
 }
 
 const LOGO_COLORS = [COLORS[0], COLORS[2], COLORS[3], COLORS[5], COLORS[7]];
@@ -121,7 +124,7 @@ function LogoRail({ w, h, still }: { w: number; h: number; still: boolean }) {
 
 export default function HomeScreen(p: Props) {
   const { progress, todayKey } = p;
-  const { width } = useWindowDimensions();
+  const { width } = useAppSize();
   const still = useReduceMotion();
   const now = useNow();
   const n = progress.level;
@@ -209,6 +212,8 @@ export default function HomeScreen(p: Props) {
         <MapEntry level={n} onPress={p.onMaps} />
       </View>
 
+      {progress.level >= PIGGY_TEASER_LEVEL && <PiggyCard piggy={progress.piggy} level={progress.level} onPress={p.onPiggy} />}
+
       <View style={styles.cards}>
         <Card style={missionReady ? { ...styles.third, ...styles.ready } : styles.third} onPress={p.onMissions}>
           <Wiggle on={missionReady && !still}>
@@ -273,11 +278,6 @@ export default function HomeScreen(p: Props) {
         <Card style={styles.offer} onPress={p.onShop}>
           <Image source={ICONS.gem} style={{ width: 32, height: 32 }} />
           <Text style={kit.cardTitle}>{t('home.starterTitle')}</Text>
-        </Card>
-      )}
-      {progress.level > 30 && progress.piggy >= 300 && (
-        <Card style={{ marginTop: 12 }} onPress={p.onShop}>
-          <Text style={kit.cardTitle}>{t('home.piggyTitle', { n: progress.piggy })}</Text>
         </Card>
       )}
     </ScrollView>

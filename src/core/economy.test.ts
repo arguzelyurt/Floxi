@@ -181,3 +181,10 @@ test('satın almalar: elmas paketleri ve başlangıç paketi', () => {
   const s = applyPurchase(base({}), 'floxi.starter_pack', 't2', NOW);
   assert.ok(s.gems > 0 && s.cash > 0 && s.starterBought);
 });
+
+test('elmas kumbarası: kırınca içindeki elmaslar gelir, kumbara sıfırlanır', () => {
+  const k = applyPurchase(base({ piggy: 180 }), 'floxi.piggy_bank', 't3', NOW);
+  assert.equal(k.gems, 180);
+  assert.equal(k.piggy, 0);
+  assert.equal(k.coins, 100);
+});

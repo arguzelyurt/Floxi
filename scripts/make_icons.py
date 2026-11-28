@@ -320,11 +320,37 @@ def i_spark(cv):
     cv.drawCircle(100, 100, 16, P(Color=hx('#FFFFFF')))
 
 
+def i_piggy(cv):
+    shadow(cv, 100, 188, 70, 8)
+    pk = '#FF8FB8'
+    for x in (56, 84, 116, 144):
+        shape(cv, rr(x - 11, 140, x + 11, 182, 7), mix(pk, .12, '#000000'), 140, 182, w=5)
+    tail = skia.Path(); tail.moveTo(176, 112); tail.cubicTo(196, 100, 196, 128, 184, 122); tail.cubicTo(176, 118, 186, 104, 194, 108)
+    cv.drawPath(tail, P(Style=skia.Paint.kStroke_Style, StrokeWidth=11, Color=hx(INK), StrokeCap=skia.Paint.kRound_Cap))
+    cv.drawPath(tail, P(Style=skia.Paint.kStroke_Style, StrokeWidth=5, Color=hx(pk), StrokeCap=skia.Paint.kRound_Cap))
+    body = skia.Path().addOval(skia.Rect(22, 52, 182, 168))
+    shape(cv, body, pk, 52, 168, w=6)
+    for a in ((48, 70, 58, 30, 84, 58), (152, 70, 142, 30, 116, 58)):
+        shape(cv, poly([(a[0], a[1]), (a[2], a[3]), (a[4], a[5])]), mix(pk, .1, '#000000'), 30, 70, w=5)
+    shine(cv, 46, 72, 92, 86, 7)
+    cv.drawPath(rr(78, 44, 122, 56, 6), P(Color=hx(INK)))
+    cv.drawPath(rr(82, 47, 118, 53, 3), P(Color=hx('#6B2140')))
+    sn = skia.Path().addOval(skia.Rect(70, 108, 130, 146))
+    shape(cv, sn, '#FFB3CF', 108, 146, w=5)
+    for x in (88, 112):
+        cv.drawOval(skia.Rect(x - 5, 120, x + 5, 134), P(Color=hx('#8E2A55')))
+    for x in (74, 126):
+        cv.drawCircle(x, 96, 9, P(Color=hx(INK)))
+        cv.drawCircle(x + 3, 93, 3.5, P(Color=hx('#FFFFFF')))
+    for x in (50, 150):
+        cv.drawOval(skia.Rect(x - 12, 112, x + 12, 124), P(Color=hx('#FF5C93', 120)))
+
+
 ICONS = {
     'coin': i_coin, 'gem': i_gem, 'cash': i_cash, 'heart': i_heart, 'infinite': i_infinite, 'x2': i_x2,
     'trade': i_trade, 'shield': i_shield, 'wheel': i_wheel, 'lock': i_lock, 'star': i_star,
     'chest-bronze': chest_of('#9A5B2E', '#B06A36', '#E3A56B'), 'chest-silver': chest_of('#7C8796', '#98A4B3', '#E6EEF6'), 'chest-gold': chest_of('#D49A10', '#E8B320', '#FFF0A8'),
-    'missions': i_clipboard, 'flag': i_flag, 'bolt': i_bolt, 'pixels': i_pixels, 'flox': i_flox, 'spark': i_spark,
+    'missions': i_clipboard, 'flag': i_flag, 'bolt': i_bolt, 'pixels': i_pixels, 'flox': i_flox, 'spark': i_spark, 'piggy': i_piggy,
     'tab-home': i_home, 'tab-daily': i_daily, 'tab-market': i_cart, 'tab-album': i_album, 'tab-settings': i_gear,
 }
 

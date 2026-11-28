@@ -21,6 +21,7 @@ export const ICONS = {
   'pixels': require('../../assets/icons/pixels.png'),
   'flox': require('../../assets/icons/flox.png'),
   'spark': require('../../assets/icons/spark.png'),
+  'piggy': require('../../assets/icons/piggy.png'),
   'tab-home': require('../../assets/icons/tab-home.png'),
   'tab-daily': require('../../assets/icons/tab-daily.png'),
   'tab-market': require('../../assets/icons/tab-market.png'),

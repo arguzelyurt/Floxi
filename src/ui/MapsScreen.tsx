@@ -2,7 +2,7 @@
 // Flox'lar raydan bulunduğun adaya akar. Biten adalar tam renkli, bulunduğun ada parlar,
 // sıradaki kilitli ada bulut altında, daha uzaktakiler soluk.
 import React, { useMemo, useRef } from 'react';
-import { Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import { islandCenters, overviewHeight, overviewRail, pathUntil } from '../core/mapLayout';
 import { MAPS, mapComplete, mapProgress, mapUnlocked } from '../core/maps';
 import { firstPictureLevel, islandTheme, pictureAt } from '../game/mapThemes';
@@ -14,6 +14,7 @@ import { C, CoinPill, Sky } from './map/look';
 import { Fly, Move, useReduceMotion } from './map/motion';
 import { Rail } from './map/Rail';
 import PixelArt from './PixelArt';
+import { useAppSize } from './layout';
 
 interface Props {
   progress: Progress;
@@ -34,7 +35,7 @@ const BOX = 80;
 
 export default function MapsScreen({ progress, onBack, onShop, onOpen, onClaim }: Props) {
   const scroll = useRef<ScrollViewInstance>(null);
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useAppSize();
   const still = useReduceMotion();
   const level = progress.level;
   const curIndex = Math.max(0, MAPS.findIndex((m) => !mapComplete(m, level)));

@@ -1,6 +1,6 @@
 // Harita içinde bir durağa dokununca alttan zıplayarak açılan seviye kartı.
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { isHardLevel, levelFor } from '../core/generator';
 import { starLimits } from '../core/rules';
 import { Pt } from '../core/mapLayout';
@@ -55,6 +55,7 @@ export default function LevelSheet({
   }, []);
 
   const limits = useMemo(() => (n === null ? null : starLimits(levelFor(n))), [n]);
+  const winW = useWindowDimensions().width;
   if (n === null) return null;
   const m = mapForLevel(n);
   const level = progress.level;
@@ -71,10 +72,11 @@ export default function LevelSheet({
     }
   const left = m.end - level + 1;
 
+  const side = Math.max(0, (winW - 640) / 2);
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('common.back')} />
-      <Animated.View style={[styles.sheet, { transform: [{ translateY: up }] }]}>
+      <Animated.View style={[styles.sheet, side > 0 && { left: side, right: side }, { transform: [{ translateY: up }] }]}>
         <View style={styles.handle} />
         <View style={styles.head}>
           <View style={{ flex: 1 }}>

@@ -121,7 +121,7 @@ export const defaultProgress = (): Progress => ({
   wheelDay: null,
   streakShield: 0,
   adMoney: { day: '', count: 0 },
-  economyV: 1,
+  economyV: 2,
 });
 
 interface Backend {
@@ -184,6 +184,11 @@ export async function loadProgress(): Promise<Progress> {
       p.gems = 20;
       p.cash = 1;
       p.economyV = 1;
+    }
+    // Kumbara coin yerine elmas biriktirir: eski coin birikimi (seviye başına 15) elmasa çevrilir
+    if ((Number(p.economyV) || 0) < 2) {
+      p.piggy = Math.min(300, Math.floor((Number(p.piggy) || 0) / 15));
+      p.economyV = 2;
     }
     const num = (v: unknown, def: number) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : def);
     p.gems = num(p.gems, 0);

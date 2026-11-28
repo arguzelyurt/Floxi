@@ -71,7 +71,7 @@ Plays offline. No account needed.
 | floxi.supporter | Supporter pack | Ad-free + rewards without watching ads + 500 gems |
 | floxi.starter_pack | Starter pack | 300 gems + 2,000 coins + 3 cash + 3 "+1 Slot" + 3 "Skip ahead" + 3 Hints |
 | floxi.rescue | Rescue pack | 2 "+1 Slot" + 1 Hint |
-| floxi.piggy_bank | Piggy bank | All coins saved in your piggy bank |
+| floxi.piggy_bank | Gem piggy bank | All gems saved in your piggy bank |
 | floxi.gems_80 … gems_2800 | 80 / 500 / 1,200 / 2,800 gems | |
 
 ---
@@ -156,7 +156,7 @@ Zorunlu reklam yok: oyunu hiçbir reklam durdurmaz. Altta küçük bir banner ve
 | floxi.supporter | Tüketilmeyen | Destekçi paketi | 9,99 | Reklamsız + ödülleri reklam izlemeden al + 500 elmas |
 | floxi.starter_pack | Tüketilen | Başlangıç paketi | 1,99 | 300 elmas + 2.000 coin + 3 kağıt para + 3 "+1 Yer" + 3 "Öne al" + 3 İpucu |
 | floxi.rescue | Tüketilen | Kurtarma paketi | 0,99 | 2 "+1 Yer" + 1 İpucu |
-| floxi.piggy_bank | Tüketilen | Kumbara | 2,99 | Kumbaradaki coin'ler |
+| floxi.piggy_bank | Tüketilen | Elmas kumbarası | 2,99 | Kumbaradaki elmasların hepsi |
 | floxi.gems_80 | Tüketilen | 80 elmas | 0,99 | |
 | floxi.gems_500 | Tüketilen | 500 elmas | 4,99 | |
 | floxi.gems_1200 | Tüketilen | 1.200 elmas | 9,99 | |

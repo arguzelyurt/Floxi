@@ -2,7 +2,7 @@
 // sıradaki ada inip kalkar; flox'lar raydan bulunduğun adaya akar; bayrak dalgalanır, sıradaki ada
 // bulut altında kilitli. Dokununca haritalar açılır.
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { flatten, Pt } from '../../core/mapLayout';
 import { MAPS, mapComplete, mapProgress } from '../../core/maps';
 import { firstPictureLevel, islandTheme, pictureAt } from '../../game/mapThemes';
@@ -14,11 +14,12 @@ import { Bird, Chest, Cloud, IslandBody, Lock } from './Island';
 import { C, Sky } from './look';
 import { Fly, Move, useReduceMotion } from './motion';
 import { Rail } from './Rail';
+import { useAppSize } from '../layout';
 
 const H = 176;
 
 export default function MapEntry({ level, onPress }: { level: number; onPress(): void }) {
-  const { width } = useWindowDimensions();
+  const { width } = useAppSize();
   const W = width - 40;
   const still = useReduceMotion();
   const cur = Math.max(0, MAPS.findIndex((m) => !mapComplete(m, level)));

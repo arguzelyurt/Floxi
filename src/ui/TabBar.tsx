@@ -2,11 +2,12 @@
 // renkli bir baloncuğun içine oturur; üstünde renkli bir çizgi kayar. Bekleyen bir şey varsa ikon
 // köşesinde kırmızı ışık atar.
 import React, { useEffect, useRef } from 'react';
-import { Animated, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { UI } from '../game/palette';
 import { Key, t } from '../i18n';
 import { ICONS, IconName } from './icons';
 import { Move } from './map/motion';
+import { useAppSize } from './layout';
 
 export type Tab = 'home' | 'daily' | 'market' | 'album' | 'settings';
 
@@ -47,7 +48,7 @@ function TabIcon({ name, on, color }: { name: IconName; on: boolean; color: stri
 
 /** Alt sekme çubuğu. dots: sekmede bekleyen bir şey varsa (ör. bugünün Günlük Mozaik'i, bedava çark) */
 export default function TabBar({ tab, onTab, dots }: { tab: Tab; onTab(t: Tab): void; dots: Partial<Record<Tab, boolean>> }) {
-  const { width } = useWindowDimensions();
+  const { width } = useAppSize();
   const i = Math.max(0, TABS.findIndex((x) => x.key === tab));
   const slide = useRef(new Animated.Value(i)).current;
   useEffect(() => {

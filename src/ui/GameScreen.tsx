@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -59,6 +59,7 @@ import {
   trailStyleFor,
 } from '../game/skins';
 import { track } from '../services/analytics';
+import { useAppSize } from './layout';
 
 const RAIL = 26;
 /** Tahta dışındaki parçaların toplam yüksekliği (sıkı düzen): başlık, bilgi, yıldız, rıhtım, 2 sıra şerit, araçlar */
@@ -147,7 +148,7 @@ export default function GameScreen(props: Props) {
     () => ({ flox: floxStyleFor(progress.cosmetics.flox), colorBlind }),
     [progress.cosmetics.flox, colorBlind],
   );
-  const { width, height } = useWindowDimensions();
+  const { width, height, tablet } = useAppSize();
   const [rail, setRail] = useState<RailState>(() =>
     railFrom(validResume(level, props.resume) ? props.resume : initialState(level)),
   );
@@ -189,7 +190,7 @@ export default function GameScreen(props: Props) {
   const usable = height - insets.top - insets.bottom - (props.bannerH ?? 0);
   const availW = width - 24 - RAIL * 2;
   const availH = Math.min(height * 0.44, usable - CHROME_H) - RAIL * 2;
-  const cs = Math.max(11, Math.min(34, Math.floor(Math.min(availW / level.w, availH / level.h))));
+  const cs = Math.max(11, Math.min(tablet ? 46 : 34, Math.floor(Math.min(availW / level.w, availH / level.h))));
   const boardW = cs * level.w;
   const boardH = cs * level.h;
   // Şeritlerde kaç sıra görünsün: yer varsa 3, yoksa 2 (en az 2 her zaman)

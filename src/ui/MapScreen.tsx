@@ -2,7 +2,7 @@
 // Biten durak yeşil + yıldızlar, bulunduğun durak sarı ve nabız atar ("Buradasın"), kalanlar gri.
 // Resim seviyeleri mor çerçeve, rayın sonunda harita ödülü sandığı. Altta "Sıradaki · Oyna".
 import React, { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import { pathUntil, stationLayout, STATIONS } from '../core/mapLayout';
 import { MAPS, mapComplete, mapProgress } from '../core/maps';
 import { islandTheme, isPictureLevel, pictureAt } from '../game/mapThemes';
@@ -17,6 +17,7 @@ import { Fly, Move, useReduceMotion } from './map/motion';
 import { Rail } from './map/Rail';
 import { mapName } from './MapsScreen';
 import PixelArt from './PixelArt';
+import { useAppSize } from './layout';
 
 interface Props {
   progress: Progress;
@@ -35,7 +36,7 @@ const MYSTERY = [COLORS[2], COLORS[6], COLORS[5], COLORS[0]];
 export default function MapScreen({ progress, index, onBack, onShop, onPlay, onClaim }: Props) {
   const m = MAPS[index];
   const scroll = useRef<ScrollViewInstance>(null);
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useAppSize();
   const still = useReduceMotion();
   const [sheet, setSheet] = useState<number | null>(null);
   const level = progress.level;

@@ -46,7 +46,7 @@ export function applyPurchase(p: Progress, productId: string, purchaseId: string
       next.boosters.hint += 1;
       break;
     case 'piggy':
-      next.coins += p.piggy;
+      next = earn(next, { gems: p.piggy }, why, now);
       next.piggy = 0;
       break;
   }
