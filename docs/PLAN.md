@@ -93,6 +93,15 @@ Not: İlk planda "Süper Flox" (bir rengi tek turda temizle) vardı. Çıkarıld
 - [ ] App Store Connect: elmas ürünlerini aç, coin ürünlerini satıştan kaldır (docs/STORE.md)
 - [ ] Telefonda denge ve his testi
 
+### Faz 4.7 — Görevler, renkler, yıldız kuralları, reklam ilkesi
+- [x] Ana sayfada haritaya giriş canlı (`src/ui/map/MapEntry.tsx`): önceki / bulunduğun / sıradaki ada inip kalkar, raydan flox'lar akar, bayrak, sandık, kuşlar, kilitli ada bulutta, "Gir" atar
+- [x] Görevler (`src/core/missions.ts`, `weekly.ts`, `src/ui/MissionsPanel.tsx`): ana sayfada sallanan görev ikonu + toplanacak sayısıyla kırmızı ışık (alt barda da). Günde 4 görev, biri büyük görev (+2 elmas); yeni türler: piksel patlat, temiz atış, art arda kazan, resim seviyesi. Dördü toplanınca toplam ödül sandığı (50 coin + ipucu + 2 elmas + %50 kağıt para). Haftalık 3 görev (elmas + 1 kağıt para), pazartesi yenilenir. Gün yerel saate göre; toplanmayan ödül silinir, sayaç ve uyarı var
+- [x] Renkler ayrıştırıldı (en yakın iki renk arası Lab ≥ 40, testli); isabet belirgin: vuran flox'tan piksele renkli ışın, pikselde beyaz halka, vuran flox büyür
+- [x] Yıldızlar: eski kural (hiç park etmeden 3★) karıştırılmış seviyelerde imkânsız olabiliyordu. Yeni: her seviyenin sınırı çözücünün çözümünden (`parFor`): 3★ rıhtıma en çok `par` flox, 2★ en çok par + 2, 1★ bitir. Oyunda yıldız göstergesi ve "?" kuralları; kazanma kartında ve seviye kartında sınır yazar
+- [x] Zorluk eğrisi yumuşadı (`targetWinRate`): ilk seviyeler kolay, yavaş artış, 150'den sonra sabit; Zor seviyeler biraz zor, resim seviyeleri dinlenme
+- [x] Reklam ilkesi: zorunlu reklam yok, geçiş reklamı kaldırıldı. Altta küçük banner (`src/ui/AdBanner.tsx`; oyunda yer ayrılır, tahta küçülür, hiçbir şeyin üstüne binmez; "Reklamsız" ile kalkar). İsteğe bağlı videolar: tıkanınca, can, güçlendirici bitince 1 bedava (seviye başına), 2x coin, reklam parası
+- [ ] AdMob banner birim kimlikleri (PROD_UNITS.banner)
+
 ### Faz 4 — Yayın (şu an) · ayrıntı: docs/RELEASE.md
 - [x] Floxi ikonu, adaptif ikon, açılış ekranı
 - [x] Gizlilik politikası + KVKK taslağı (ad/e-posta eksik, herkese açık yapılmalı)

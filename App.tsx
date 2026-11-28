@@ -11,6 +11,8 @@ import {
   claimMission,
   ensureMissions,
   MISSION_CHEST,
+  chestCash,
+  breakRun,
   missionsLeft,
 } from './src/core/missions';
 import { planNotifications } from './src/core/notifyPlan';
@@ -63,7 +65,9 @@ import TabBar, { Tab } from './src/ui/TabBar';
 import { buyItem, buySet, equipItem, Wallet } from './src/core/market';
 import { freeSpinReady } from './src/core/chests';
 import { GEM_COST, GEM_REWARD, CASH_REWARD, Currency } from './src/core/prices';
-import { localDay } from './src/core/time';
+import { localDay, localWeek } from './src/core/time';
+import { applyWeekly, claimWeekly, ensureWeekly, weeklyReady } from './src/core/weekly';
+import MissionsPanel from './src/ui/MissionsPanel';
 import { earn } from './src/core/wallet';
 import {
   adMoneyLeft,
@@ -88,6 +92,11 @@ import { Wheel } from './src/ui/Fortune';
 import ChestOpen from './src/ui/ChestOpen';
 import type { Reward } from './src/core/chests';
 import Sheet from './src/ui/Sheet';
+import AdBanner, { BANNER_H, bannerOn } from './src/ui/AdBanner';
+
+/** Görev günü: telefonun yerel günü */
+const mDay = () => localDay(Date.now());
+const wKey = () => localWeek(Date.now());
 
 type Screen =
   | { kind: 'tabs' }
@@ -103,6 +112,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [marketPage, setMarketPage] = useState<MarketPage>('looks');
   const [livesOpen, setLivesOpen] = useState(false);
+  const [missionsOpen, setMissionsOpen] = useState(false);
   const [wheelOpen, setWheelOpen] = useState(false);
   const [wheelReward, setWheelReward] = useState<Reward | null>(null);
   const [, setAdsTick] = useState(0); // izin formu sonrası "gizlilik tercihleri" düğmesi için
@@ -197,6 +207,7 @@ export default function App() {
   const daily = useMemo(() => (dailyKeyOpen ? dailyLevel(dailyKeyOpen) : null), [dailyKeyOpen]);
 
   const winMap = useMemo(() => mapEndingAt(n), [n]);
+  const levelPixels = useMemo(() => level.cells.filter((c) => c >= 0).length, [level]);
   const winPicture = useMemo(() => PICTURES.find((pic) => pic.key && pic.key === level.title), [level]);
 
   const onLevelWin = useCallback(
@@ -225,16 +236,27 @@ export default function App() {
         piggy: piggyAfterLevel(p.piggy, p.level),
         stars: { ...p.stars, [level.id]: Math.max(r.stars, p.stars[level.id] ?? 0) },
         ads: onLevelWon(p.ads),
-        missions: applyWin(ensureMissions(p.missions, todayUTC()), {
+        missions: applyWin(ensureMissions(p.missions, mDay()), {
           stars: r.stars,
           launches: r.launches,
           usedHelp: r.usedHelp,
           isDaily: false,
           hard: !!level.hard,
+          pixels: levelPixels,
+          clean: Math.max(0, r.launches - r.parked),
+          picture: !!winPicture,
+        }),
+        weekly: applyWeekly(ensureWeekly(p.weekly, wKey()), {
+          stars: r.stars,
+          hard: !!level.hard,
+          pixels: levelPixels,
+          clean: Math.max(0, r.launches - r.parked),
+          mapDone: !!ending,
+          level: true,
         }),
         };
       }),
-    [update, level, n, winPicture],
+    [update, level, n, winPicture, levelPixels],
   );
 
   /** Günlük ödül yalnızca günün ilk bitirişinde; her 7 günlük seride bonus. */
@@ -263,12 +285,19 @@ export default function App() {
           streak: p.daily.lastDoneKey === key ? p.daily.streak : st.streak,
           stars: { ...p.daily.stars, [key]: Math.max(r.stars, p.daily.stars[key] ?? 0) },
         },
-        missions: applyWin(ensureMissions(p.missions, todayUTC()), {
+        missions: applyWin(ensureMissions(p.missions, mDay()), {
           stars: r.stars,
           launches: r.launches,
           usedHelp: r.usedHelp,
           isDaily: true,
           hard: true,
+          clean: Math.max(0, r.launches - r.parked),
+        }),
+        weekly: applyWeekly(ensureWeekly(p.weekly, wKey()), {
+          stars: r.stars,
+          hard: true,
+          clean: Math.max(0, r.launches - r.parked),
+          firstDaily: p.daily.lastDoneKey !== key,
         }),
         };
       });
@@ -279,8 +308,27 @@ export default function App() {
   const claim = useCallback(
     (i: number) =>
       update((p) => {
-        const r = claimMission(ensureMissions(p.missions, todayUTC()), i);
-        return { ...p, coins: p.coins + r.coins, missions: r.state };
+        const r = claimMission(ensureMissions(p.missions, mDay()), i);
+        return earn({ ...p, missions: r.state }, { coins: r.coins, gems: r.gems }, 'mission');
+      }),
+    [update],
+  );
+
+  const claimWeeklyAt = useCallback(
+    (i: number) =>
+      update((p) => {
+        const r = claimWeekly(ensureWeekly(p.weekly, wKey()), i);
+        return earn({ ...p, weekly: r.state }, { gems: r.gems, cash: r.cash }, 'weekly');
+      }),
+    [update],
+  );
+
+  const seenMissed = useCallback(
+    () =>
+      update((p) => {
+        const m = ensureMissions(p.missions, mDay());
+        const w = ensureWeekly(p.weekly, wKey());
+        return { ...p, missions: { ...m, missed: 0 }, weekly: { ...w, missed: 0 } };
       }),
     [update],
   );
@@ -288,9 +336,9 @@ export default function App() {
   const claimChest = useCallback(
     () =>
       update((p) => {
-        const m = ensureMissions(p.missions, todayUTC());
+        const m = ensureMissions(p.missions, mDay());
         if (!m.claimed.every(Boolean) || m.chestClaimed) return p;
-        const cash = Math.random() * 100 < CASH_REWARD.missionChestPct ? 1 : 0;
+        const cash = chestCash(m.day);
         return earn(
           {
             ...p,
@@ -315,7 +363,7 @@ export default function App() {
         dailyDoneKey: p.daily.lastDoneKey,
         streak: p.daily.streak,
         piggyFull: p.level > ECONOMY.piggy.unlockLevel && p.piggy >= ECONOMY.piggy.cap,
-        missionsLeft: missionsLeft(ensureMissions(p.missions, todayUTC())),
+        missionsLeft: missionsLeft(ensureMissions(p.missions, mDay())),
       }),
     );
   }, []);
@@ -396,7 +444,7 @@ export default function App() {
       setLivesOpen(true);
       return false;
     }
-    update(() => paid);
+    update(() => ({ ...paid, missions: breakRun(ensureMissions(paid.missions, mDay())) }));
     return true;
   }, [update]);
 
@@ -431,10 +479,12 @@ export default function App() {
     return r.out;
   }, [update]);
 
-  const todayMissions = progress ? ensureMissions(progress.missions, todayUTC()) : null;
+  const todayMissions = progress ? ensureMissions(progress.missions, mDay()) : null;
   const missionsClaimable =
     !!todayMissions &&
-    (todayMissions.missions.some((_, i) => canClaimMission(todayMissions, i)) || canClaimChest(todayMissions));
+    (todayMissions.missions.some((_, i) => canClaimMission(todayMissions, i)) ||
+      canClaimChest(todayMissions) ||
+      weeklyReady(ensureWeekly(progress?.weekly, wKey())));
 
   const shareDaily = useCallback((key: string, r: WinResult) => {
     const p = progressRef.current;
@@ -446,26 +496,7 @@ export default function App() {
   const onNext = useCallback(async (playedN: number) => {
     const p = progressRef.current;
     if (!p) return;
-    const ads = rollDay(p.ads, todayUTC());
-    const decision = shouldShowInterstitial(
-      ads,
-      { level: playedN, won: true, isDaily: false, online: Ads.interstitialReady(), now: trustedNow(p) },
-      getAdRules(),
-    );
-    let after = ads;
-    if (decision.show && (await Ads.showInterstitial())) {
-      track({ name: 'ad_shown', type: 'interstitial', placement: 'level_end' });
-      after = onInterstitialShown(ads, Date.now());
-      // 3. geçiş reklamından sonra bir kez "Reklamsız" önerisi.
-      if (after.interstitialsToday === 3 && !p.removeAdsPrompted) {
-        update((cur) => ({ ...cur, removeAdsPrompted: true }));
-        Alert.alert(t('alert.noAdsTitle'), t('alert.noAdsBody'), [
-          { text: t('common.notNow'), style: 'cancel' },
-          { text: t('common.show'), onPress: () => setShopOpen(true) },
-        ]);
-      }
-    }
-    update((cur) => ({ ...cur, ads: after }));
+    // Zorunlu reklam yok: seviye sonunda geçiş reklamı gösterilmez.
     const cur = progressRef.current;
     if (cur && !canStartLevel(cur, trustedNow(cur))) {
       setScreen({ kind: 'tabs' });
@@ -504,9 +535,9 @@ export default function App() {
                       onAlbum={() => setTab('album')}
                       onMaps={() => setScreen({ kind: 'maps' })}
                       onShop={() => money.openShop()}
-                      missions={ensureMissions(progress.missions, todayUTC())}
-                      onClaimMission={claim}
-                      onClaimChest={claimChest}
+                      missions={ensureMissions(progress.missions, mDay())}
+                      weekly={ensureWeekly(progress.weekly, wKey())}
+                      onMissions={() => setMissionsOpen(true)}
                     />
                   )}
                   {tab === 'daily' && (
@@ -587,6 +618,7 @@ export default function App() {
                     />
                   )}
                 </View>
+                <AdBanner removeAds={progress.ads.removeAds} />
                 <TabBar
                   tab={tab}
                   onTab={setTab}
@@ -599,68 +631,100 @@ export default function App() {
               </View>
             )}
             {screen.kind === 'maps' && (
-              <MapsScreen
-                progress={progress}
-                onBack={() => setScreen({ kind: 'tabs' })}
-                onShop={() => money.openShop()}
-                onOpen={(i) => setScreen({ kind: 'map', index: i })}
-                onClaim={(i) => update((p) => grantMapReward(p, i))}
-              />
+              <View style={{ flex: 1 }}>
+                <View style={{ flex: 1 }}>
+                  <MapsScreen
+                    progress={progress}
+                    onBack={() => setScreen({ kind: 'tabs' })}
+                    onShop={() => money.openShop()}
+                    onOpen={(i) => setScreen({ kind: 'map', index: i })}
+                    onClaim={(i) => update((p) => grantMapReward(p, i))}
+                  />
+                </View>
+                <AdBanner removeAds={progress.ads.removeAds} />
+              </View>
             )}
             {screen.kind === 'map' && (
-              <MapScreen
-                progress={progress}
-                index={screen.index}
-                onBack={() => setScreen({ kind: 'maps' })}
-                onShop={() => money.openShop()}
-                onPlay={(lv, replay) => startLevel({ kind: 'level', n: lv, replay, from: screen.index })}
-                onClaim={(i) => update((p) => grantMapReward(p, i))}
-              />
+              <View style={{ flex: 1 }}>
+                <View style={{ flex: 1 }}>
+                  <MapScreen
+                    progress={progress}
+                    index={screen.index}
+                    onBack={() => setScreen({ kind: 'maps' })}
+                    onShop={() => money.openShop()}
+                    onPlay={(lv, replay) => startLevel({ kind: 'level', n: lv, replay, from: screen.index })}
+                    onClaim={(i) => update((p) => grantMapReward(p, i))}
+                  />
+                </View>
+                <AdBanner removeAds={progress.ads.removeAds} />
+              </View>
             )}
             {screen.kind === 'level' && (
-              <GameScreen
-                key={level.id}
-                level={level}
-                heading={t('common.level', { n })}
-                trackId={n}
-                progress={progress}
-                update={update}
-                money={money}
-                coinsFor={(stars) => (screen.replay ? 0 : levelCoins(progress, coinsForLevel(stars, !!level.hard), Date.now()))}
-                payRestart={onPayRestart}
-                payContinue={onPayContinue}
-                continueGems={GEM_COST.continue}
-                onWin={onLevelWin}
-                winPicture={screen.replay ? undefined : winPicture}
-                winMap={screen.replay ? undefined : winMap}
-                resume={progress.savedLevel?.id === level.id ? progress.savedLevel.s : undefined}
-                onSave={(st) =>
-                  update((p) =>
-                    st ? { ...p, savedLevel: { id: level.id, s: st } } : p.savedLevel ? { ...p, savedLevel: null } : p,
-                  )
-                }
-                nextLabel={t('game.next')}
-                onNext={() => onNext(n)}
-                onExit={() => setScreen(screen.from !== undefined ? { kind: 'map', index: screen.from } : { kind: 'tabs' })}
-              />
+              <View style={{ flex: 1 }}>
+                <View style={{ flex: 1 }}>
+                  <GameScreen
+                    bannerH={bannerOn(progress.ads.removeAds) ? BANNER_H : 0}
+                    key={level.id}
+                    level={level}
+                    heading={t('common.level', { n })}
+                    trackId={n}
+                    progress={progress}
+                    update={update}
+                    money={money}
+                    coinsFor={(stars) => (screen.replay ? 0 : levelCoins(progress, coinsForLevel(stars, !!level.hard), Date.now()))}
+                    payRestart={onPayRestart}
+                    payContinue={onPayContinue}
+                    continueGems={GEM_COST.continue}
+                    onWin={onLevelWin}
+                    winPicture={screen.replay ? undefined : winPicture}
+                    winMap={screen.replay ? undefined : winMap}
+                    resume={progress.savedLevel?.id === level.id ? progress.savedLevel.s : undefined}
+                    onSave={(st) =>
+                      update((p) =>
+                        st ? { ...p, savedLevel: { id: level.id, s: st } } : p.savedLevel ? { ...p, savedLevel: null } : p,
+                      )
+                    }
+                    nextLabel={t('game.next')}
+                    onNext={() => onNext(n)}
+                    onExit={() => setScreen(screen.from !== undefined ? { kind: 'map', index: screen.from } : { kind: 'tabs' })}
+                  />
+                </View>
+                <AdBanner removeAds={progress.ads.removeAds} reserve />
+              </View>
             )}
             {screen.kind === 'daily' && daily && (
-              <GameScreen
-                key={daily.id}
-                level={daily}
-                heading={t('game.dailyHeading')}
-                trackId={daily.id}
-                progress={progress}
-                update={update}
-                money={money}
-                coinsFor={() => dailyCoins(screen.key)}
-                onWin={(r) => onDailyWin(screen.key, r)}
-                nextLabel={t('common.home')}
-                onNext={() => setScreen({ kind: 'tabs' })}
-                onExit={() => setScreen({ kind: 'tabs' })}
-                extraWinAction={{ label: t('daily.share'), onPress: (r) => shareDaily(screen.key, r) }}
-              />
+              <View style={{ flex: 1 }}>
+                <View style={{ flex: 1 }}>
+                  <GameScreen
+                    bannerH={bannerOn(progress.ads.removeAds) ? BANNER_H : 0}
+                    key={daily.id}
+                    level={daily}
+                    heading={t('game.dailyHeading')}
+                    trackId={daily.id}
+                    progress={progress}
+                    update={update}
+                    money={money}
+                    coinsFor={() => dailyCoins(screen.key)}
+                    onWin={(r) => onDailyWin(screen.key, r)}
+                    nextLabel={t('common.home')}
+                    onNext={() => setScreen({ kind: 'tabs' })}
+                    onExit={() => setScreen({ kind: 'tabs' })}
+                    extraWinAction={{ label: t('daily.share'), onPress: (r) => shareDaily(screen.key, r) }}
+                  />
+                </View>
+                <AdBanner removeAds={progress.ads.removeAds} reserve />
+              </View>
             )}
+            <MissionsPanel
+              visible={missionsOpen}
+              state={ensureMissions(progress.missions, mDay())}
+              weekly={ensureWeekly(progress.weekly, wKey())}
+              onClaim={claim}
+              onClaimChest={claimChest}
+              onClaimWeekly={claimWeeklyAt}
+              onSeenMissed={seenMissed}
+              onClose={() => setMissionsOpen(false)}
+            />
             <Sheet visible={livesOpen} onClose={() => setLivesOpen(false)}>
               <LivesPanel
                 progress={progress}

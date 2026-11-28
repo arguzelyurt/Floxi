@@ -32,7 +32,7 @@
 1. `npx expo run:ios --device` ile telefona kur
 2. App Store Connect → Kullanıcılar ve Erişim → Sandbox test kullanıcısı aç; telefonda Ayarlar → App Store → Sandbox hesabıyla giriş
 3. Dükkan'dan bir coin paketi ve Reklamsız'ı sandbox'ta satın al, sonra uygulamayı silip "Satın alımları geri yükle" dene
-4. 11. seviyeden sonra geçiş reklamı, tıkanınca ödüllü reklam çıkıyor mu bak (geliştirme derlemesinde test reklamları)
+4. Alttaki banner (test reklamı) görünüyor mu, oyun alanını kapatmıyor mu; ödüllü videolar (tıkanınca, can, güçlendirici, 2x coin, reklam parası) çalışıyor mu bak. Geçiş reklamı yok.
 
 ### 4. App Store Connect (Apple geliştirici hesabı onaylanınca)
 1. Uygulamalar → + → Yeni uygulama → iOS, ad "Floxi: Color Puzzle", ana dil English (U.S.), paket kimliği `com.floxi.game`, SKU `floxi`; sonra Türkçe dilini ekleyip "Floxi: Renk Bulmacası" metinlerini gir

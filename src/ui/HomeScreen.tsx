@@ -20,7 +20,10 @@ import { mapForLevel, mapProgress } from '../core/maps';
 import { mapName } from './MapsScreen';
 import { pedestalFor } from '../game/skins';
 import { Card, kit } from './kit';
-import MissionsCard from './MissionsCard';
+import { canClaimChest, canClaimMission } from '../core/missions';
+import { WeeklyState, weeklyReady } from '../core/weekly';
+import MapEntry from './map/MapEntry';
+import { Wiggle } from './MissionsPanel';
 import PixelArt from './PixelArt';
 import { ICONS } from './icons';
 import { Beads } from './map/Beads';
@@ -39,8 +42,8 @@ interface Props {
   onLives(): void;
   onWheel(): void;
   missions: MissionState;
-  onClaimMission(i: number): void;
-  onClaimChest(): void;
+  weekly: WeeklyState;
+  onMissions(): void;
 }
 
 const LOGO_COLORS = [COLORS[0], COLORS[2], COLORS[3], COLORS[5], COLORS[7]];
@@ -135,6 +138,11 @@ export default function HomeScreen(p: Props) {
   const wheelFree = freeSpinReady(progress.wheelDay, localDay(now));
   const x2 = coinX2Active(progress, now);
   const railW = Math.min(300, width - 60);
+  const m = p.missions;
+  const missionsDone = m.claimed.filter(Boolean).length;
+  const readyCount =
+    m.missions.filter((_, i) => canClaimMission(m, i)).length + (canClaimChest(m) ? 1 : 0) + p.weekly.missions.filter((_, i) => p.weekly.progress[i] >= p.weekly.missions[i].target && !p.weekly.claimed[i]).length;
+  const missionReady = readyCount > 0 || weeklyReady(p.weekly);
 
   // Arka planda süzülen renkli pikseller
   const sparks = useMemo(
@@ -197,26 +205,27 @@ export default function HomeScreen(p: Props) {
         </Pressable>
       </Move>
 
-      <Card style={styles.map} onPress={p.onMaps}>
-        <Move kind="sway" ms={2600} off={still}>
-          <Text style={styles.mapIcon}>{map.icon}</Text>
-        </Move>
-        <View style={{ flex: 1, gap: 8 }}>
-          <View style={styles.mapHead}>
-            <Text style={kit.cardTitle} numberOfLines={1}>
-              {mapName(map.key)}
-            </Text>
-            <Text style={styles.mapCount}>
-              {mp.done}/{mp.total}
-            </Text>
-          </View>
-          <View style={styles.mapBar}>
-            <View style={[styles.mapFill, { width: `${(mp.done / mp.total) * 100}%` }]} />
-          </View>
-        </View>
-      </Card>
+      <View style={{ marginTop: 16 }}>
+        <MapEntry level={n} onPress={p.onMaps} />
+      </View>
 
       <View style={styles.cards}>
+        <Card style={missionReady ? { ...styles.third, ...styles.ready } : styles.third} onPress={p.onMissions}>
+          <Wiggle on={missionReady && !still}>
+            <Image source={ICONS.missions} style={styles.tileIcon} />
+          </Wiggle>
+          <Text style={styles.tileTitle} numberOfLines={1}>
+            {t('home.missions')}
+          </Text>
+          <Text style={styles.count}>
+            {missionsDone}/{p.missions.missions.length}
+          </Text>
+          {missionReady && (
+            <Move kind="pulse" ms={600} off={still} style={styles.alert}>
+              <Text style={styles.alertText}>{readyCount}</Text>
+            </Move>
+          )}
+        </Card>
         <Card style={styles.third} onPress={p.onWheel}>
           <WheelIcon fast={wheelFree} still={still} />
           <Text style={styles.tileTitle} numberOfLines={1}>
@@ -259,9 +268,6 @@ export default function HomeScreen(p: Props) {
         </Card>
       )}
 
-      <View style={{ marginTop: 12 }}>
-        <MissionsCard state={p.missions} onClaim={p.onClaimMission} onClaimChest={p.onClaimChest} />
-      </View>
 
       {starter && (
         <Card style={styles.offer} onPress={p.onShop}>
@@ -332,8 +338,11 @@ const styles = StyleSheet.create({
   mapCount: { color: UI.gold, fontSize: 18, fontWeight: '900' },
   mapBar: { height: 10, borderRadius: 5, backgroundColor: UI.bg, overflow: 'hidden' },
   mapFill: { height: 10, borderRadius: 5, backgroundColor: UI.accent },
-  cards: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  third: { flex: 1, minHeight: 118, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 6 },
+  cards: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  ready: { borderWidth: 2, borderColor: UI.gold },
+  alert: { position: 'absolute', top: -8, right: -4, minWidth: 24, height: 24, borderRadius: 12, backgroundColor: UI.danger, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  alertText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  third: { flex: 1, minHeight: 112, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 4 },
   tileIcon: { width: 44, height: 44 },
   tileTitle: { color: UI.text, fontSize: 13, fontWeight: '800', textAlign: 'center' },
   streak: { color: UI.gold, fontSize: 16, fontWeight: '900' },

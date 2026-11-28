@@ -257,10 +257,74 @@ def i_daily(cv):
     i_calendar(cv)
 
 
+def i_clipboard(cv):
+    shadow(cv, 100, 186, 62, 8)
+    shape(cv, rr(38, 30, 162, 182, 18), '#7FB8E6', 30, 182)
+    cv.drawRRect(skia.RRect.MakeRectXY(skia.Rect(50, 46, 150, 172), 8, 8), P(Color=hx('#F7FBFF')))
+    shape(cv, rr(72, 18, 128, 44, 10), '#9AA3B2', 18, 44)
+    cv.drawCircle(100, 22, 6, P(Color=hx(INK)))
+    for k in range(4):
+        y = 70 + k * 24
+        on = k in (0, 2)
+        cv.drawRRect(skia.RRect.MakeRectXY(skia.Rect(60, y - 8, 76, y + 8), 3, 3), P(Style=skia.Paint.kStroke_Style, StrokeWidth=3.5, Color=hx('#E8873A')))
+        if on:
+            p = skia.Path(); p.moveTo(62, y); p.lineTo(68, y + 6); p.lineTo(80, y - 10)
+            cv.drawPath(p, P(Style=skia.Paint.kStroke_Style, StrokeWidth=5, Color=hx('#3BAA5C'), StrokeCap=skia.Paint.kRound_Cap))
+        cv.drawRRect(skia.RRect.MakeRectXY(skia.Rect(86, y - 4, 140, y + 4), 4, 4), P(Color=hx('#5B7FB0')))
+
+
+def i_flag(cv):
+    shadow(cv, 100, 190, 60, 7)
+    shape(cv, rr(40, 18, 54, 188, 6), '#9AA3B2', 18, 188, w=4)
+    p = poly([(54, 24), (168, 24), (148, 62), (168, 100), (54, 100)])
+    cv.save(); cv.clipPath(p, doAntiAlias=True)
+    for i in range(6):
+        for j in range(4):
+            cv.drawRect(skia.Rect(54 + i * 20, 24 + j * 19, 74 + i * 20, 43 + j * 19), P(Color=hx(INK if (i + j) % 2 else '#FFFFFF')))
+    cv.restore()
+    cv.drawPath(p, P(Style=skia.Paint.kStroke_Style, StrokeWidth=5, Color=hx(INK), StrokeJoin=skia.Paint.kRound_Join))
+
+
+def i_bolt(cv):
+    shadow(cv, 100, 188, 46, 7)
+    shape(cv, poly([(112, 10), (40, 112), (92, 112), (76, 190), (160, 78), (106, 78), (130, 10)]), '#FF4D4D', 10, 190, w=6)
+
+
+
+def i_pixels(cv):
+    """Piksel tahta: renkli kareler"""
+    shadow(cv, 100, 186, 70, 8)
+    shape(cv, rr(24, 24, 176, 172, 18), '#1E3250', 24, 172, w=6)
+    cols = ['#E8302F', '#FFE135', '#2DBE4A', '#1F5BFF', '#FF8A00', '#B04CFF', '#22D3EE', '#FF6FB5', '#FFFFFF']
+    for k in range(9):
+        x = 40 + (k % 3) * 42; y = 40 + (k // 3) * 42
+        cv.drawRRect(skia.RRect.MakeRectXY(skia.Rect(x, y, x + 36, y + 36), 8, 8), P(Color=hx(cols[k])))
+    shine(cv, 34, 30, 90, 38, 4)
+
+
+def i_flox(cv):
+    """Flox: parlak renkli damla, gözlü"""
+    shadow(cv, 100, 186, 56, 8)
+    shape(cv, circ(100, 100, 72), '#1F5BFF', 28, 172, w=6)
+    for x in (76, 124):
+        cv.drawCircle(x, 92, 15, P(Color=hx('#FFFFFF')))
+        cv.drawCircle(x + 3, 95, 7, P(Color=hx(INK)))
+    shine(cv, 56, 44, 96, 58, 7)
+
+
+def i_spark(cv):
+    """Temiz atış: parlayan yıldız pırıltısı"""
+    shadow(cv, 100, 186, 50, 7)
+    p = poly([(100, 10), (120, 80), (190, 100), (120, 120), (100, 190), (80, 120), (10, 100), (80, 80)])
+    shape(cv, p, '#22D3EE', 10, 190, w=6)
+    cv.drawCircle(100, 100, 16, P(Color=hx('#FFFFFF')))
+
+
 ICONS = {
     'coin': i_coin, 'gem': i_gem, 'cash': i_cash, 'heart': i_heart, 'infinite': i_infinite, 'x2': i_x2,
     'trade': i_trade, 'shield': i_shield, 'wheel': i_wheel, 'lock': i_lock, 'star': i_star,
     'chest-bronze': chest_of('#9A5B2E', '#B06A36', '#E3A56B'), 'chest-silver': chest_of('#7C8796', '#98A4B3', '#E6EEF6'), 'chest-gold': chest_of('#D49A10', '#E8B320', '#FFF0A8'),
+    'missions': i_clipboard, 'flag': i_flag, 'bolt': i_bolt, 'pixels': i_pixels, 'flox': i_flox, 'spark': i_spark,
     'tab-home': i_home, 'tab-daily': i_daily, 'tab-market': i_cart, 'tab-album': i_album, 'tab-settings': i_gear,
 }
 

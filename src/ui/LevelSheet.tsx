@@ -1,7 +1,8 @@
 // Harita içinde bir durağa dokununca alttan zıplayarak açılan seviye kartı.
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { isHardLevel } from '../core/generator';
+import { isHardLevel, levelFor } from '../core/generator';
+import { starLimits } from '../core/rules';
 import { Pt } from '../core/mapLayout';
 import { mapForLevel } from '../core/maps';
 import { coinsForLevel } from '../core/monetization';
@@ -53,6 +54,7 @@ export default function LevelSheet({
     ];
   }, []);
 
+  const limits = useMemo(() => (n === null ? null : starLimits(levelFor(n))), [n]);
   if (n === null) return null;
   const m = mapForLevel(n);
   const level = progress.level;
@@ -124,6 +126,7 @@ export default function LevelSheet({
                 <Text style={styles.coins}>+{coinsForLevel(3, hard)}</Text>
               </View>
             )}
+            {limits && <Text style={styles.rule}>{t('maps.starRule', { n: limits.three })}</Text>}
             <Text style={styles.note}>{done ? t('maps.replayNote') : t('maps.tip')}</Text>
           </View>
         </View>
@@ -199,6 +202,7 @@ const styles = StyleSheet.create({
   },
   stars: { color: C.gold, fontSize: 30, letterSpacing: 2 },
   coins: { color: C.text, fontSize: 17, fontWeight: '800' },
+  rule: { color: C.goldLight, fontSize: 13, fontWeight: '800' },
   note: { color: C.dim, fontSize: 13, fontWeight: '600' },
   info: { backgroundColor: C.inset, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, gap: 8 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

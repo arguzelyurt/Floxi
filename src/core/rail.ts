@@ -40,6 +40,8 @@ export interface RailHit {
   rider: number;
   cell: number;
   color: number;
+  /** Vuran flox'un o anki durağı (ekranda isabet çizgisi için) */
+  pos?: number;
 }
 
 export interface RailState {
@@ -112,7 +114,7 @@ function look(level: Level, cells: number[], rider: Rider, hits: RailHit[]): boo
   const path = conveyorPath(level.w, level.h);
   const i = firstVisible(cells, level.w, level.h, path[rider.pos]);
   if (i >= 0 && cells[i] === rider.flox.color && rider.left > 0) {
-    hits.push({ rider: rider.id, cell: i, color: cells[i] });
+    hits.push({ rider: rider.id, cell: i, color: cells[i], pos: rider.pos });
     cells[i] = EMPTY;
     rider.left--;
     return true;

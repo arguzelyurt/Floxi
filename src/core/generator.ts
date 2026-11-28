@@ -33,10 +33,27 @@ export interface Difficulty {
   target: number;
 }
 
-/** Seviyeye göre hedef bot kazanma oranı: 4-6 kolay-orta, sonra kademeli zorlaşır */
+/**
+ * Seviyeye göre hedef bot kazanma oranı (rastgele oynayan bir bot; insan bundan çok daha iyi oynar).
+ * Eğri yumuşak: ilk seviyeler kolay, sonra yavaşça zorlaşır, 100'den sonra sabitlenir.
+ * Zor seviyeler biraz zor, resim seviyeleri dinlenme (biraz kolay).
+ */
 export function targetWinRate(n: number, hard: boolean, picture: boolean): number {
-  const t = n <= 3 ? 1 : n <= 5 ? 0.75 : n <= 10 ? 0.6 : n <= 20 ? 0.5 : n <= 40 ? 0.42 : 0.38;
-  return Math.max(0.15, t - (hard ? 0.2 : 0) + (picture ? 0.15 : 0));
+  const t = n <= 3 ? 1 : n <= 5 ? 0.8 : n <= 10 ? 0.66 : n <= 20 ? 0.56 : n <= 40 ? 0.5 : n <= 80 ? 0.45 : n <= 150 ? 0.42 : 0.4;
+  return Math.max(0.22, t - (hard ? 0.14 : 0) + (picture ? 0.12 : 0));
+}
+
+/**
+ * 3 yıldız sınırı: çözücünün bulduğu iyi bir çözümde rıhtıma inen flox sayısı + 1 pay.
+ * (Şeritler karıştırıldığı için bazı seviyelerde hiç park etmeden bitirmek imkânsız olabilir;
+ * eski "hiç park etme" kuralı bu yüzden çok zordu.)
+ */
+export function parFor(level: Level): number {
+  const r = solve(level, initialState(level), 12000);
+  if (!r.moves) return 2;
+  let st = initialState(level);
+  for (const m of r.moves) st = applyMove(level, st, m).state;
+  return st.parked + 1;
 }
 
 export const isHardLevel = (n: number): boolean => n >= 10 && n % 10 === 0;
@@ -328,13 +345,14 @@ export function levelFor(n: number): Level {
       gap = g;
     }
   }
-  return best;
+  return { ...best, par: parFor(best) };
 }
 
 /** Günlük Mozaik: herkese aynı, tarih (UTC, YYYY-MM-DD) tohumlu. */
 export const dailyKey = (date: Date): string => date.toISOString().slice(0, 10);
 
 export function dailyLevel(key: string): Level {
-  const d: Difficulty = { ...difficultyFor(30), dockSize: 3, hard: true, shuffle: true, target: 0.35 };
-  return buildLevel(`D${key}`, hashSeed(`floxi-daily-${key}`), d);
+  const d: Difficulty = { ...difficultyFor(30), dockSize: 3, hard: true, shuffle: true, target: 0.38 };
+  const lvl = buildLevel(`D${key}`, hashSeed(`floxi-daily-${key}`), d);
+  return { ...lvl, par: parFor(lvl) };
 }

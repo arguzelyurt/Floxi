@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import {
   conveyorPath,
@@ -12,6 +12,7 @@ import {
   Move,
   runLoop,
   starsFor,
+  starLimits,
   State,
   Stop,
 } from '../core/rules';
@@ -41,6 +42,7 @@ import { mapName } from './MapsScreen';
 import { COLORS, SYMBOLS, UI } from '../game/palette';
 import { Progress, SPEED_MS, todayUTC } from '../game/storage';
 import { Btn, TextLink } from './kit';
+import Sheet from './Sheet';
 import {
   CellStyle,
   cellStyleFor,
@@ -102,6 +104,8 @@ interface Props {
   payContinue?(): boolean;
   /** Elmasla devam fiyatı (gösterim) */
   continueGems?: number;
+  /** Altta banner için ayrılan yükseklik (tahta buna göre küçülür, hiçbir şeyin üstüne binmez) */
+  bannerH?: number;
   /** Yarım kalan seviyeden devam (kayıtlı durum) */
   resume?: State;
   /** Seviye durumu değişince kayıt (null = kayıt sil). Yalnızca ray boşken çağrılır. */
@@ -115,7 +119,7 @@ const validResume = (level: Level, st?: State): st is State =>
 /** Flox ve piksel görünümü (marketten) + renk körlüğü: her bileşene tek tek geçmemek için */
 const SkinCtx = createContext<{ flox: FloxStyle; colorBlind: boolean }>({ flox: 'damla', colorBlind: false });
 
-const POP_MS = 320; // silinen pikselin patlama süresi
+const POP_MS = 520; // silinen pikselin patlama süresi (isabet çizgisi ve parlama da bu sürede söner)
 
 const haptic = (kind: 'tap' | 'win' | 'stuck') => {
   try {
@@ -145,6 +149,8 @@ export default function GameScreen(props: Props) {
   const railRef = useRef(rail);
   railRef.current = rail;
   const [history, setHistory] = useState<RailState[]>([]);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const adBoosters = useRef(new Set<Booster>());
   const [pops, setPops] = useState<(RailHit & { at: number })[]>([]);
   const [, setFrame] = useState(0);
   const [preview, setPreview] = useState<{ cells: Set<number>; left: number } | null>(null);
@@ -173,7 +179,7 @@ export default function GameScreen(props: Props) {
 
   // Yerleşim
   const availW = width - 24 - RAIL * 2;
-  const availH = height * 0.44 - RAIL * 2;
+  const availH = (height - (props.bannerH ?? 0)) * 0.44 - RAIL * 2;
   const cs = Math.max(12, Math.min(34, Math.floor(Math.min(availW / level.w, availH / level.h))));
   const boardW = cs * level.w;
   const boardH = cs * level.h;
@@ -244,7 +250,7 @@ export default function GameScreen(props: Props) {
   useEffect(() => {
     if (s.status !== 'won' || wonReported.current) return;
     wonReported.current = true;
-    const stars = starsFor(s);
+    const stars = starsFor(s, level);
     // Ödül kazanma anında sabitlenir (ör. Günlük Mozaik ödülü yalnızca ilk bitirişte)
     setWonCoins(coinsForRef.current(stars));
     onWinRef.current({ stars, launches: s.launches, parked: s.parked, usedHelp: usedHelp.current });
@@ -271,6 +277,23 @@ export default function GameScreen(props: Props) {
       update((p) => ({ ...p, coins: p.coins - price }));
       track({ name: 'booster_used', kind, source: 'coins' });
       return true;
+    }
+    // İsteğe bağlı reklam: güçlendirici ve coin yoksa, seviye başına her güçlendiriciden 1 kez video ile bedava
+    if (money.rewardedAvailable() && !adBoosters.current.has(kind)) {
+      Alert.alert(t('game.adBoosterTitle', { name: boosterName(kind) }), t('game.adBoosterBody'), [
+        { text: t('common.notNow'), style: 'cancel' },
+        { text: t('shop.title'), onPress: money.openShop },
+        {
+          text: t('game.adWatch'),
+          onPress: async () => {
+            const ok = await money.watchAd(`booster_${kind}`);
+            if (!ok) return;
+            adBoosters.current.add(kind);
+            update((p) => ({ ...p, boosters: { ...p.boosters, [kind]: p.boosters[kind] + 1 } }));
+          },
+        },
+      ]);
+      return false;
     }
     money.openShop();
     return false;
@@ -413,6 +436,8 @@ export default function GameScreen(props: Props) {
   };
 
   // Ekranda gösterilen durum: ray simülasyonu doğrudan çizilir
+  const limits = starLimits(level);
+  const liveStars = starsFor(s, level);
   const now = Date.now();
   const tokenSize = RAIL - 2;
   const tokens = rail.riders.map((rd) => ({ rd, ...stopPos(path[Math.min(rd.pos, path.length - 1)]) }));
@@ -530,6 +555,50 @@ export default function GameScreen(props: Props) {
             </View>
           ))}
         </View>
+        {/* İsabet: vuran flox'tan silinen piksele renkli ışın + pikselde beyaz parlama halkası */}
+        {popViews.map((p) => {
+          if (p.pos === undefined || p.pos < 0) return null;
+          const from = stopPos(path[Math.min(p.pos, path.length - 1)]);
+          const to = { x: RAIL + (p.cell % level.w) * cs + cs / 2, y: RAIL + Math.floor(p.cell / level.w) * cs + cs / 2 };
+          const len = Math.hypot(to.x - from.x, to.y - from.y);
+          const ang = Math.atan2(to.y - from.y, to.x - from.x);
+          const fade = Math.max(0, 1 - p.t * 1.4);
+          return (
+            <React.Fragment key={`beam${p.cell}-${p.rider}`}>
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  left: (from.x + to.x) / 2 - len / 2,
+                  top: (from.y + to.y) / 2 - 2.5,
+                  width: len,
+                  height: 5,
+                  borderRadius: 3,
+                  backgroundColor: COLORS[p.color],
+                  borderWidth: 1,
+                  borderColor: 'rgba(255,255,255,0.85)',
+                  opacity: fade,
+                  transform: [{ rotate: `${ang}rad` }],
+                }}
+              />
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  left: to.x - cs * 0.7,
+                  top: to.y - cs * 0.7,
+                  width: cs * 1.4,
+                  height: cs * 1.4,
+                  borderRadius: cs,
+                  borderWidth: 3,
+                  borderColor: '#FFFFFF',
+                  opacity: fade,
+                  transform: [{ scale: 0.5 + p.t * 0.9 }],
+                }}
+              />
+            </React.Fragment>
+          );
+        })}
         {popViews.map((p) => (
           <PopView
             key={`pop${p.cell}-${p.rider}`}
@@ -559,12 +628,68 @@ export default function GameScreen(props: Props) {
             pointerEvents="none"
             style={{ position: 'absolute', left: tk.x - tokenSize / 2, top: tk.y - tokenSize / 2 }}
           >
-            <FloxView flox={riderFlox(tk.rd)} size={tokenSize} />
+            {/* Az önce vuran flox büyür ve beyaz halka alır: hangi flox'un vurduğu görünür */}
+            {(() => {
+              const fresh = popViews.find((p) => p.rider === tk.rd.id && p.t < 0.6);
+              const k = fresh ? 1.35 - fresh.t * 0.5 : 1;
+              return (
+                <View style={{ transform: [{ scale: k }] }}>
+                  {fresh && (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        left: -3,
+                        top: -3,
+                        width: tokenSize + 6,
+                        height: tokenSize + 6,
+                        borderRadius: tokenSize,
+                        borderWidth: 2.5,
+                        borderColor: '#FFFFFF',
+                      }}
+                    />
+                  )}
+                  <FloxView flox={riderFlox(tk.rd)} size={tokenSize} />
+                </View>
+              );
+            })()}
           </View>
         ))}
       </Pressable>
 
       <Text style={styles.info}>{infoText}</Text>
+
+      {/* Yıldız göstergesi: kurallar açık; rıhtıma inen flox arttıkça yıldız söner */}
+      <Pressable onPress={() => setRulesOpen(true)} style={styles.meter} accessibilityRole="button" accessibilityLabel={t('game.starRulesTitle')}>
+        <Text style={styles.meterStars}>
+          {'★'.repeat(liveStars)}
+          <Text style={{ color: UI.panelHi }}>{'★'.repeat(3 - liveStars)}</Text>
+        </Text>
+        <Text style={styles.meterText} numberOfLines={1}>
+          {t('game.starMeter', { n: s.parked, three: limits.three, two: limits.two })}
+        </Text>
+        <View style={styles.meterQ}>
+          <Text style={styles.meterQText}>?</Text>
+        </View>
+      </Pressable>
+      <Sheet visible={rulesOpen} onClose={() => setRulesOpen(false)}>
+        <Text style={styles.overTitle}>{t('game.starRulesTitle')}</Text>
+        <Text style={[styles.overSub, { textAlign: 'left', alignSelf: 'stretch' }]}>{t('game.starRulesBody', { three: limits.three, two: limits.two })}</Text>
+        <View style={{ alignSelf: 'stretch', gap: 6, marginTop: 8 }}>
+          {([
+            [3, t('game.ruleThree', { n: limits.three })],
+            [2, t('game.ruleTwo', { n: limits.two })],
+            [1, t('game.ruleOne')],
+          ] as [number, string][]).map(([k, txt]) => (
+            <Text key={k} style={styles.ruleRow}>
+              <Text style={{ color: UI.gold }}>{'★'.repeat(k)}</Text>
+              <Text style={{ color: UI.panelHi }}>{'★'.repeat(3 - k)}</Text>
+              {'  '}
+              {txt}
+            </Text>
+          ))}
+        </View>
+        <Btn label={t('market.close')} primary onPress={() => setRulesOpen(false)} />
+      </Sheet>
 
       {/* Rıhtım */}
       <View style={[styles.dock, { backgroundColor: theme.panel }]}>
@@ -670,13 +795,15 @@ export default function GameScreen(props: Props) {
 
       {s.status === 'won' && pops.length === 0 && (
         <Overlay>
-          <Text style={styles.overTitle}>{starsFor(s) === 3 ? t('game.perfect') : t('game.done')}</Text>
+          <Text style={styles.overTitle}>{starsFor(s, level) === 3 ? t('game.perfect') : t('game.done')}</Text>
           <Text style={styles.stars}>
-            {'★'.repeat(starsFor(s))}
-            <Text style={{ color: UI.panelHi }}>{'★'.repeat(3 - starsFor(s))}</Text>
+            {'★'.repeat(starsFor(s, level))}
+            <Text style={{ color: UI.panelHi }}>{'★'.repeat(3 - starsFor(s, level))}</Text>
           </Text>
           <Text style={styles.overSub}>
             {t('game.summary', { n: s.launches, park: s.parked === 0 ? t('game.noPark') : t('game.park', { n: s.parked }) })}
+            {'\n'}
+            {t('game.starsWhy', { three: limits.three, two: limits.two })}
           </Text>
           {earned > 0 && <Text style={styles.reward}>{t('game.reward', { n: doubled ? earned * 2 : earned })}</Text>}
           {props.winPicture && (
@@ -702,7 +829,7 @@ export default function GameScreen(props: Props) {
               label={props.extraWinAction.label}
               onPress={() =>
                 props.extraWinAction!.onPress({
-                  stars: starsFor(s),
+                  stars: starsFor(s, level),
                   launches: s.launches,
                   parked: s.parked,
                   usedHelp: usedHelp.current,
@@ -1147,6 +1274,12 @@ const styles = StyleSheet.create({
   },
   coinText: { color: UI.gold, fontWeight: '700', fontSize: 16 },
   coinPlus: { color: UI.accent, fontWeight: '900', fontSize: 16 },
+  meter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: -6, marginBottom: 8, minHeight: 36 },
+  meterStars: { color: UI.gold, fontSize: 17, letterSpacing: 1 },
+  meterText: { color: UI.text, fontSize: 13, fontWeight: '800', flexShrink: 1 },
+  meterQ: { width: 22, height: 22, borderRadius: 11, backgroundColor: UI.panelHi, alignItems: 'center', justifyContent: 'center' },
+  meterQText: { color: UI.text, fontSize: 13, fontWeight: '900' },
+  ruleRow: { color: UI.text, fontSize: 16, fontWeight: '800' },
   info: { color: UI.dim, textAlign: 'center', marginVertical: 12, minHeight: 20, fontSize: 15, fontWeight: '700' },
   dock: {
     flexDirection: 'row',

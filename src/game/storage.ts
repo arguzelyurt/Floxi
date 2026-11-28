@@ -4,6 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AdState, Booster, initialAdState } from '../core/monetization';
 import type { MissionState } from '../core/missions';
+import type { WeeklyState } from '../core/weekly';
 import { Cosmetics, DEFAULT_COSMETICS } from '../core/market';
 import type { State } from '../core/rules';
 import { initialLives, Lives } from '../core/lives';
@@ -49,6 +50,8 @@ export interface Progress {
   processedPurchases: string[];
   /** Günün görevleri (gün değişince yenilenir) */
   missions: MissionState | null;
+  /** Haftanın görevleri (pazartesi yenilenir) */
+  weekly: WeeklyState | null;
   /** Bildirim izni bir kez soruldu mu */
   notifAsked: boolean;
   /** Vitrin: ana sayfada sergilenen koleksiyon resimleri (resim anahtarları, en çok 3) */
@@ -104,6 +107,7 @@ export const defaultProgress = (): Progress => ({
   removeAdsPrompted: false,
   processedPurchases: [],
   missions: null,
+  weekly: null,
   notifAsked: false,
   showcase: [],
   mapsClaimed: [],

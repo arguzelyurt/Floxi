@@ -29,6 +29,8 @@ export interface Level {
   hidden?: number[];
   /** Kilitli şeritler: toplam `need` piksel silinince açılır */
   locks?: Lock[];
+  /** 3 yıldız için rıhtıma en çok kaç flox inebilir (üreticinin çözümünden; yoksa 0) */
+  par?: number;
 }
 
 export interface Lock {
@@ -258,10 +260,18 @@ export function rescueWithExtraSlot(level: Level, s: State): State {
   return next;
 }
 
-/** 3 yıldız: hiç park etmeden. 2: en fazla 2 park. */
-export function starsFor(s: State): 1 | 2 | 3 {
-  if (s.parked === 0) return 3;
-  if (s.parked <= 2) return 2;
+/** Yıldız sınırları: 3★ = rıhtıma en çok `par` flox iner, 2★ = en çok par + 2, 1★ = bitir. */
+export const STAR_EXTRA = 2;
+export function starLimits(level?: Pick<Level, 'par'>): { three: number; two: number } {
+  const three = Math.max(0, level?.par ?? 0);
+  return { three, two: three + STAR_EXTRA };
+}
+
+/** Yıldız: şeritten atılıp şarjı bitmeden rıhtıma inen flox sayısına göre (seviyenin sınırlarıyla). */
+export function starsFor(s: State, level?: Pick<Level, 'par'>): 1 | 2 | 3 {
+  const { three, two } = starLimits(level);
+  if (s.parked <= three) return 3;
+  if (s.parked <= two) return 2;
   return 1;
 }
 

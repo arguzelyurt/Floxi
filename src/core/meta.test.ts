@@ -14,10 +14,11 @@ import {
 } from './missions';
 import { planNotifications, streakAtRisk } from './notifyPlan';
 
-test('günün görevleri: 3 tane, farklı türler, herkese aynı', () => {
+test('günün görevleri: 4 tane, farklı türler, biri büyük görev, herkese aynı', () => {
   const m = missionsFor('2026-11-22');
-  assert.equal(m.length, 3);
-  assert.equal(new Set(m.map((x) => x.kind)).size, 3);
+  assert.equal(m.length, 4);
+  assert.equal(new Set(m.map((x) => x.kind)).size, 4);
+  assert.equal(m.filter((x) => x.gems).length, 1);
   assert.deepEqual(m, missionsFor('2026-11-22'));
   assert.equal(ensureMissions(freshMissions('2026-11-21'), '2026-11-22').day, '2026-11-22');
 });
@@ -30,6 +31,8 @@ test('görev ilerlemesi, ödül, sandık', () => {
       { kind: 'launches', target: 10, reward: 15 },
       { kind: 'noHelp', target: 1, reward: 30 },
     ],
+    progress: [0, 0, 0],
+    claimed: [false, false, false],
   };
   s = applyWin(s, { stars: 3, launches: 6, usedHelp: true, isDaily: false, hard: false });
   assert.deepEqual(s.progress, [1, 6, 0]);

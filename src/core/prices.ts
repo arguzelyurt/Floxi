@@ -19,6 +19,8 @@ export const GEM_REWARD = {
   streak30: 30,
   /** Günlük görev sandığı */
   missionChest: 2,
+  /** Günün büyük görevi */
+  bigMission: 2,
 } as const;
 
 export const mapGems = (index: number): number => GEM_REWARD.mapBase + GEM_REWARD.mapPer * index;
@@ -29,6 +31,8 @@ export const CASH_REWARD = {
   map: 1,
   /** Günlük görev sandığında kağıt para çıkma olasılığı (%) */
   missionChestPct: 50,
+  /** Haftalık görevlerin her biri */
+  weekly: 1,
 } as const;
 
 /** Elmasla alınanlar */

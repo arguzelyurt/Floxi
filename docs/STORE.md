@@ -51,7 +51,7 @@ MAKE IT YOURS
 • Adjust the flox speed.
 
 FAIR ADS PROMISE
-No ads in the first 10 levels, when you lose, or in the middle of a level. Remove interstitial ads for good with a one-time purchase.
+No forced ads, ever: nothing interrupts your game. Just a small banner at the bottom and optional reward videos. Remove the banner for good with a one-time purchase.
 
 Plays offline. No account needed.
 
@@ -67,7 +67,7 @@ Plays offline. No account needed.
 
 | ID | Name | Description |
 |---|---|---|
-| floxi.remove_ads | Ad-free | Removes interstitial ads + 500 coins |
+| floxi.remove_ads | Ad-free | Removes the banner ad + 500 coins |
 | floxi.supporter | Supporter pack | Ad-free + rewards without watching ads + 500 gems |
 | floxi.starter_pack | Starter pack | 300 gems + 2,000 coins + 3 cash + 3 "+1 Slot" + 3 "Skip ahead" + 3 Hints |
 | floxi.rescue | Rescue pack | 2 "+1 Slot" + 1 Hint |
@@ -123,7 +123,7 @@ SENİN TARZIN
 • Flox hızını ayarla.
 
 ADİL REKLAM SÖZÜ
-İlk 10 seviyede, kaybettiğinde ve oyun ortasında asla reklam yok. İstersen reklamları tek seferlik bir satın almayla tamamen kaldırabilirsin.
+Zorunlu reklam yok: oyunu hiçbir reklam durdurmaz. Altta küçük bir banner ve isteğe bağlı ödüllü videolar var. Banner'ı tek seferlik bir satın almayla kaldırabilirsin.
 
 İnternet olmadan da oynanır. Hesap açman gerekmez.
 
@@ -152,7 +152,7 @@ ADİL REKLAM SÖZÜ
 
 | Kimlik | Tür | Ad | Fiyat (USD, karşılık gelen kademe) | İçerik |
 |---|---|---|---|---|
-| floxi.remove_ads | Tüketilmeyen | Reklamsız | 4,99 | Geçiş reklamları kalkar + 500 coin |
+| floxi.remove_ads | Tüketilmeyen | Reklamsız | 4,99 | Alttaki banner reklam kalkar + 500 coin |
 | floxi.supporter | Tüketilmeyen | Destekçi paketi | 9,99 | Reklamsız + ödülleri reklam izlemeden al + 500 elmas |
 | floxi.starter_pack | Tüketilen | Başlangıç paketi | 1,99 | 300 elmas + 2.000 coin + 3 kağıt para + 3 "+1 Yer" + 3 "Öne al" + 3 İpucu |
 | floxi.rescue | Tüketilen | Kurtarma paketi | 0,99 | 2 "+1 Yer" + 1 İpucu |

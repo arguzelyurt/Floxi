@@ -1,5 +1,7 @@
-// AdMob sarmalayıcı. Ne zaman reklam gösterileceğine core/monetization.ts karar verir;
-// bu dosya yalnızca izin formu, yükleme ve gösterme işini yapar.
+// AdMob sarmalayıcı: izin formu, ödüllü reklam ve banner.
+// Reklam ilkesi: ZORUNLU REKLAM YOK. Geçiş (tam ekran) reklamı gösterilmez; oyunu hiçbir reklam
+// durdurmaz. Yalnız ekranın altında küçük bir banner (oyun alanını kapatmaz, "Reklamsız" ile kalkar)
+// ve oyuncunun kendi seçtiği ödüllü videolar var.
 //
 // Expo Go ve web'de yerel modül yok: o zaman "available" false olur. Geliştirme sırasında
 // ödüllü reklam akışı test edilebilsin diye __DEV__ modunda ödül 1 sn sonra simüle edilir.
@@ -10,16 +12,22 @@ import { hasNativeModule } from './native';
 // Yayına çıkmadan önce AdMob panelinden alınan gerçek kimliklerle değiştir.
 // Geliştirme derlemelerinde her zaman Google'ın test kimlikleri kullanılır.
 const PROD_UNITS = {
-  ios: { interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_INTERSTITIAL', rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_REWARDED' },
-  android: { interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/AND_INTERSTITIAL', rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/AND_REWARDED' },
+  ios: {
+    interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_INTERSTITIAL',
+    rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_REWARDED',
+    banner: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_BANNER',
+  },
+  android: {
+    interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/AND_INTERSTITIAL',
+    rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/AND_REWARDED',
+    banner: 'ca-app-pub-XXXXXXXXXXXXXXXX/AND_BANNER',
+  },
 };
 
 type Lib = typeof import('react-native-google-mobile-ads');
-type Interstitial = import('react-native-google-mobile-ads').InterstitialAd;
 type Rewarded = import('react-native-google-mobile-ads').RewardedAd;
 
 let lib: Lib | null = null;
-let interstitial: Interstitial | null = null;
 let rewarded: Rewarded | null = null;
 let initStarted = false;
 let canRequestAds = false;
@@ -36,16 +44,8 @@ function loadLib(): Lib | null {
 }
 
 function units(l: Lib) {
-  if (__DEV__) return { interstitial: l.TestIds.INTERSTITIAL, rewarded: l.TestIds.REWARDED };
+  if (__DEV__) return { interstitial: l.TestIds.INTERSTITIAL, rewarded: l.TestIds.REWARDED, banner: l.TestIds.BANNER };
   return Platform.OS === 'ios' ? PROD_UNITS.ios : PROD_UNITS.android;
-}
-
-function loadInterstitial(l: Lib) {
-  const ad = l.InterstitialAd.createForAdRequest(units(l).interstitial);
-  ad.addAdEventListener(l.AdEventType.CLOSED, () => loadInterstitial(l));
-  ad.addAdEventListener(l.AdEventType.ERROR, () => setTimeout(() => loadInterstitial(l), 30_000));
-  ad.load();
-  interstitial = ad;
 }
 
 function loadRewarded(l: Lib) {
@@ -94,13 +94,14 @@ export async function initAds(removeAds: boolean): Promise<void> {
       .setRequestConfiguration({ maxAdContentRating: lib.MaxAdContentRating.PG })
       .catch(() => {});
     await lib.MobileAds().initialize();
-    if (!removeAds) loadInterstitial(lib);
+    // Geçiş reklamı yüklenmez (zorunlu reklam yok). Yalnız ödüllü video; banner kendi bileşeninde yüklenir.
+    void removeAds;
     loadRewarded(lib);
   } catch {}
 }
 
 export const adsAvailable = () => !!lib && canRequestAds;
-export const interstitialReady = () => !!interstitial?.loaded;
+export const interstitialReady = () => false;
 export const rewardedReady = () => !!rewarded?.loaded || (!adsAvailable() && __DEV__);
 export const needsPrivacyOptions = () => privacyOptionsRequired;
 
@@ -111,20 +112,15 @@ export async function showPrivacyOptions(): Promise<void> {
   } catch {}
 }
 
-/** true = reklam gösterildi. */
+/** Banner için kütüphane ve birim (reklam izni yoksa null) */
+export function bannerSetup(): { lib: Lib; unitId: string } | null {
+  if (!lib || !canRequestAds) return null;
+  return { lib, unitId: units(lib).banner };
+}
+
+/** Geçiş reklamı kullanılmıyor (zorunlu reklam yok); eski çağrılar için her zaman false. */
 export async function showInterstitial(): Promise<boolean> {
-  const ad = interstitial;
-  if (!lib || !ad?.loaded) return false;
-  return new Promise((resolve) => {
-    const off = ad.addAdEventListener(lib!.AdEventType.CLOSED, () => {
-      off();
-      resolve(true);
-    });
-    ad.show().catch(() => {
-      off();
-      resolve(false);
-    });
-  });
+  return false;
 }
 
 /** true = oyuncu ödülü hak etti (videoyu sonuna kadar izledi). */
@@ -156,7 +152,5 @@ export async function showRewarded(): Promise<boolean> {
   });
 }
 
-/** Reklamsız satın alınınca bekleyen geçiş reklamını bırak. */
-export function dropInterstitial() {
-  interstitial = null;
-}
+/** Eski arayüz: geçiş reklamı olmadığı için bir şey yapmaz. */
+export function dropInterstitial() {}

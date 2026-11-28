@@ -1,15 +1,18 @@
 // Renk paleti. İndeksler src/core/pictures.ts ile aynı.
+// Renkler birbirinden açıkça ayrılsın diye hem ton hem açıklık farklı seçildi:
+// kırmızı / turuncu / sarı sıcak ve parlaklıkları farklı; yeşil saf yeşil, turkuaz açık camgöbeği;
+// mavi koyu, mor açık menekşe, pembe açık. Renk körlüğü modunda ayrıca semboller var.
 export const COLORS = [
-  '#FF5A5F', // 0 kırmızı
-  '#FF9F1C', // 1 turuncu
-  '#FFD23F', // 2 sarı
-  '#3BCE7A', // 3 yeşil
-  '#2EC4B6', // 4 turkuaz
-  '#3A86FF', // 5 mavi
-  '#9B5DE5', // 6 mor
-  '#F15BB5', // 7 pembe
+  '#F03A3A', // 0 kırmızı
+  '#FF8C1A', // 1 turuncu
+  '#FFE03A', // 2 sarı
+  '#36C93A', // 3 yeşil
+  '#3FE4F2', // 4 turkuaz (açık camgöbeği)
+  '#1E3FD8', // 5 mavi (koyu)
+  '#D070FF', // 6 mor (açık menekşe)
+  '#FF86CF', // 7 pembe (açık)
   '#F4F1DE', // 8 krem
-  '#A0673F', // 9 kahve
+  '#9A5A32', // 9 kahve
 ];
 
 /** Renk körlüğü modu için (Faz 3) */
