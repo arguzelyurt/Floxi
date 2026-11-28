@@ -38,6 +38,9 @@ export const cellStyleFor = (id: string): CellStyle => (id.split(':')[1] as Cell
 export type TrailStyle = 'standart' | 'kivilcim' | 'kuyruk' | 'gokkusagi' | 'baloncuk';
 export const trailStyleFor = (id: string): TrailStyle => (id.split(':')[1] as TrailStyle) || 'standart';
 
+export type BeamStyle = 'standart' | 'lazer' | 'noktali' | 'simsek' | 'yildiz' | 'gokkusagi' | 'altin';
+export const beamStyleFor = (id: string): BeamStyle => (id?.split(':')[1] as BeamStyle) || 'standart';
+
 export type PopStyle = 'standart' | 'halka' | 'konfeti' | 'yildiz';
 export const popStyleFor = (id: string): PopStyle => (id.split(':')[1] as PopStyle) || 'standart';
 

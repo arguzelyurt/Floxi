@@ -440,4 +440,12 @@ export const tr = {
   'game.adBoosterTitle': '{name} bitti',
   'game.adBoosterBody': 'İstersen kısa bir video izleyip 1 tane bedava al. Zorunlu değil.',
   'game.adWatch': '📺 Video izle',
+  'market.tab.beam': 'İsabet',
+  'item.beam:standart': 'Standart',
+  'item.beam:lazer': 'Lazer',
+  'item.beam:noktali': 'Noktalı',
+  'item.beam:simsek': 'Şimşek',
+  'item.beam:yildiz': 'Yıldız tozu',
+  'item.beam:gokkusagi': 'Gökkuşağı',
+  'item.beam:altin': 'Altın ışın',
 };

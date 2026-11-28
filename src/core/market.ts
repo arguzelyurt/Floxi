@@ -10,7 +10,7 @@ import { MAPS } from './maps';
 import { hashSeed, mulberry32, shuffle } from './rng';
 import { Key, t } from '../i18n';
 
-export type CosmeticKind = 'theme' | 'flox' | 'cells' | 'trail' | 'pop' | 'pedestal';
+export type CosmeticKind = 'theme' | 'flox' | 'cells' | 'trail' | 'beam' | 'pop' | 'pedestal';
 export type ItemKind = 'booster' | CosmeticKind;
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
@@ -96,6 +96,15 @@ export const MARKET: MarketItem[] = [
   c('trail:gokkusagi', 'Gökkuşağı', 'epic'),
   c('trail:baloncuk', 'Baloncuk', 'rare', { unlockMap: 2 }),
 
+  // İsabet izi: flox'tan vurduğu piksele uzanan ışın
+  free('beam:standart', 'Standart'),
+  c('beam:lazer', 'Lazer', 'common'),
+  c('beam:noktali', 'Noktalı', 'common'),
+  c('beam:simsek', 'Şimşek', 'rare'),
+  c('beam:yildiz', 'Yıldız tozu', 'rare'),
+  c('beam:gokkusagi', 'Gökkuşağı', 'epic'),
+  c('beam:altin', 'Altın ışın', 'legendary', { cost: { gems: 120 } }),
+
   // Patlama efekti (piksel silinince)
   free('pop:standart', 'Standart'),
   c('pop:halka', 'Halka', 'common'),
@@ -141,6 +150,7 @@ export const DEFAULT_COSMETICS: Cosmetics = {
   flox: 'flox:damla',
   cells: 'cells:klasik',
   trail: 'trail:standart',
+  beam: 'beam:standart',
   pop: 'pop:standart',
   pedestal: 'pedestal:sade',
 };

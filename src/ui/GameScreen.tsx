@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   conveyorPath,
   EMPTY,
@@ -50,6 +51,8 @@ import {
   floxStyleFor,
   PopStyle,
   popStyleFor,
+  beamStyleFor,
+  BeamStyle,
   Theme,
   themeFor,
   TrailStyle,
@@ -58,7 +61,10 @@ import {
 import { track } from '../services/analytics';
 
 const RAIL = 26;
-const LANE_VISIBLE = 3;
+/** Tahta dışındaki parçaların toplam yüksekliği (sıkı düzen): başlık, bilgi, yıldız, rıhtım, 2 sıra şerit, araçlar */
+const CHROME_H = 350;
+/** 2 sıra şerit için gereken yükseklik */
+const LANES_MIN_H = 104;
 
 export interface MonetizationApi {
   /** Ödüllü reklam: true = ödül hak edildi. Destekçi paketinde anında true. */
@@ -177,12 +183,18 @@ export default function GameScreen(props: Props) {
     track({ name: 'level_start', level: trackId, hard: !!level.hard });
   }, [level, trackId]);
 
-  // Yerleşim
+  // Yerleşim: tahta, diğer her şey (başlık, bilgi, yıldız, rıhtım, en az 2 sıra şerit, güçlendiriciler,
+  // banner) sığdıktan sonra kalan alana göre büyür. Böylece banner hiçbir şeyi kapatmaz.
+  const insets = useSafeAreaInsets();
+  const usable = height - insets.top - insets.bottom - (props.bannerH ?? 0);
   const availW = width - 24 - RAIL * 2;
-  const availH = (height - (props.bannerH ?? 0)) * 0.44 - RAIL * 2;
-  const cs = Math.max(12, Math.min(34, Math.floor(Math.min(availW / level.w, availH / level.h))));
+  const availH = Math.min(height * 0.44, usable - CHROME_H) - RAIL * 2;
+  const cs = Math.max(11, Math.min(34, Math.floor(Math.min(availW / level.w, availH / level.h))));
   const boardW = cs * level.w;
   const boardH = cs * level.h;
+  // Şeritlerde kaç sıra görünsün: yer varsa 3, yoksa 2 (en az 2 her zaman)
+  const laneRoom = usable - (CHROME_H - LANES_MIN_H) - (boardH + RAIL * 2);
+  const laneRows = laneRoom >= LANES_MIN_H + 44 ? 3 : 2;
 
   const stopPos = useCallback(
     (st: Stop) => {
@@ -443,6 +455,7 @@ export default function GameScreen(props: Props) {
   const tokens = rail.riders.map((rd) => ({ rd, ...stopPos(path[Math.min(rd.pos, path.length - 1)]) }));
   const trailStyle = trailStyleFor(progress.cosmetics.trail);
   const popStyle = popStyleFor(progress.cosmetics.pop);
+  const beamStyle = beamStyleFor(progress.cosmetics.beam);
   const trailLen = TRAIL_LEN[trailStyle];
   const trails = rail.riders.flatMap((rd) =>
     Array.from({ length: trailLen }, (_, i) => i + 1)
@@ -560,27 +573,10 @@ export default function GameScreen(props: Props) {
           if (p.pos === undefined || p.pos < 0) return null;
           const from = stopPos(path[Math.min(p.pos, path.length - 1)]);
           const to = { x: RAIL + (p.cell % level.w) * cs + cs / 2, y: RAIL + Math.floor(p.cell / level.w) * cs + cs / 2 };
-          const len = Math.hypot(to.x - from.x, to.y - from.y);
-          const ang = Math.atan2(to.y - from.y, to.x - from.x);
           const fade = Math.max(0, 1 - p.t * 1.4);
           return (
             <React.Fragment key={`beam${p.cell}-${p.rider}`}>
-              <View
-                pointerEvents="none"
-                style={{
-                  position: 'absolute',
-                  left: (from.x + to.x) / 2 - len / 2,
-                  top: (from.y + to.y) / 2 - 2.5,
-                  width: len,
-                  height: 5,
-                  borderRadius: 3,
-                  backgroundColor: COLORS[p.color],
-                  borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.85)',
-                  opacity: fade,
-                  transform: [{ rotate: `${ang}rad` }],
-                }}
-              />
+              <BeamView kind={beamStyle} from={from} to={to} color={COLORS[p.color]} fade={fade} thick={Math.max(3, cs * 0.22)} />
               <View
                 pointerEvents="none"
                 style={{
@@ -591,7 +587,7 @@ export default function GameScreen(props: Props) {
                   height: cs * 1.4,
                   borderRadius: cs,
                   borderWidth: 3,
-                  borderColor: '#FFFFFF',
+                  borderColor: beamStyle === 'altin' ? '#FFE08A' : '#FFFFFF',
                   opacity: fade,
                   transform: [{ scale: 0.5 + p.t * 0.9 }],
                 }}
@@ -702,7 +698,7 @@ export default function GameScreen(props: Props) {
                 <FloxButton
                   flox={f}
                   colorBlind={colorBlind}
-                  size={40}
+                  size={38}
                   highlight={sameMove(hintMove, move)}
                   onPress={() => launch(move)}
                   onLongPress={() => showPreview(f)}
@@ -717,7 +713,7 @@ export default function GameScreen(props: Props) {
       {/* Şeritler */}
       <View style={styles.lanes}>
         {s.lanes.map((lane, li) => {
-          const rest = lane.slice(0, LANE_VISIBLE);
+          const rest = lane.slice(0, laneRows);
           const hidden = lane.length - rest.length;
           const lockLeft = lockRemaining(level, s, li);
           if (lockLeft > 0 && lane.length > 0)
@@ -740,7 +736,7 @@ export default function GameScreen(props: Props) {
                       <FloxButton
                         flox={f}
                         colorBlind={colorBlind}
-                        size={k === 0 ? 52 : 40}
+                        size={k === 0 ? 48 : 36}
                         highlight={k === 0 ? sameMove(hintMove, move) : pickMode}
                         onPress={() => launch(k === 0 ? { from: 'lane', index: li } : move)}
                         onLongPress={() => showPreview(f)}
@@ -749,8 +745,8 @@ export default function GameScreen(props: Props) {
                     </View>
                   );
                 return (
-                  <View key={k} style={{ opacity: 0.6 - k * 0.15, marginTop: 8 }}>
-                    <FloxView flox={f} size={40} colorBlind={colorBlind} />
+                  <View key={k} style={{ opacity: 0.6 - k * 0.15, marginTop: 4 }}>
+                    <FloxView flox={f} size={36} colorBlind={colorBlind} />
                   </View>
                 );
               })}
@@ -1093,6 +1089,110 @@ export function TrailDot(props: { kind: TrailStyle; x: number; y: number; k: num
 }
 
 /** Piksel silinince çıkan efekt (marketten). t: 0 → 1 */
+const RAINBOW = ['#F03A3A', '#FF8C1A', '#FFE03A', '#36C93A', '#3FE4F2', '#1E3FD8', '#D070FF'];
+
+/** İsabet izi: flox'tan vurduğu piksele uzanan ışın (markette seçilen görünümle) */
+export function BeamView(props: { kind: BeamStyle; from: { x: number; y: number }; to: { x: number; y: number }; color: string; fade: number; thick?: number }) {
+  const { kind, from, to, color, fade } = props;
+  const th = props.thick ?? 5;
+  const len = Math.hypot(to.x - from.x, to.y - from.y);
+  const ang = Math.atan2(to.y - from.y, to.x - from.x);
+  const bar = (w: number, c: string, extra: object = {}) => (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: (from.x + to.x) / 2 - len / 2,
+        top: (from.y + to.y) / 2 - w / 2,
+        width: len,
+        height: w,
+        borderRadius: w,
+        backgroundColor: c,
+        opacity: fade,
+        transform: [{ rotate: `${ang}rad` }],
+        ...extra,
+      }}
+    />
+  );
+  // Yol boyunca n nokta
+  const along = (n: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const k = (i + 0.5) / n;
+      return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, k, i };
+    });
+  if (kind === 'lazer')
+    return (
+      <>
+        {bar(th * 2.2, color, { opacity: fade * 0.35 })}
+        {bar(Math.max(2, th * 0.45), '#FFFFFF', { shadowColor: color, shadowOpacity: 1, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } })}
+      </>
+    );
+  if (kind === 'noktali' || kind === 'gokkusagi' || kind === 'yildiz') {
+    const n = Math.max(3, Math.round(len / (th * 2.4)));
+    return (
+      <>
+        {along(n).map((p) =>
+          kind === 'yildiz' ? (
+            <Text
+              key={p.i}
+              pointerEvents="none"
+              style={{ position: 'absolute', left: p.x - th, top: p.y - th * 1.2, fontSize: th * 2.2, color: p.i % 2 ? '#FFFFFF' : color, opacity: fade * (0.5 + 0.5 * p.k) }}
+            >
+              ✦
+            </Text>
+          ) : (
+            <View
+              key={p.i}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: p.x - th * 0.7,
+                top: p.y - th * 0.7,
+                width: th * 1.4,
+                height: th * 1.4,
+                borderRadius: th,
+                backgroundColor: kind === 'gokkusagi' ? RAINBOW[p.i % RAINBOW.length] : color,
+                borderWidth: 1,
+                borderColor: 'rgba(255,255,255,0.8)',
+                opacity: fade * (0.45 + 0.55 * p.k),
+              }}
+            />
+          ),
+        )}
+      </>
+    );
+  }
+  if (kind === 'simsek') {
+    // Zikzak: yol 4 parçaya bölünür, ara noktalar dikine bir sağa bir sola kayar
+    const nx = -Math.sin(ang);
+    const ny = Math.cos(ang);
+    const amp = th * 1.6;
+    const pts = [0, 0.25, 0.5, 0.75, 1].map((k, i) => ({
+      x: from.x + (to.x - from.x) * k + (i > 0 && i < 4 ? nx * amp * (i % 2 ? 1 : -1) : 0),
+      y: from.y + (to.y - from.y) * k + (i > 0 && i < 4 ? ny * amp * (i % 2 ? 1 : -1) : 0),
+    }));
+    return (
+      <>
+        {pts.slice(1).map((b, i) => (
+          <BeamView key={i} kind="standart" from={pts[i]} to={b} color={i % 2 ? '#FFFFFF' : color} fade={fade} thick={th * 0.8} />
+        ))}
+      </>
+    );
+  }
+  if (kind === 'altin')
+    return (
+      <>
+        {bar(th * 1.6, '#FFC93C', { borderWidth: 1.5, borderColor: '#FFF3B0' })}
+        {along(4).map((p) => (
+          <Text key={p.i} pointerEvents="none" style={{ position: 'absolute', left: p.x - th, top: p.y - th * 2.4, fontSize: th * 1.8, color: '#FFF3B0', opacity: fade }}>
+            ✦
+          </Text>
+        ))}
+      </>
+    );
+  return bar(th, color, { borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)' });
+}
+
 export function PopView(props: { kind: PopStyle; x: number; y: number; size: number; color: string; t: number }) {
   const { kind, x, y, size, color, t } = props;
   if (kind === 'halka')
@@ -1243,7 +1343,7 @@ function Overlay({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 12, paddingTop: 8 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   title: { color: UI.text, fontSize: 20, fontWeight: '700' },
   back: { color: UI.text, fontSize: 34, fontWeight: '300', marginTop: -6, paddingRight: 4 },
   cellMark: { color: 'rgba(18,20,28,0.75)', fontWeight: '900' },
@@ -1274,13 +1374,13 @@ const styles = StyleSheet.create({
   },
   coinText: { color: UI.gold, fontWeight: '700', fontSize: 16 },
   coinPlus: { color: UI.accent, fontWeight: '900', fontSize: 16 },
-  meter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: -6, marginBottom: 8, minHeight: 36 },
+  meter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, marginTop: -2, marginBottom: 6, minHeight: 30 },
   meterStars: { color: UI.gold, fontSize: 17, letterSpacing: 1 },
   meterText: { color: UI.text, fontSize: 13, fontWeight: '800', flexShrink: 1 },
   meterQ: { width: 22, height: 22, borderRadius: 11, backgroundColor: UI.panelHi, alignItems: 'center', justifyContent: 'center' },
   meterQText: { color: UI.text, fontSize: 13, fontWeight: '900' },
   ruleRow: { color: UI.text, fontSize: 16, fontWeight: '800' },
-  info: { color: UI.dim, textAlign: 'center', marginVertical: 12, minHeight: 20, fontSize: 15, fontWeight: '700' },
+  info: { color: UI.dim, textAlign: 'center', marginVertical: 6, minHeight: 18, fontSize: 14, fontWeight: '700' },
   dock: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -1288,19 +1388,19 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: UI.panel,
     borderRadius: 16,
-    paddingVertical: 8,
+    paddingVertical: 6,
     alignSelf: 'center',
     paddingHorizontal: 10,
   },
   slot: {
-    width: 50,
-    height: 50,
+    width: 46,
+    height: 46,
     borderRadius: 25,
     backgroundColor: UI.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lanes: { flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 16, flex: 1 },
+  lanes: { flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 8, flex: 1, minHeight: LANES_MIN_H, overflow: 'hidden' },
   lane: { alignItems: 'center', minWidth: 60 },
   more: { color: UI.dim, marginTop: 4, fontSize: 12 },
   flox: {
@@ -1310,12 +1410,12 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.35)',
   },
   floxText: { color: '#12141C', fontWeight: '900' },
-  toolbar: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 12 },
+  toolbar: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6, paddingBottom: 6 },
   tool: {
     backgroundColor: UI.panel,
     borderRadius: 14,
-    width: 64,
-    height: 58,
+    width: 60,
+    height: 46,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -1323,9 +1423,9 @@ const styles = StyleSheet.create({
   },
   headerSide: { minWidth: 80 },
   headerBtn: { color: UI.dim, fontSize: 17 },
-  toolIcon: { color: UI.text, fontSize: 18 },
+  toolIcon: { color: UI.text, fontSize: 16, lineHeight: 19 },
   badgeText: { color: UI.bg, fontSize: 11, fontWeight: '800' },
-  toolText: { color: UI.text, fontWeight: '600', fontSize: 11, marginTop: 2 },
+  toolText: { color: UI.text, fontWeight: '600', fontSize: 10, marginTop: 1 },
   badge: {
     position: 'absolute',
     top: -7,

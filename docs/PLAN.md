@@ -100,6 +100,8 @@ Not: İlk planda "Süper Flox" (bir rengi tek turda temizle) vardı. Çıkarıld
 - [x] Yıldızlar: eski kural (hiç park etmeden 3★) karıştırılmış seviyelerde imkânsız olabiliyordu. Yeni: her seviyenin sınırı çözücünün çözümünden (`parFor`): 3★ rıhtıma en çok `par` flox, 2★ en çok par + 2, 1★ bitir. Oyunda yıldız göstergesi ve "?" kuralları; kazanma kartında ve seviye kartında sınır yazar
 - [x] Zorluk eğrisi yumuşadı (`targetWinRate`): ilk seviyeler kolay, yavaş artış, 150'den sonra sabit; Zor seviyeler biraz zor, resim seviyeleri dinlenme
 - [x] Reklam ilkesi: zorunlu reklam yok, geçiş reklamı kaldırıldı. Altta küçük banner (`src/ui/AdBanner.tsx`; oyunda yer ayrılır, tahta küçülür, hiçbir şeyin üstüne binmez; "Reklamsız" ile kalkar). İsteğe bağlı videolar: tıkanınca, can, güçlendirici bitince 1 bedava (seviye başına), 2x coin, reklam parası
+- [x] İsabet izi kozmetik oldu: Market'te ayrı "İsabet" sekmesi; Standart (bedava), Lazer, Noktalı, Şimşek, Yıldız tozu, Gökkuşağı, Altın ışın (120 elmas, özel). Çizim `GameScreen.BeamView`
+- [x] Oyun ekranı banner ile sığar: tahta, diğer parçalar (başlık, bilgi, yıldız, rıhtım, en az 2 sıra şerit, güçlendiriciler, banner) yerleştikten sonra kalan alana göre büyür (`CHROME_H`, güvenli alan payları dahil); güçlendirici düğmeleri ve flox'lar biraz küçüldü; yer varsa şeritlerde 3 sıra
 - [ ] AdMob banner birim kimlikleri (PROD_UNITS.banner)
 
 ### Faz 4 — Yayın (şu an) · ayrıntı: docs/RELEASE.md

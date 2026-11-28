@@ -26,8 +26,8 @@ import { PICTURES } from '../core/pictures';
 import { boosterName, Booster } from '../core/monetization';
 import { Key, t } from '../i18n';
 import { COLORS, UI } from '../game/palette';
-import { cellStyleFor, floxStyleFor, pedestalFor, popStyleFor, themeFor, trailStyleFor } from '../game/skins';
-import { FloxView, Pixel, PopView, TrailDot } from './GameScreen';
+import { beamStyleFor, cellStyleFor, floxStyleFor, pedestalFor, popStyleFor, themeFor, trailStyleFor } from '../game/skins';
+import { BeamView, FloxView, Pixel, PopView, TrailDot } from './GameScreen';
 import { ChestsPage, GemsPage } from './Fortune';
 import { enough, MoneyBar, Money3, PriceTag } from './money';
 import { gemPriceFor, Currency } from '../core/prices';
@@ -57,7 +57,7 @@ interface Props {
 }
 
 type Tab = ItemKind | 'set';
-const TABS: Tab[] = ['theme', 'flox', 'cells', 'trail', 'pop', 'pedestal', 'set', 'booster'];
+const TABS: Tab[] = ['theme', 'flox', 'cells', 'trail', 'beam', 'pop', 'pedestal', 'set', 'booster'];
 const BOOSTERS: Booster[] = ['undo', 'hint', 'pick', 'extraSlot'];
 
 export const RARITY_COLOR: Record<Rarity, string> = {
@@ -409,6 +409,26 @@ function Preview({ item, cosmetics, w, h, big }: { item: MarketItem; cosmetics: 
           <TrailDot key={k} kind={kind} x={x - k * tk * 0.62} y={y} k={k} len={len} size={tk} color={accentColor} />
         ))}
         <View style={{ position: 'absolute', left: x - tk / 2, top: y - tk / 2 }}>
+          <FloxView flox={{ color: accentColor, charge: 6 }} size={tk} style={floxStyleFor(cos.flox)} />
+        </View>
+      </View>
+    );
+  }
+  if (item.kind === 'beam') {
+    // Flox alttan, sağ üstteki pikseli vurur: ışın ürünün görünümünde
+    const tk = h * 0.34;
+    const px = h * 0.32;
+    const f = { x: w * 0.2, y: h - tk * 0.75 };
+    const pxPos = { x: w * 0.78 - px / 2, y: h * 0.12 };
+    const target = { x: pxPos.x + px / 2, y: pxPos.y + px / 2 };
+    const c = COLORS[accentColor];
+    return (
+      <View style={[styles.focus, { width: w, height: h, backgroundColor: theme.board }]}>
+        <View style={{ position: 'absolute', left: pxPos.x, top: pxPos.y }}>
+          <Pixel size={px} color={c} style={cellStyleFor(cos.cells)} />
+        </View>
+        <BeamView kind={beamStyleFor(item.id)} from={f} to={target} color={c} fade={1} thick={Math.max(3, h * 0.06)} />
+        <View style={{ position: 'absolute', left: f.x - tk / 2, top: f.y - tk / 2 }}>
           <FloxView flox={{ color: accentColor, charge: 6 }} size={tk} style={floxStyleFor(cos.flox)} />
         </View>
       </View>

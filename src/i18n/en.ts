@@ -429,4 +429,12 @@ export const en: Record<keyof typeof tr, string> = {
   'game.adBoosterTitle': 'Out of {name}',
   'game.adBoosterBody': 'Watch a short video for 1 free, if you like. It is optional.',
   'game.adWatch': '📺 Watch video',
+  'market.tab.beam': 'Hit beam',
+  'item.beam:standart': 'Standard',
+  'item.beam:lazer': 'Laser',
+  'item.beam:noktali': 'Dotted',
+  'item.beam:simsek': 'Lightning',
+  'item.beam:yildiz': 'Stardust',
+  'item.beam:gokkusagi': 'Rainbow',
+  'item.beam:altin': 'Golden beam',
 };
