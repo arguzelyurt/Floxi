@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { packFor, previewPack } from '../services/sound';
 import {
   collection,
   Cosmetics,
@@ -58,7 +59,7 @@ interface Props {
 }
 
 type Tab = ItemKind | 'set';
-const TABS: Tab[] = ['theme', 'flox', 'cells', 'trail', 'beam', 'pop', 'pedestal', 'set', 'booster'];
+const TABS: Tab[] = ['theme', 'flox', 'cells', 'trail', 'beam', 'pop', 'sound', 'pedestal', 'set', 'booster'];
 const BOOSTERS: Booster[] = ['undo', 'hint', 'pick', 'extraSlot'];
 
 export const RARITY_COLOR: Record<Rarity, string> = {
@@ -360,10 +361,48 @@ const SAMPLE = [0, 2, 3, 5, 7, 6, 1, 4];
  * Ürünün önizlemesi: mini tahta + ray + flox, ürün o an takılıymış gibi.
  * Tema, flox, piksel, iz ve efekt aynı sahnede birlikte görünür.
  */
+/** Ses paketi önizlemesi: dokununca birkaç pop çalar, çubuklar dans eder */
+function SoundPreview({ id, w, h }: { id: string; w: number; h: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const playIt = () => {
+    previewPack(packFor(id));
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: 700, useNativeDriver: false }).start();
+  };
+  const bars = [0.5, 0.9, 0.65, 1, 0.55];
+  const tint = SOUND_TINT[packFor(id)];
+  return (
+    <Pressable onPress={playIt} accessibilityRole="button" accessibilityLabel={t('market.soundTap')} style={[styles.focus, { width: w, height: h, backgroundColor: tint.bg, alignItems: 'center', justifyContent: 'center', gap: 4 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: h * 0.45 }}>
+        {bars.map((b, i) => (
+          <Animated.View
+            key={i}
+            style={{
+              width: Math.max(5, w * 0.06),
+              borderRadius: 4,
+              backgroundColor: tint.fg,
+              height: v.interpolate({ inputRange: [0, 0.3 + i * 0.1, 1], outputRange: [h * 0.45 * b * 0.5, h * 0.45 * b, h * 0.45 * b * 0.5] }),
+            }}
+          />
+        ))}
+      </View>
+      <Text style={{ color: tint.fg, fontFamily: 'Nunito_900Black', fontSize: Math.max(10, h * 0.11) }}>▶ {t('market.soundTap')}</Text>
+    </Pressable>
+  );
+}
+
+const SOUND_TINT: Record<string, { bg: string; fg: string }> = {
+  baloncuk: { bg: '#E8FAFF', fg: '#1F8FB8' },
+  cam: { bg: '#F4EEFF', fg: '#7A3CFF' },
+  ahsap: { bg: '#FFF3E3', fg: '#A2611E' },
+  su: { bg: '#E6FBF4', fg: '#1E8A6A' },
+};
+
 function Preview({ item, cosmetics, w, h, big }: { item: MarketItem; cosmetics: Cosmetics; w: number; h: number; big?: boolean }) {
   if (item.kind === 'booster')
     return <Text style={styles.boosterIcon}>{item.booster ? BOOSTER_ICON[item.booster.kind] : '🎁'}</Text>;
   const cos = { ...cosmetics, [item.kind as CosmeticKind]: item.id };
+  if (item.kind === 'sound') return <SoundPreview id={item.id} w={w} h={h} />;
   if (item.kind === 'pedestal') {
     const pd = pedestalFor(item.id);
     const box = Math.min(w, h) * 0.92;

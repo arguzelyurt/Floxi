@@ -10,7 +10,7 @@ import { MAPS } from './maps';
 import { hashSeed, mulberry32, shuffle } from './rng';
 import { Key, t } from '../i18n';
 
-export type CosmeticKind = 'theme' | 'flox' | 'cells' | 'trail' | 'beam' | 'pop' | 'pedestal';
+export type CosmeticKind = 'theme' | 'flox' | 'cells' | 'trail' | 'beam' | 'pop' | 'pedestal' | 'sound';
 export type ItemKind = 'booster' | CosmeticKind;
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
@@ -119,6 +119,12 @@ export const MARKET: MarketItem[] = [
   c('pedestal:neon', 'Neon', 'legendary'),
   c('pedestal:elmas', 'Elmas', 'legendary', { cost: { gems: 150 } }),
   c('pedestal:banknot', 'Banknot', 'epic', { cost: { cash: 4 } }),
+
+  // Ses paketleri: dokunma, atış, patlama, seri, kazanma sesleri (özgün sentez)
+  free('sound:baloncuk', 'Baloncuk'),
+  c('sound:cam', 'Cam', 'epic'),
+  c('sound:ahsap', 'Ahşap', 'legendary', { cost: { gems: 60 } }),
+  c('sound:su', 'Su damlası', 'epic', { cost: { cash: 3 } }),
 ];
 
 export interface MarketSet {
@@ -153,6 +159,7 @@ export const DEFAULT_COSMETICS: Cosmetics = {
   beam: 'beam:standart',
   pop: 'pop:standart',
   pedestal: 'pedestal:sade',
+  sound: 'sound:baloncuk',
 };
 
 /** Marketin dokunduğu ilerleme alanları */

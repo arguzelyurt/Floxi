@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { Alert, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   conveyorPath,
@@ -41,7 +40,7 @@ import PixelArt from './PixelArt';
 import RewardLine from './RewardLine';
 import { mapName } from './MapsScreen';
 import { COLORS, SYMBOLS, UI } from '../game/palette';
-import { Progress, SPEED_MS, todayUTC } from '../game/storage';
+import { FxLevel, Progress, SPEED_MS, todayUTC } from '../game/storage';
 import { Btn, TextLink } from './kit';
 import Sheet from './Sheet';
 import {
@@ -61,6 +60,7 @@ import {
 import { track } from '../services/analytics';
 import { useAppSize } from './layout';
 import { Move as Anim } from './map/motion';
+import { buzz, play, popSound } from '../services/sound';
 
 const RAIL = 26;
 /** Tahta dışındaki parçaların toplam yüksekliği (sıkı düzen): başlık, bilgi, yıldız, rıhtım, 2 sıra şerit, araçlar */
@@ -127,15 +127,12 @@ const validResume = (level: Level, st?: State): st is State =>
 /** Flox ve piksel görünümü (marketten) + renk körlüğü: her bileşene tek tek geçmemek için */
 const SkinCtx = createContext<{ flox: FloxStyle; colorBlind: boolean }>({ flox: 'damla', colorBlind: false });
 
-const POP_MS = 520; // silinen pikselin patlama süresi (isabet çizgisi ve parlama da bu sürede söner)
+// İsabet: parlak top raydan piksele uçar (TRAVEL), sonra piksel patlar (halkalar, parçalar, "pop!").
+const POP_MS = 760;
+const TRAVEL = 0.32; // POP_MS'in topun yolda geçen payı
+const TRAVEL_MS = POP_MS * TRAVEL;
 
-const haptic = (kind: 'tap' | 'win' | 'stuck') => {
-  try {
-    if (kind === 'tap') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    else if (kind === 'win') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    else Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-  } catch {}
-};
+const haptic = (kind: 'tap' | 'win' | 'stuck') => buzz(kind);
 
 const sameMove = (a: Move | null, b: Move) =>
   !!a && a.from === b.from && a.index === b.index && (a.from === 'dock' || !(a as { depth?: number }).depth);
@@ -159,7 +156,13 @@ export default function GameScreen(props: Props) {
   const [history, setHistory] = useState<RailState[]>([]);
   const [rulesOpen, setRulesOpen] = useState(false);
   const adBoosters = useRef(new Set<Booster>());
-  const [pops, setPops] = useState<(RailHit & { at: number })[]>([]);
+  const [pops, setPops] = useState<(RailHit & { at: number; n?: number })[]>([]);
+  // Ses ve seri: flox başına isabet sayısı, art arda temiz atış serisi, renk bitince dalga
+  const hitCount = useRef(new Map<number, number>());
+  const combo = useRef(0);
+  const [comboShow, setComboShow] = useState<{ n: number; at: number } | null>(null);
+  const [wave, setWave] = useState<{ color: number; at: number } | null>(null);
+  const fx = progress.fx ?? 'normal';
   const [, setFrame] = useState(0);
   const [preview, setPreview] = useState<{ cells: Set<number>; left: number } | null>(null);
   const [hintMove, setHintMove] = useState<Move | null>(null);
@@ -173,7 +176,7 @@ export default function GameScreen(props: Props) {
 
   const path = useMemo(() => conveyorPath(level.w, level.h), [level]);
   const busy = !isIdle(rail) && s.status === 'playing';
-  const animating = busy || pops.length > 0;
+  const animating = busy || pops.length > 0 || !!wave || !!comboShow;
   const [wonCoins, setWonCoins] = useState(0);
   const earned = wonCoins;
   const onWinRef = useRef(props.onWin);
@@ -208,6 +211,37 @@ export default function GameScreen(props: Props) {
     [cs, boardW, boardH],
   );
 
+  /** Bir adımdan sonra: rıhtıma iniş sesi, temiz atış serisi, renk bitince dalga, kazanma sesi */
+  const afterTick = (a: RailState, b: RailState) => {
+    const gone = a.riders.filter((x) => !b.riders.some((y) => y.id === x.id));
+    if (gone.length) {
+      const landed = Math.max(0, b.s.dock.length + b.overflow.length - (a.s.dock.length + a.overflow.length));
+      const clean = Math.max(0, gone.length - landed);
+      for (const g of gone) hitCount.current.delete(g.id);
+      if (landed > 0) {
+        setTimeout(() => {
+          play('dock', 0.8);
+          buzz('tap');
+        }, 60);
+        if (b.s.parked > a.s.parked) combo.current = 0;
+      }
+      if (clean > 0) {
+        combo.current += clean;
+        if (combo.current >= 2) setComboShow({ n: combo.current, at: Date.now() });
+      }
+    }
+    for (const c of new Set(b.hits.map((h) => h.color))) {
+      if (!b.s.cells.includes(c)) {
+        setWave({ color: c, at: Date.now() + TRAVEL_MS });
+        setTimeout(() => {
+          play('chime', 0.85);
+          buzz('double');
+        }, TRAVEL_MS + 80);
+      }
+    }
+    if (b.s.status === 'won' && a.s.status !== 'won') setTimeout(() => play('win'), TRAVEL_MS + 200);
+  };
+
   // Ray döngüsü: hız ayarına göre adım atar, silinen piksellerin patlamasını söndürür
   const stepMs = SPEED_MS[progress.speed];
   useEffect(() => {
@@ -220,10 +254,16 @@ export default function GameScreen(props: Props) {
       acc += now - last;
       last = now;
       let r = railRef.current;
-      const fresh: RailHit[] = [];
+      const fresh: (RailHit & { n: number })[] = [];
       while (acc >= stepMs && !isIdle(r) && r.s.status === 'playing') {
+        const before = r;
         r = tick(level, r);
-        fresh.push(...r.hits);
+        for (const h of r.hits) {
+          const n = (hitCount.current.get(h.rider) ?? 0) + 1;
+          hitCount.current.set(h.rider, n);
+          fresh.push({ ...h, n: Math.min(8, n + combo.current) });
+        }
+        afterTick(before, r);
         acc -= stepMs;
       }
       if (isIdle(r) || r.s.status !== 'playing') acc = 0;
@@ -235,6 +275,15 @@ export default function GameScreen(props: Props) {
         const kept = ps.filter((x) => now - x.at < POP_MS);
         return fresh.length ? [...kept, ...fresh.map((h) => ({ ...h, at: now }))] : kept.length === ps.length ? ps : kept;
       });
+      fresh.forEach((h, k) => {
+        // Ses top piksele vardığında; aynı karede birden çok isabet varsa biraz aralıklı
+        setTimeout(() => {
+          popSound(h.n, 0.9);
+          if (k === 0) buzz('hit');
+        }, TRAVEL_MS + k * 40);
+      });
+      setWave((w) => (w && now - w.at > 800 ? null : w));
+      setComboShow((c) => (c && now - c.at > 1400 ? null : c));
       setFrame(now);
       raf = requestAnimationFrame(loop);
     };
@@ -337,11 +386,21 @@ export default function GameScreen(props: Props) {
     setHistory((h) => [...h, cur]);
     railRef.current = next;
     setRail(next);
-    if (next.hits.length) setPops((ps) => [...ps, ...next.hits.map((h) => ({ ...h, at: Date.now() }))]);
+    if (next.hits.length) {
+      const hs = next.hits.map((h) => {
+        const n = (hitCount.current.get(h.rider) ?? 0) + 1;
+        hitCount.current.set(h.rider, n);
+        return { ...h, at: Date.now(), n: Math.min(8, n + combo.current) };
+      });
+      setPops((ps) => [...ps, ...hs]);
+      hs.forEach((h, k) => setTimeout(() => popSound(h.n, 0.9), TRAVEL_MS + k * 40));
+    }
     setPreview(null);
     setHintMove(null);
     setMessage(null);
     haptic('tap');
+    play('tap', 0.8);
+    setTimeout(() => play('launch', 0.5), 50);
   };
 
   /** Tura dokununca raydakiler hemen bitsin (sabırsız oyuncu için) */
@@ -477,6 +536,9 @@ export default function GameScreen(props: Props) {
       .map((k) => ({ id: rd.id, k, color: rd.flox.color, ...stopPos(path[rd.pos - k]) })),
   );
   const popViews = pops.map((p) => ({ ...p, t: Math.min(1, (now - p.at) / POP_MS) }));
+  const WAVE_MS = 750;
+  const waveView = wave && now >= wave.at && now - wave.at < WAVE_MS ? { color: wave.color, k: (now - wave.at) / WAVE_MS } : null;
+  const comboView = comboShow && now - comboShow.at < 1400 ? { n: comboShow.n, k: (now - comboShow.at) / 1400 } : null;
   const railStops = useMemo(() => path.map((st) => stopPos(st)), [path, stopPos]);
 
   const infoText = preview
@@ -582,44 +644,94 @@ export default function GameScreen(props: Props) {
             </View>
           ))}
         </View>
-        {/* İsabet: vuran flox'tan silinen piksele renkli ışın + pikselde beyaz parlama halkası */}
+        {/* İsabet: vuran flox'tan parlak top piksele uçar (iz: market'teki isabet izi), varınca piksel patlar */}
         {popViews.map((p) => {
           if (p.pos === undefined || p.pos < 0) return null;
           const from = stopPos(path[Math.min(p.pos, path.length - 1)]);
           const to = { x: RAIL + (p.cell % level.w) * cs + cs / 2, y: RAIL + Math.floor(p.cell / level.w) * cs + cs / 2 };
-          const fade = Math.max(0, 1 - p.t * 1.4);
+          const color = COLORS[p.color];
+          if (p.t < TRAVEL) {
+            const u = p.t / TRAVEL;
+            const e = 1 - Math.pow(1 - u, 2.2);
+            const at = (k: number) => ({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k });
+            const head = at(e);
+            return (
+              <React.Fragment key={`fly${p.cell}-${p.rider}`}>
+                <View
+                  pointerEvents="none"
+                  style={{ position: 'absolute', left: to.x - cs / 2 + 1, top: to.y - cs / 2 + 1, width: cs - 2, height: cs - 2, borderRadius: cs * 0.22, backgroundColor: color }}
+                />
+                <BeamView kind={beamStyle} from={from} to={head} color={color} fade={0.55 + 0.3 * u} thick={Math.max(2.5, cs * 0.16)} />
+                {[0.12, 0.24, 0.36].map((d, i) => {
+                  const q = at(Math.max(0, e - d));
+                  const r = cs * (0.26 - i * 0.05);
+                  return <View key={i} pointerEvents="none" style={{ position: 'absolute', left: q.x - r, top: q.y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color, opacity: 0.45 - i * 0.12 }} />;
+                })}
+                <Ball x={head.x} y={head.y} size={Math.max(14, cs * 0.75)} color={color} gold={beamStyle === 'altin'} />
+              </React.Fragment>
+            );
+          }
           return (
-            <React.Fragment key={`beam${p.cell}-${p.rider}`}>
-              <BeamView kind={beamStyle} from={from} to={to} color={COLORS[p.color]} fade={fade} thick={Math.max(3, cs * 0.22)} />
-              <View
-                pointerEvents="none"
-                style={{
-                  position: 'absolute',
-                  left: to.x - cs * 0.7,
-                  top: to.y - cs * 0.7,
-                  width: cs * 1.4,
-                  height: cs * 1.4,
-                  borderRadius: cs,
-                  borderWidth: 3,
-                  borderColor: beamStyle === 'altin' ? '#FFE08A' : '#FFFFFF',
-                  opacity: fade,
-                  transform: [{ scale: 0.5 + p.t * 0.9 }],
-                }}
-              />
-            </React.Fragment>
+            <Burst
+              key={`burst${p.cell}-${p.rider}`}
+              x={to.x}
+              y={to.y}
+              cs={cs}
+              color={color}
+              v={(p.t - TRAVEL) / (1 - TRAVEL)}
+              fx={fx}
+              seed={p.cell}
+              text={fx === 'high' || (fx === 'normal' && ((p.n ?? 1) === 1 || (p.n ?? 1) % 3 === 0))}
+            />
           );
         })}
-        {popViews.map((p) => (
-          <PopView
-            key={`pop${p.cell}-${p.rider}`}
-            kind={popStyle}
-            x={RAIL + (p.cell % level.w) * cs + 1}
-            y={RAIL + Math.floor(p.cell / level.w) * cs + 1}
-            size={cs - 2}
-            color={COLORS[p.color]}
-            t={p.t}
-          />
-        ))}
+        {popViews
+          .filter((p) => p.t >= TRAVEL)
+          .map((p) => (
+            <PopView
+              key={`pop${p.cell}-${p.rider}`}
+              kind={popStyle}
+              x={RAIL + (p.cell % level.w) * cs + 1}
+              y={RAIL + Math.floor(p.cell / level.w) * cs + 1}
+              size={cs - 2}
+              color={COLORS[p.color]}
+              t={(p.t - TRAVEL) / (1 - TRAVEL)}
+            />
+          ))}
+        {/* Art arda temiz atış serisi */}
+        {comboView && (
+          <View pointerEvents="none" style={{ position: 'absolute', top: RAIL + 8, left: 0, right: 0, alignItems: 'center', zIndex: 5 }}>
+            <Text
+              style={[
+                styles.combo,
+                {
+                  opacity: comboView.k > 0.75 ? (1 - comboView.k) * 4 : 1,
+                  transform: [{ scale: comboView.k < 0.15 ? 0.6 + comboView.k * 2.7 : 1 }, { translateY: -comboView.k * 10 }],
+                },
+              ]}
+            >
+              {t('game.combo', { n: comboView.n })}
+            </Text>
+          </View>
+        )}
+        {/* Bir renk bitti: tahtada ışık dalgası */}
+        {waveView && (
+          <View pointerEvents="none" style={{ position: 'absolute', left: RAIL, top: RAIL, width: boardW, height: boardH, overflow: 'hidden', borderRadius: 8 }}>
+            <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: COLORS[waveView.color], opacity: 0.16 * (1 - waveView.k) }} />
+            <View
+              style={{
+                position: 'absolute',
+                top: -boardH * 0.2,
+                height: boardH * 1.4,
+                width: boardW * 0.28,
+                left: -boardW * 0.3 + waveView.k * boardW * 1.35,
+                backgroundColor: '#FFFFFF',
+                opacity: 0.55 * Math.sin(Math.PI * waveView.k),
+                transform: [{ rotate: '18deg' }],
+              }}
+            />
+          </View>
+        )}
         {trails.map((tr) => (
           <TrailDot
             key={`tr${tr.id}-${tr.k}`}
@@ -812,12 +924,9 @@ export default function GameScreen(props: Props) {
       </View>
 
       {s.status === 'won' && pops.length === 0 && (
-        <Overlay>
+        <Overlay confetti={fx !== 'low'}>
           <Text style={styles.overTitle}>{starsFor(s, level) === 3 ? t('game.perfect') : t('game.done')}</Text>
-          <Text style={styles.stars}>
-            {'★'.repeat(starsFor(s, level))}
-            <Text style={{ color: UI.panelHi }}>{'★'.repeat(3 - starsFor(s, level))}</Text>
-          </Text>
+          <WinStars n={starsFor(s, level)} />
           <Text style={styles.overSub}>
             {t('game.summary', { n: s.launches, park: s.parked === 0 ? t('game.noPark') : t('game.park', { n: s.parked }) })}
             {'\n'}
@@ -1311,7 +1420,8 @@ function FloxButton(props: {
       delayLongPress={220}
       hitSlop={6}
       style={({ pressed }) => ({
-        transform: [{ scale: pressed ? 0.93 : 1 }],
+        // Dokununca esneyip basılır (ASMR hissi)
+        transform: pressed ? [{ scaleX: 1.12 }, { scaleY: 0.86 }] : [{ scale: 1 }],
         borderRadius: props.size,
         borderWidth: 3,
         borderColor: props.highlight ? UI.accent : 'transparent',
@@ -1355,15 +1465,212 @@ function Tool(props: {
   );
 }
 
-function Overlay({ children }: { children: React.ReactNode }) {
+function Overlay({ children, confetti }: { children: React.ReactNode; confetti?: boolean }) {
   return (
     <View style={styles.overlay}>
+      {confetti && <Confetti />}
       <View style={styles.card}>{children}</View>
     </View>
   );
 }
 
+
+/** Raydan piksele uçan parlak top: beyaz çekirdek, renkli gövde, ışık halesi */
+export function Ball({ x, y, size, color, gold }: { x: number; y: number; size: number; color: string; gold?: boolean }) {
+  const halo = size * 1.9;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: x - halo / 2, top: y - halo / 2, width: halo, height: halo, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ position: 'absolute', width: halo, height: halo, borderRadius: halo, backgroundColor: gold ? '#FFE08A' : color, opacity: 0.28 }} />
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size,
+          backgroundColor: color,
+          borderWidth: Math.max(2, size * 0.14),
+          borderColor: gold ? '#FFE08A' : '#FFFFFF',
+          shadowColor: color,
+          shadowOpacity: 0.9,
+          shadowRadius: size * 0.6,
+          shadowOffset: { width: 0, height: 0 },
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <View style={{ width: size * 0.36, height: size * 0.36, borderRadius: size, backgroundColor: '#FFFFFF', opacity: 0.9, marginLeft: -size * 0.12, marginTop: -size * 0.12 }} />
+      </View>
+    </View>
+  );
+}
+
+const SHARD_ANGLES = [0, 0.8, 1.6, 2.4, 3.2, 4.0, 4.8, 5.6];
+
+/** Piksel patlaması: piksel şişip söner, iki halka dalgası, renkli parçalar ve "pop!" yazısı. v: 0-1 */
+export function Burst(p: { x: number; y: number; cs: number; color: string; v: number; fx: FxLevel; seed: number; text?: boolean }) {
+  const { x, y, cs, color, v } = p;
+  const grow = v < 0.22 ? 1 + (v / 0.22) * 0.45 : Math.max(0, 1.45 * (1 - (v - 0.22) / 0.25));
+  const pix = cs - 2;
+  const shards = p.fx === 'low' ? 0 : p.fx === 'high' ? 8 : 6;
+  const r1 = cs * (0.5 + v * 1.9);
+  const r2 = cs * (0.4 + Math.max(0, v - 0.08) * 2.4);
+  const fade = Math.max(0, 1 - v);
+  const tone = ['#FFFFFF', color, '#FFD23D'];
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: x, top: y, width: 0, height: 0 }}>
+      {grow > 0.02 && (
+        <View
+          style={{
+            position: 'absolute',
+            left: (-pix * grow) / 2,
+            top: (-pix * grow) / 2,
+            width: pix * grow,
+            height: pix * grow,
+            borderRadius: pix * 0.25 * grow,
+            backgroundColor: color,
+            borderWidth: 2,
+            borderColor: '#FFFFFF',
+          }}
+        />
+      )}
+      <View style={{ position: 'absolute', left: -r1, top: -r1, width: r1 * 2, height: r1 * 2, borderRadius: r1, borderWidth: Math.max(2, cs * 0.12), borderColor: color, opacity: fade }} />
+      {p.fx !== 'low' && (
+        <View style={{ position: 'absolute', left: -r2, top: -r2, width: r2 * 2, height: r2 * 2, borderRadius: r2, borderWidth: 2, borderColor: '#FFFFFF', opacity: fade * 0.9 }} />
+      )}
+      {SHARD_ANGLES.slice(0, shards).map((a0, i) => {
+        const a = a0 + (p.seed % 7) * 0.31;
+        const d = cs * (0.4 + 1.5 * Math.pow(v, 0.6));
+        const sz = cs * (0.24 - (i % 3) * 0.04);
+        return (
+          <View
+            key={i}
+            style={{
+              position: 'absolute',
+              left: Math.cos(a) * d - sz / 2,
+              top: Math.sin(a) * d - sz / 2 + v * v * cs * 0.6,
+              width: sz,
+              height: sz,
+              borderRadius: i % 2 ? sz : sz * 0.25,
+              backgroundColor: tone[i % 3],
+              borderWidth: i % 3 === 0 ? 1.5 : 0,
+              borderColor: color,
+              opacity: fade,
+              transform: [{ rotate: `${v * 260 + i * 40}deg` }],
+            }}
+          />
+        );
+      })}
+      {p.text && v < 0.85 && (
+        <Text
+          style={{
+            position: 'absolute',
+            left: -cs * 1.2,
+            width: cs * 2.4,
+            top: -cs * 1.25 - v * cs * 1.1,
+            textAlign: 'center',
+            fontFamily: 'Baloo2_800ExtraBold',
+            fontSize: Math.max(13, cs * 0.62) * (v < 0.15 ? 0.6 + v * 2.6 : 1),
+            color: '#FF7A00',
+            textShadowColor: '#FFFFFF',
+            textShadowRadius: 3,
+            textShadowOffset: { width: 0, height: 1 },
+            opacity: v < 0.6 ? 1 : (0.85 - v) * 4,
+          }}
+        >
+          {t('game.pop')}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
+  x: (i * 37) % 100,
+  d: (i % 9) * 120,
+  ms: 1800 + (i % 5) * 260,
+  c: COLORS[i % 8],
+  w: 7 + (i % 3) * 2,
+  round: i % 4 === 0,
+}));
+
+/** Kazanınca yağan konfeti */
+export function Confetti({ count = 26 }: { count?: number }) {
+  const vals = useRef(CONFETTI.map(() => new Animated.Value(0))).current;
+  const { height } = useWindowDimensions();
+  useEffect(() => {
+    const anims = vals.map((v, i) =>
+      Animated.loop(Animated.sequence([Animated.delay(CONFETTI[i].d), Animated.timing(v, { toValue: 1, duration: CONFETTI[i].ms, easing: Easing.linear, useNativeDriver: true })]), { iterations: 2 }),
+    );
+    anims.forEach((a) => a.start());
+    return () => anims.forEach((a) => a.stop());
+  }, [vals]);
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden' }}>
+      {CONFETTI.slice(0, count).map((c, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: 'absolute',
+            left: `${c.x}%`,
+            top: -20,
+            width: c.w,
+            height: c.round ? c.w : c.w * 1.4,
+            borderRadius: c.round ? c.w : 2,
+            backgroundColor: c.c,
+            transform: [
+              { translateY: vals[i].interpolate({ inputRange: [0, 1], outputRange: [0, height + 40] }) },
+              { translateX: vals[i].interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, i % 2 ? 18 : -18, 0] }) },
+              { rotate: vals[i].interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${i % 2 ? 540 : -540}deg`] }) },
+            ],
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** Kazanma kartındaki yıldızlar: tek tek büyüyerek dolar */
+export function WinStars({ n }: { n: number }) {
+  const vals = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+  useEffect(() => {
+    Animated.stagger(
+      260,
+      vals.map((v) => Animated.spring(v, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true })),
+    ).start();
+  }, [vals]);
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginVertical: 6 }}>
+      {[0, 1, 2].map((i) => (
+        <Animated.Text
+          key={i}
+          style={{
+            fontSize: 44,
+            color: i < n ? '#FFC21A' : UI.panelHi,
+            textShadowColor: i < n ? 'rgba(217,154,0,0.5)' : 'transparent',
+            textShadowOffset: { width: 0, height: 3 },
+            textShadowRadius: 0,
+            transform: [{ scale: i < n ? vals[i] : 1 }, { rotate: vals[i].interpolate({ inputRange: [0, 1], outputRange: ['-40deg', '0deg'] }) }],
+          }}
+        >
+          ★
+        </Animated.Text>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  combo: {
+    color: '#FFFFFF',
+    backgroundColor: '#8A3CFF',
+    fontFamily: 'Baloo2_800ExtraBold',
+    fontSize: 20,
+    paddingHorizontal: 14,
+    paddingTop: 3,
+    borderRadius: 999,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
   root: { flex: 1, paddingHorizontal: 12, paddingTop: 8 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   title: { color: UI.text, fontSize: 20, fontFamily: 'Nunito_800ExtraBold' },

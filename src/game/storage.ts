@@ -18,6 +18,9 @@ export const SPEED_MS: Record<Speed, number> = { slow: 70, normal: 48, fast: 28 
 export const SPEEDS: Speed[] = ['slow', 'normal', 'fast'];
 export const speedName = (s: Speed): string => t(`speed.${s}`);
 
+export type FxLevel = 'low' | 'normal' | 'high';
+export const FX_LEVELS: FxLevel[] = ['low', 'normal', 'high'];
+
 export interface Progress {
   version: 2;
   level: number;
@@ -27,6 +30,12 @@ export interface Progress {
   boosters: Record<Booster, number>;
   /** Renk körlüğü modu: hücre ve flox'larda semboller */
   colorBlind: boolean;
+  /** Efekt sesleri açık mı */
+  sfx: boolean;
+  /** Titreşim açık mı */
+  haptics: boolean;
+  /** Efekt yoğunluğu: parça sayısı ve sallanma */
+  fx: FxLevel;
   /** Flox'un ray üzerindeki hızı */
   speed: Speed;
   /** Arayüz dili: 'auto' = telefonun dili (Türkçe değilse İngilizce) */
@@ -102,6 +111,9 @@ export const defaultProgress = (): Progress => ({
   lang: 'auto',
   owned: [],
   cosmetics: { ...DEFAULT_COSMETICS },
+  sfx: true,
+  haptics: true,
+  fx: 'normal',
   daily: { lastDoneKey: null, streak: 0, stars: {} },
   ads: initialAdState(todayUTC()),
   skipRewarded: false,
@@ -182,6 +194,9 @@ export async function loadProgress(): Promise<Progress> {
     if (!Array.isArray(p.showcase)) p.showcase = [];
     p.showcase = p.showcase.filter((k) => typeof k === 'string').slice(-3);
     if (!(p.speed in SPEED_MS)) p.speed = 'normal';
+    if (!FX_LEVELS.includes(p.fx)) p.fx = 'normal';
+    p.sfx = p.sfx !== false;
+    p.haptics = p.haptics !== false;
     if (!['auto', 'tr', 'en'].includes(p.lang)) p.lang = 'auto';
     p.ads = { ...initialAdState(todayUTC()), ...saved.ads, firstSession: !saved.ads };
     // Üç paralı ekonomi: eski kayıtlara hoş geldin hediyesi (20 elmas + 1 kağıt para) bir kez

@@ -5,6 +5,7 @@ import { useFonts } from 'expo-font';
 import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
 import { Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
 import { Backdrop } from './src/ui/Backdrop';
+import { configureSound, packFor, preload } from './src/services/sound';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { dailyKey, dailyLevel, levelFor } from './src/core/generator';
 import { dailyShareText, nextStreak } from './src/core/daily';
@@ -115,6 +116,14 @@ export default function App() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [fontsOk, fontsErr] = useFonts({ Baloo2_800ExtraBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
   const ready = !!progress && (fontsOk || !!fontsErr);
+  // Ses ve titreşim ayarları (ses paketi Market'ten)
+  const sfxOn = progress?.sfx ?? true;
+  const hapOn = progress?.haptics ?? true;
+  const soundPack = packFor(progress?.cosmetics.sound);
+  useEffect(() => {
+    configureSound({ sfx: sfxOn, haptics: hapOn, pack: soundPack });
+    preload();
+  }, [sfxOn, hapOn, soundPack]);
   const [shopOpen, setShopOpen] = useState(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'tabs' });
   const [tab, setTab] = useState<Tab>('home');

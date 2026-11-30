@@ -3,7 +3,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from '
 import app from '../../app.json';
 import { PRIVACY_URL, SUPPORT_EMAIL } from '../config';
 import { UI } from '../game/palette';
-import { Progress, SPEEDS, speedName } from '../game/storage';
+import { FX_LEVELS, Progress, SPEEDS, speedName } from '../game/storage';
 import { LangSetting, t } from '../i18n';
 import { Btn, Card, kit, TabHeader } from './kit';
 
@@ -35,6 +35,19 @@ export default function SettingsScreen({ progress, update, onShop, onRestore, pr
                 </Pressable>
               ))}
             </View>
+          </View>
+          <Row label={t('settings.sfx')} value={progress.sfx} onChange={(v) => update((p) => ({ ...p, sfx: v }))} />
+          <Row label={t('settings.haptics')} value={progress.haptics} onChange={(v) => update((p) => ({ ...p, haptics: v }))} />
+          <View>
+            <Text style={kit.cardTitle}>{t('settings.fx')}</Text>
+            <View style={styles.segment}>
+              {FX_LEVELS.map((f) => (
+                <Pressable key={f} onPress={() => update((p) => ({ ...p, fx: f }))} style={[styles.segBtn, progress.fx === f && styles.segOn]}>
+                  <Text style={[styles.segText, progress.fx === f && { color: UI.ink }]}>{t(`fx.${f}`)}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={[kit.cardSub, { fontSize: 12 }]}>{t('settings.fxSub')}</Text>
           </View>
           <Row
             label={t('settings.colorBlind')}
