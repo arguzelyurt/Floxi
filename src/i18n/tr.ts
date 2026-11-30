@@ -466,4 +466,6 @@ export const tr = {
   'piggy.break': 'Kır',
   'piggy.needMore': 'Kırmak için {n} elmas daha',
   'piggy.broken': '{n} elmas hesabına geçti!',
+  'game.starWarn3': 'Bir flox daha rıhtıma inerse ★★★ gider',
+  'game.starWarn2': 'Bir flox daha rıhtıma inerse ★★ gider',
 };

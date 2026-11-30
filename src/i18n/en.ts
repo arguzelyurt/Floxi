@@ -455,4 +455,6 @@ export const en: Record<keyof typeof tr, string> = {
   'piggy.break': 'Break',
   'piggy.needMore': '{n} more gems to break',
   'piggy.broken': '{n} gems added!',
+  'game.starWarn3': 'One more parked flox and ★★★ is gone',
+  'game.starWarn2': 'One more parked flox and ★★ is gone',
 };

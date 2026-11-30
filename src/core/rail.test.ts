@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { levelFor } from './generator';
 import { applyMove, conveyorPath, initialState, legalMoves, Level, State } from './rules';
 import { mulberry32 } from './rng';
-import { finish, GAP, isIdle, launch, MAX_ON_RAIL, railFrom, RailState, tick } from './rail';
+import { finish, isIdle, launch, MAX_ON_RAIL, railFrom, RailState, tick } from './rail';
 
 const core = (s: State) => ({
   cells: s.cells,
@@ -42,39 +42,23 @@ function ticks(level: Level, r: RailState, n: number) {
   return cur;
 }
 
-test('arka arkaya atılan flox üst üste binmez, öndekini geçmez', () => {
+test('tek tek atış: rayda flox varken ikinci flox gönderilemez', () => {
+  assert.equal(MAX_ON_RAIL, 1);
   const level = levelFor(30);
   let r = railFrom(initialState(level));
-  // Açık şeritlerin önünden hızlıca 4 flox
-  for (let i = 0; i < 4; i++) {
+  const open = r.s.lanes.findIndex((l, li) => l.length > 0 && !(level.locks ?? []).some((x) => x.lane === li));
+  r = launch(level, r, { from: 'lane', index: open });
+  const before = r.s.launches;
+  const again = launch(level, r, { from: 'lane', index: open });
+  assert.equal(again, r);
+  assert.equal(again.s.launches, before);
+  assert.ok(r.riders.length + r.queue.length <= 1);
+  // Tur bitince yeni flox atılabilir
+  r = finish(level, r);
+  if (r.s.status === 'playing') {
     const lane = r.s.lanes.findIndex((l, li) => l.length > 0 && !(level.locks ?? []).some((x) => x.lane === li));
-    r = launch(level, r, { from: 'lane', index: lane });
+    if (lane >= 0) assert.equal(launch(level, r, { from: 'lane', index: lane }).s.launches, before + 1);
   }
-  const path = conveyorPath(level.w, level.h).length;
-  for (let step = 0; step < path * 3 && !isIdle(r) && r.s.status === 'playing'; step++) {
-    // Sıra = atış sırası, aralık en az GAP
-    for (let i = 1; i < r.riders.length; i++) {
-      assert.ok(r.riders[i - 1].id < r.riders[i].id);
-      assert.ok(r.riders[i - 1].pos - r.riders[i].pos >= GAP);
-    }
-    r = tick(level, r);
-  }
-  assert.ok(r.s.launches === 4);
-});
-
-test('girişte bekleyen dokunuş kaybolmaz; rayda en fazla MAX_ON_RAIL flox', () => {
-  const level = levelFor(36);
-  let r = railFrom(initialState(level));
-  for (let i = 0; i < 10; i++) r = launch(level, r, { from: 'lane', index: i % level.lanes.length });
-  assert.ok(r.riders.length + r.queue.length <= MAX_ON_RAIL);
-  const launched = r.s.launches;
-  r = ticks(level, r, 1);
-  assert.equal(r.riders.length + r.queue.length <= launched, true);
-  const total = (st: RailState) =>
-    st.s.lanes.reduce((n, l) => n + l.length, 0) + st.riders.length + st.queue.length;
-  const before = total(r);
-  r = ticks(level, r, GAP);
-  assert.ok(total(r) <= before);
 });
 
 test('geri al: durum kopyası değişmez (saf fonksiyonlar)', () => {

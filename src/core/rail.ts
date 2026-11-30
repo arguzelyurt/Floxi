@@ -1,11 +1,10 @@
-// Ray simülasyonu: birden fazla flox aynı anda rayda, adım adım ilerler.
+// Ray simülasyonu: flox adım adım ilerler.
 //
-// - Flox'a dokununca hemen şeritten (ya da rıhtımdan) çıkar ve giriş kuyruğuna girer.
-// - Raydaki son flox en az GAP durak ilerlemeden yenisi raya girmez (üst üste binmez).
-// - Her adımda tüm flox'lar birer durak ilerler, önce en öndeki. Hepsi aynı hızda gittiği
-//   için sonra atılan öncekini asla geçemez; rıhtıma da atış sırasıyla park ederler.
-// - Tek flox için sonuç core/rules applyMove ile birebir aynıdır (testli). Çözücü ve
-//   üretici sıralı modelde kalır: oyuncu her flox'u beklerse oyun eskisi gibi oynanır.
+// - Flox'lar TEK TEK atılır: rayda aynı anda en çok MAX_ON_RAIL (1) flox olur. Art arda
+//   gönderme kaldırıldı; oyun çok kolaylaşıyordu. Yeni dokunuşta ekran önce raydakini bitirir.
+// - Sonuç core/rules applyMove ile birebir aynıdır (testli); çözücü, üretici ve yıldız sınırı
+//   (par) da aynı sıralı modeli kullanır.
+// - Kod birden çok flox'u destekleyecek biçimde kaldı (GAP, kuyruk); sınır tek yerden değişir.
 
 import {
   conveyorPath,
@@ -23,8 +22,8 @@ import {
 
 /** Raya giriş aralığı (durak) */
 export const GAP = 2;
-/** Rayda + girişte aynı anda en fazla flox */
-export const MAX_ON_RAIL = 5;
+/** Rayda + girişte aynı anda en fazla flox (tek tek atış) */
+export const MAX_ON_RAIL = 1;
 
 export interface Rider {
   id: number;

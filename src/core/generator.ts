@@ -39,21 +39,20 @@ export interface Difficulty {
  * Zor seviyeler biraz zor, resim seviyeleri dinlenme (biraz kolay).
  */
 export function targetWinRate(n: number, hard: boolean, picture: boolean): number {
-  const t = n <= 3 ? 1 : n <= 5 ? 0.8 : n <= 10 ? 0.66 : n <= 20 ? 0.56 : n <= 40 ? 0.5 : n <= 80 ? 0.45 : n <= 150 ? 0.42 : 0.4;
-  return Math.max(0.22, t - (hard ? 0.14 : 0) + (picture ? 0.12 : 0));
+  const t = n <= 3 ? 1 : n <= 5 ? 0.72 : n <= 10 ? 0.58 : n <= 20 ? 0.48 : n <= 40 ? 0.42 : n <= 100 ? 0.36 : 0.32;
+  return Math.max(0.18, t - (hard ? 0.12 : 0) + (picture ? 0.1 : 0));
 }
 
 /**
- * 3 yıldız sınırı: çözücünün bulduğu iyi bir çözümde rıhtıma inen flox sayısı + 1 pay.
- * (Şeritler karıştırıldığı için bazı seviyelerde hiç park etmeden bitirmek imkânsız olabilir;
- * eski "hiç park etme" kuralı bu yüzden çok zordu.)
+ * 3 yıldız sınırı: çözücünün bulduğu çözümde rıhtıma inen flox sayısı (ek pay yok).
+ * Flox'lar tek tek atıldığı için çözücünün modeli oyunla birebir aynıdır; 3★ her zaman mümkündür.
  */
 export function parFor(level: Level): number {
   const r = solve(level, initialState(level), 12000);
-  if (!r.moves) return 2;
+  if (!r.moves) return 2; // çözücü sınıra takıldı: cömert sınır
   let st = initialState(level);
   for (const m of r.moves) st = applyMove(level, st, m).state;
-  return st.parked + 1;
+  return st.parked;
 }
 
 export const isHardLevel = (n: number): boolean => n >= 10 && n % 10 === 0;

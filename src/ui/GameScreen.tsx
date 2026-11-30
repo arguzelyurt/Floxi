@@ -60,6 +60,7 @@ import {
 } from '../game/skins';
 import { track } from '../services/analytics';
 import { useAppSize } from './layout';
+import { Move as Anim } from './map/motion';
 
 const RAIL = 26;
 /** Tahta dışındaki parçaların toplam yüksekliği (sıkı düzen): başlık, bilgi, yıldız, rıhtım, 2 sıra şerit, araçlar */
@@ -313,8 +314,17 @@ export default function GameScreen(props: Props) {
   };
 
   const launch = (move: Move) => {
-    const cur = railRef.current;
+    let cur = railRef.current;
     if (cur.s.status !== 'playing') return;
+    // Tek tek atış: raydaki flox varken yeni dokunuş, öncekinin turunu hemen bitirir
+    if (!isIdle(cur)) {
+      cur = finish(level, cur);
+      railRef.current = cur;
+      if (cur.s.status !== 'playing') {
+        setRail(cur);
+        return;
+      }
+    }
     if (!canLaunch(level, cur, move)) {
       if (onRail(cur) >= MAX_ON_RAIL) setMessage(t('game.railFull'));
       return;
@@ -451,6 +461,9 @@ export default function GameScreen(props: Props) {
   // Ekranda gösterilen durum: ray simülasyonu doğrudan çizilir
   const limits = starLimits(level);
   const liveStars = starsFor(s, level);
+  // Bir flox daha rıhtıma inerse yıldız gidecekse uyarı
+  const starEdge: 0 | 2 | 3 =
+    s.status !== 'playing' ? 0 : liveStars === 3 && s.parked === limits.three ? 3 : liveStars === 2 && s.parked === limits.two ? 2 : 0;
   const now = Date.now();
   const tokenSize = RAIL - 2;
   const tokens = rail.riders.map((rd) => ({ rd, ...stopPos(path[Math.min(rd.pos, path.length - 1)]) }));
@@ -661,9 +674,17 @@ export default function GameScreen(props: Props) {
           {'★'.repeat(liveStars)}
           <Text style={{ color: UI.panelHi }}>{'★'.repeat(3 - liveStars)}</Text>
         </Text>
-        <Text style={styles.meterText} numberOfLines={1}>
-          {t('game.starMeter', { n: s.parked, three: limits.three, two: limits.two })}
-        </Text>
+        {starEdge ? (
+          <Anim kind="pulse" ms={700}>
+            <Text style={[styles.meterText, { color: UI.danger }]} numberOfLines={1}>
+              {t(starEdge === 3 ? 'game.starWarn3' : 'game.starWarn2')}
+            </Text>
+          </Anim>
+        ) : (
+          <Text style={styles.meterText} numberOfLines={1}>
+            {t('game.starMeter', { n: s.parked, three: limits.three, two: limits.two })}
+          </Text>
+        )}
         <View style={styles.meterQ}>
           <Text style={styles.meterQText}>?</Text>
         </View>

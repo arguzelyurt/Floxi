@@ -66,7 +66,7 @@ test('yıldız: seviyenin sınırına göre; sınırlar her seviyede var ve ula�
   assert.equal(starsFor({ ...st, parked: 5 }, { par: 2 }), 1);
   for (const n of [4, 12, 30, 55]) {
     const l = levelFor(n);
-    assert.ok(typeof l.par === 'number' && l.par >= 1 && l.par <= 8, `seviye ${n} par ${l.par}`);
+    assert.ok(typeof l.par === 'number' && l.par >= 0 && l.par <= 8, `seviye ${n} par ${l.par}`);
     assert.equal(starLimits(l).two, l.par! + 2);
   }
 });

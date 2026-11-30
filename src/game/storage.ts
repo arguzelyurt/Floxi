@@ -80,8 +80,12 @@ export interface Progress {
   adMoney: { day: string; count: number };
   /** Ekonomi sürümü (eski kayıt taşıması bir kez yapılsın) */
   economyV: number;
+  /** Seviye üretici sürümü: değişince yarım kalan seviye kaydı silinir (seviye düzeni değişti) */
+  genV: number;
 }
 
+/** Seviye üretici sürümü (generator değişince artar) */
+export const GEN_V = 2;
 const KEY = 'floxi.progress.v1';
 
 export const todayUTC = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
@@ -122,6 +126,7 @@ export const defaultProgress = (): Progress => ({
   streakShield: 0,
   adMoney: { day: '', count: 0 },
   economyV: 2,
+  genV: GEN_V,
 });
 
 interface Backend {
@@ -186,6 +191,11 @@ export async function loadProgress(): Promise<Progress> {
       p.economyV = 1;
     }
     // Kumbara coin yerine elmas biriktirir: eski coin birikimi (seviye başına 15) elmasa çevrilir
+    // Tek tek atış + yeni zorluk: seviye düzenleri değişti, eski yarım seviye kaydı geçersiz
+    if (saved.genV !== GEN_V) {
+      p.savedLevel = null;
+      p.genV = GEN_V;
+    }
     if ((Number(p.economyV) || 0) < 2) {
       p.piggy = Math.min(300, Math.floor((Number(p.piggy) || 0) / 15));
       p.economyV = 2;
