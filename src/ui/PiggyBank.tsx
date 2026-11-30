@@ -181,7 +181,7 @@ function Prize({ n, size = 26, label }: { n: number; size?: number; label?: stri
   );
 }
 
-/** Ana sayfa ve Market'teki kumbara kartı */
+/** Ana sayfa ve Market'teki kumbara kartı (ince şerit: kumbara, dolum çubuğu, içindeki elmas) */
 export function PiggyCard({ piggy, level, onPress }: { piggy: number; level: number; onPress(): void }) {
   const st = piggyState(level, piggy);
   const locked = st === 'locked';
@@ -197,32 +197,29 @@ export function PiggyCard({ piggy, level, onPress }: { piggy: number; level: num
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${t('piggy.title')}: ${piggy}`} style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.98 }] }]}>
       <Glow on={hot} color={st === 'full' ? UI.gold : PINK} radius={18} />
-      <View style={{ opacity: locked ? 0.55 : 1 }}>
-        <PiggyPig size={62} still={locked} shake={hot} />
+      <View style={{ opacity: locked ? 0.6 : 1, marginTop: -14 }}>
+        <PiggyPig size={44} still={locked} shake={hot} />
         {locked && <Image source={ICONS.lock} style={styles.lock} />}
       </View>
-      <View style={{ flex: 1, gap: 5 }}>
+      <View style={{ flex: 1, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={[styles.title, { flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {t('piggy.title')}
           </Text>
           {st === 'full' && <Text style={styles.badge}>{t('piggy.fullBadge')}</Text>}
         </View>
-        {locked ? (
-          <Text style={styles.perLevel}>{t('piggy.perLevel')}</Text>
-        ) : (
-          <View>
-            <PiggyBar value={piggy} />
-            <Text style={styles.count}>
-              {num(piggy)} / {num(P.cap)}
-            </Text>
-          </View>
-        )}
-        <Text style={[styles.sub, hot && { color: st === 'full' ? UI.gold : '#FFB3CF' }]} numberOfLines={2}>
+        {locked ? null : <PiggyBar value={piggy} height={9} />}
+        <Text style={[styles.sub, hot && { color: st === 'full' ? UI.goldText : '#D6336C' }]} numberOfLines={1}>
           {sub}
         </Text>
       </View>
-      <Prize n={locked ? P.cap : piggy} label={locked ? t('piggy.upTo') : t('piggy.inside')} />
+      <View style={styles.prize}>
+        <Text style={styles.prizeLabel}>{locked ? t('piggy.upTo') : t('piggy.inside')}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+          <Image source={ICONS.gem} style={{ width: 18, height: 18 }} />
+          <Text style={styles.prizeN}>{num(locked ? P.cap : piggy)}</Text>
+        </View>
+      </View>
     </Pressable>
   );
 }
@@ -339,39 +336,41 @@ const styles = StyleSheet.create({
     marginTop: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    paddingTop: 6,
+    gap: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     borderRadius: 18,
-    backgroundColor: '#2B2147',
-    borderWidth: 1,
-    borderColor: 'rgba(255,143,184,0.45)',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#FFB3D1',
+    borderBottomWidth: 5,
+    borderBottomColor: '#F6C9DD',
   },
   lock: { position: 'absolute', right: -4, bottom: 2, width: 26, height: 26 },
-  title: { color: UI.text, fontWeight: '900', fontSize: 16 },
-  badge: { flexShrink: 0, color: '#3A2A00', backgroundColor: UI.gold, fontWeight: '900', fontSize: 11, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, overflow: 'hidden' },
-  perLevel: { color: '#FFB3CF', fontWeight: '800', fontSize: 13 },
-  count: { color: UI.dim, fontSize: 11, fontWeight: '700', marginTop: 2 },
-  sub: { color: UI.dim, fontSize: 12, fontWeight: '700' },
-  bar: { backgroundColor: 'rgba(0,0,0,0.35)', overflow: 'hidden' },
-  mark: { position: 'absolute', top: 0, width: 2, backgroundColor: 'rgba(255,255,255,0.7)' },
-  markText: { color: UI.dim, fontSize: 11, fontWeight: '800', textAlign: 'center' },
-  prize: { alignItems: 'center', backgroundColor: 'rgba(79,163,255,0.16)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8, minWidth: 74 },
-  prizeLabel: { color: UI.dim, fontSize: 10, fontWeight: '800', marginBottom: 2 },
-  prizeN: { color: '#CFEAFF', fontWeight: '900' },
-  backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(5,10,20,0.7)' },
+  title: { color: UI.text, fontFamily: 'Nunito_900Black', fontSize: 14 },
+  badge: { flexShrink: 0, color: '#3A2A00', backgroundColor: UI.gold, fontFamily: 'Nunito_900Black', fontSize: 11, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, overflow: 'hidden' },
+  perLevel: { color: '#D6336C', fontFamily: 'Nunito_800ExtraBold', fontSize: 13 },
+  count: { color: UI.dim, fontSize: 11, fontFamily: 'Nunito_800ExtraBold', marginTop: 2 },
+  sub: { color: UI.dim, fontSize: 11, fontFamily: 'Nunito_800ExtraBold' },
+  bar: { backgroundColor: '#F3E8F7', overflow: 'hidden' },
+  mark: { position: 'absolute', top: 0, width: 2, backgroundColor: 'rgba(42,37,80,0.35)' },
+  markText: { color: UI.dim, fontSize: 11, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
+  prize: { alignItems: 'center', backgroundColor: '#EAF3FF', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5, minWidth: 64 },
+  prizeLabel: { color: UI.dim, fontSize: 9, fontFamily: 'Nunito_800ExtraBold', marginBottom: 2 },
+  prizeN: { color: '#2F6FE0', fontFamily: 'Nunito_900Black', fontSize: 17 },
+  backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(42,37,80,0.45)' },
   sheetWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  sheet: { width: '100%', maxWidth: 420, backgroundColor: '#241C3D', borderRadius: 26, padding: 20, alignItems: 'center', borderWidth: 2, borderColor: PINK },
-  sheetTitle: { color: UI.text, fontSize: 24, fontWeight: '900' },
-  sheetLead: { color: UI.dim, fontSize: 15, fontWeight: '800', textAlign: 'center' },
+  sheet: { width: '100%', maxWidth: 420, backgroundColor: '#FFFFFF', borderRadius: 26, padding: 20, alignItems: 'center', borderWidth: 2, borderColor: PINK },
+  sheetTitle: { color: UI.text, fontSize: 24, fontFamily: 'Baloo2_800ExtraBold' },
+  sheetLead: { color: UI.dim, fontSize: 15, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
   bigPrize: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  bigN: { color: '#CFEAFF', fontSize: 44, fontWeight: '900' },
-  burstText: { color: '#CFEAFF', fontSize: 52, fontWeight: '900' },
+  bigN: { color: '#2F6FE0', fontSize: 44, fontFamily: 'Baloo2_800ExtraBold' },
+  burstText: { color: '#2F6FE0', fontSize: 52, fontFamily: 'Baloo2_800ExtraBold' },
   steps: { alignSelf: 'stretch', gap: 8, marginTop: 14 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, padding: 8 },
-  stepText: { color: UI.text, fontSize: 13, fontWeight: '700', flex: 1 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F7F2FC', borderRadius: 12, padding: 8 },
+  stepText: { color: UI.text, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', flex: 1 },
   buy: { marginTop: 16, alignSelf: 'stretch', backgroundColor: '#FF5C93', borderRadius: 16, paddingVertical: 14, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: '#B8336A' },
-  buyText: { color: '#fff', fontSize: 18, fontWeight: '900' },
+  buyText: { color: '#fff', fontSize: 18, fontFamily: 'Nunito_900Black' },
   note: { color: UI.dim, fontSize: 12, marginTop: 6, textAlign: 'center' },
-  close: { color: UI.dim, fontSize: 15, fontWeight: '800' },
+  close: { color: UI.dim, fontSize: 15, fontFamily: 'Nunito_800ExtraBold' },
 });

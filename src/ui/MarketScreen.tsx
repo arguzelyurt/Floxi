@@ -114,7 +114,7 @@ export default function MarketScreen({ wallet, money, page, onPage, onBuyMoney, 
       <View style={styles.pages}>
         {PAGES.map((k) => (
           <Pressable key={k} onPress={() => onPage(k)} style={[styles.page, page === k && styles.pageOn]} accessibilityRole="tab">
-            <Text style={[styles.pageText, page === k && { color: UI.bg }]} numberOfLines={1}>
+            <Text style={[styles.pageText, page === k && { color: UI.ink }]} numberOfLines={1}>
               {t(`market.page.${k}` as Key)}
             </Text>
           </Pressable>
@@ -174,7 +174,7 @@ export default function MarketScreen({ wallet, money, page, onPage, onBuyMoney, 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
           {TABS.map((k) => (
             <Pressable key={k} onPress={() => setTab(k)} style={[styles.tab, tab === k && styles.tabOn]}>
-              <Text style={[styles.tabText, tab === k && { color: UI.bg }]}>{t(`market.tab.${k}` as Key)}</Text>
+              <Text style={[styles.tabText, tab === k && { color: UI.ink }]}>{t(`market.tab.${k}` as Key)}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -509,13 +509,13 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: 24, paddingBottom: 32, gap: 12 },
   focus: { borderRadius: 14, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   colRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  colText: { color: UI.dim, fontSize: 15, fontWeight: '700' },
+  colText: { color: UI.dim, fontSize: 15, fontFamily: 'Nunito_800ExtraBold' },
   colBar: { flex: 1, height: 8, borderRadius: 4, backgroundColor: UI.bg2, overflow: 'hidden' },
   colFill: { height: 8, borderRadius: 4, backgroundColor: UI.accent },
   deals: { backgroundColor: UI.panel, borderRadius: 20, padding: 16, gap: 12, borderWidth: 2, borderColor: UI.accent },
   dealsHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  dealsTitle: { color: UI.text, fontSize: 20, fontWeight: '900' },
-  dealsIn: { color: UI.dim, fontSize: 14, fontWeight: '700' },
+  dealsTitle: { color: UI.text, fontSize: 20, fontFamily: 'Nunito_900Black' },
+  dealsIn: { color: UI.dim, fontSize: 14, fontFamily: 'Nunito_800ExtraBold' },
   dealTile: { backgroundColor: UI.bg2, borderRadius: 14, padding: 8, alignItems: 'center', gap: 4 },
   offBadge: {
     position: 'absolute',
@@ -527,47 +527,47 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
-  offText: { color: '#FFFFFF', fontWeight: '900', fontSize: 12 },
-  dealName: { color: UI.text, fontSize: 14, fontWeight: '800', marginTop: 4 },
-  dealPrice: { color: UI.gold, fontSize: 14, fontWeight: '900' },
-  dealOwned: { color: UI.accent, fontSize: 13, fontWeight: '800' },
-  oldPrice: { color: UI.dim, textDecorationLine: 'line-through', fontWeight: '600' },
+  offText: { color: '#FFFFFF', fontFamily: 'Nunito_900Black', fontSize: 12 },
+  dealName: { color: UI.text, fontSize: 14, fontFamily: 'Nunito_800ExtraBold', marginTop: 4 },
+  dealPrice: { color: UI.goldText, fontSize: 14, fontFamily: 'Nunito_900Black' },
+  dealOwned: { color: UI.accentText, fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
+  oldPrice: { color: UI.dim, textDecorationLine: 'line-through', fontFamily: 'Nunito_700Bold' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 12, gap: 8 },
-  title: { color: UI.text, fontSize: 28, fontWeight: '900', flexShrink: 1 },
+  title: { color: UI.text, fontSize: 28, fontFamily: 'Baloo2_800ExtraBold', flexShrink: 1 },
   pages: { flexDirection: 'row', gap: 6, paddingHorizontal: 20, paddingTop: 10 },
   page: { flex: 1, minHeight: 44, borderRadius: 14, backgroundColor: UI.bg2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   pageOn: { backgroundColor: UI.gold },
-  pageText: { color: UI.text, fontWeight: '900', fontSize: 14 },
-  or: { color: UI.dim, fontSize: 12, fontWeight: '800' },
+  pageText: { color: UI.text, fontFamily: 'Nunito_900Black', fontSize: 14 },
+  or: { color: UI.dim, fontSize: 12, fontFamily: 'Nunito_800ExtraBold' },
   tabs: { gap: 6, paddingVertical: 2 },
   tab: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 14, backgroundColor: UI.bg2 },
   tabOn: { backgroundColor: UI.accent },
-  tabText: { color: UI.text, fontWeight: '800', fontSize: 15 },
+  tabText: { color: UI.text, fontFamily: 'Nunito_800ExtraBold', fontSize: 15 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: { backgroundColor: UI.panel, borderRadius: 18, padding: 10, alignItems: 'center', gap: 4, borderWidth: 2 },
-  cardName: { color: UI.text, fontSize: 17, fontWeight: '800', marginTop: 6 },
-  rarity: { fontSize: 13, fontWeight: '800' },
+  cardName: { color: UI.text, fontSize: 17, fontFamily: 'Nunito_800ExtraBold', marginTop: 6 },
+  rarity: { fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
   inventory: { flexDirection: 'row', backgroundColor: UI.panel, borderRadius: 16, padding: 12 },
   invItem: { flex: 1, alignItems: 'center' },
-  invCount: { color: UI.gold, fontSize: 20, fontWeight: '900' },
-  invName: { color: UI.dim, fontSize: 13, fontWeight: '700' },
+  invCount: { color: UI.goldText, fontSize: 20, fontFamily: 'Nunito_900Black' },
+  invName: { color: UI.dim, fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: UI.panel, borderRadius: 16, padding: 12 },
-  name: { color: UI.text, fontSize: 18, fontWeight: '800' },
+  name: { color: UI.text, fontSize: 18, fontFamily: 'Nunito_800ExtraBold' },
   desc: { color: UI.dim, fontSize: 14, marginTop: 2 },
   btn: { backgroundColor: UI.gold, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, minWidth: 92, alignItems: 'center', marginTop: 4 },
   btnWide: { alignSelf: 'stretch', paddingVertical: 14 },
   btnOff: { backgroundColor: UI.bg },
   btnGhost: { backgroundColor: UI.panelHi },
-  btnText: { color: UI.bg, fontWeight: '900', fontSize: 16 },
-  using: { color: UI.accent, fontWeight: '900', fontSize: 15, textAlign: 'center', paddingVertical: 10 },
-  locked: { color: UI.dim, fontWeight: '800', fontSize: 13, textAlign: 'center', paddingVertical: 6 },
+  btnText: { color: UI.ink, fontFamily: 'Nunito_900Black', fontSize: 16 },
+  using: { color: UI.accentText, fontFamily: 'Nunito_900Black', fontSize: 15, textAlign: 'center', paddingVertical: 10 },
+  locked: { color: UI.dim, fontFamily: 'Nunito_800ExtraBold', fontSize: 13, textAlign: 'center', paddingVertical: 6 },
   boosterIcon: { fontSize: 30, color: UI.text, width: 44, textAlign: 'center' },
   setCard: { backgroundColor: UI.panel, borderRadius: 18, padding: 14, gap: 12 },
   setHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  setSave: { color: '#FFFFFF', backgroundColor: '#EB5757', borderRadius: 10, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2, fontWeight: '900', fontSize: 13 },
+  setSave: { color: '#FFFFFF', backgroundColor: '#EB5757', borderRadius: 10, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2, fontFamily: 'Nunito_900Black', fontSize: 13 },
   setItem: { backgroundColor: UI.bg2, borderRadius: 12, padding: 4 },
   backdrop: { flex: 1, backgroundColor: 'rgba(8,10,16,0.75)', alignItems: 'center', justifyContent: 'center' },
   sheet: { width: '88%', maxWidth: 380, backgroundColor: UI.panel, borderRadius: 24, padding: 22, alignItems: 'center' },
-  sheetName: { color: UI.text, fontSize: 26, fontWeight: '900', marginTop: 14 },
-  close: { color: UI.dim, fontSize: 16, fontWeight: '700' },
+  sheetName: { color: UI.text, fontSize: 26, fontFamily: 'Baloo2_800ExtraBold', marginTop: 14 },
+  close: { color: UI.dim, fontSize: 16, fontFamily: 'Nunito_800ExtraBold' },
 });

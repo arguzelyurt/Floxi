@@ -131,8 +131,8 @@ export default function ChestOpen(props: { look: ChestLook; title: string; rewar
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(5,10,20,0.9)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, gap: 10 },
-  kicker: { fontSize: 18, fontWeight: '900', letterSpacing: 2 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(42,37,80,0.7)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, gap: 10 },
+  kicker: { fontSize: 18, fontFamily: 'Nunito_900Black', letterSpacing: 2 },
   stage: { width: 260, height: 220, alignItems: 'center', justifyContent: 'center' },
   rays: { position: 'absolute', width: 300, height: 300, alignItems: 'center', justifyContent: 'center' },
   ray: { position: 'absolute', width: 18, height: 300, borderRadius: 9, opacity: 0.5 },
@@ -142,8 +142,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: UI.panel, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center', minWidth: 92, borderWidth: 2, borderColor: UI.panelHi },
   cardIcon: { width: 40, height: 40 },
   glyph: { fontSize: 30, height: 40, lineHeight: 40, color: UI.text },
-  cardValue: { color: UI.text, fontSize: 18, fontWeight: '900', marginTop: 2, maxWidth: 160 },
-  cardLabel: { color: UI.dim, fontSize: 12, fontWeight: '800' },
+  cardValue: { color: UI.text, fontSize: 18, fontFamily: 'Nunito_900Black', marginTop: 2, maxWidth: 160 },
+  cardLabel: { color: UI.dim, fontSize: 12, fontFamily: 'Nunito_800ExtraBold' },
   btn: { marginTop: 10, backgroundColor: UI.gold, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 48, borderBottomWidth: 4, borderBottomColor: '#C78F00' },
-  btnText: { color: UI.bg, fontSize: 22, fontWeight: '900' },
+  btnText: { color: UI.ink, fontSize: 22, fontFamily: 'Baloo2_800ExtraBold' },
 });

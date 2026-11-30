@@ -24,9 +24,9 @@ export function Btn(props: {
       ]}
     >
       {props.loading ? (
-        <ActivityIndicator color={filled ? UI.bg : UI.text} />
+        <ActivityIndicator color={filled ? UI.ink : UI.text} />
       ) : (
-        <Text style={[styles.btnText, filled && { color: UI.bg }]}>{props.label}</Text>
+        <Text style={[styles.btnText, filled && { color: UI.ink }]}>{props.label}</Text>
       )}
     </Pressable>
   );
@@ -69,9 +69,9 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
 }
 
 export const kit = StyleSheet.create({
-  cardTitle: { color: UI.text, fontSize: 19, fontWeight: '800' },
+  cardTitle: { color: UI.text, fontSize: 19, fontFamily: 'Nunito_800ExtraBold' },
   cardSub: { color: UI.dim, fontSize: 15, marginTop: 4 },
-  section: { color: UI.dim, fontSize: 14, fontWeight: '800', letterSpacing: 1, marginTop: 20, marginBottom: 8 },
+  section: { color: UI.dim, fontSize: 14, fontFamily: 'Nunito_800ExtraBold', letterSpacing: 1, marginTop: 20, marginBottom: 8 },
 });
 
 const styles = StyleSheet.create({
@@ -84,9 +84,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
   },
-  btnText: { color: UI.text, fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  btnText: { color: UI.text, fontSize: 18, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
   link: { color: UI.dim, fontSize: 15, textDecorationLine: 'underline' },
-  coins: { color: UI.gold, fontSize: 20, fontWeight: '800' },
+  coins: { color: UI.goldText, fontSize: 20, fontFamily: 'Nunito_800ExtraBold' },
   tabHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -95,6 +95,6 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 8,
   },
-  tabTitle: { color: UI.text, fontSize: 30, fontWeight: '900' },
+  tabTitle: { color: UI.text, fontSize: 30, fontFamily: 'Baloo2_800ExtraBold' },
   card: { backgroundColor: UI.panel, borderRadius: 18, padding: 16 },
 });

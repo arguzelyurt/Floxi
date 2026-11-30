@@ -16,7 +16,7 @@ import { Fly, Move, useReduceMotion } from './motion';
 import { Rail } from './Rail';
 import { useAppSize } from '../layout';
 
-const H = 176;
+const H = 150;
 
 export default function MapEntry({ level, onPress }: { level: number; onPress(): void }) {
   const { width } = useAppSize();
@@ -27,7 +27,7 @@ export default function MapEntry({ level, onPress }: { level: number; onPress():
   const pr = mapProgress(m, level);
   const slots = [cur - 1, cur, cur + 1];
   const xs = [W * 0.17, W * 0.5, W * 0.83];
-  const ys = [96, 84, 100];
+  const ys = [84, 72, 88];
   const pts = useMemo<Pt[]>(() => {
     const p = xs.map((x, i) => ({ x, y: ys[i] + 6 }));
     const segs = p.slice(1).map((b, i) => {
@@ -137,12 +137,12 @@ export default function MapEntry({ level, onPress }: { level: number; onPress():
 }
 
 const styles = StyleSheet.create({
-  box: { borderRadius: 22, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(255,201,60,0.55)' },
+  box: { borderRadius: 24, overflow: 'hidden', borderBottomWidth: 5, borderBottomColor: '#9CCBE8' },
   head: { position: 'absolute', left: 12, top: 10, right: 56, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  name: { color: '#FFFFFF', fontSize: 17, fontWeight: '900', flexShrink: 1 },
-  bar: { flex: 1, maxWidth: 90, height: 8, borderRadius: 4, backgroundColor: 'rgba(20,18,43,0.6)', overflow: 'hidden' },
+  name: { color: '#FFFFFF', fontSize: 16, fontFamily: 'Nunito_900Black', flexShrink: 1, textShadowColor: 'rgba(0,60,120,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
+  bar: { flex: 1, maxWidth: 90, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.55)', overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: C.gold },
-  count: { color: C.goldLight, fontSize: 13, fontWeight: '900' },
-  enter: { position: 'absolute', right: 12, bottom: 12, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 16, minHeight: 36, justifyContent: 'center' },
-  enterText: { color: '#2A1C00', fontSize: 15, fontWeight: '900' },
+  count: { color: '#FFFFFF', fontSize: 13, fontFamily: 'Nunito_900Black', textShadowColor: 'rgba(0,60,120,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
+  enter: { position: 'absolute', right: 12, bottom: 12, backgroundColor: '#FFD23D', borderRadius: 14, paddingHorizontal: 16, minHeight: 36, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: '#D9A400' },
+  enterText: { color: '#2A1C00', fontSize: 15, fontFamily: 'Nunito_900Black' },
 });

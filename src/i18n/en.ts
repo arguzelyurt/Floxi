@@ -150,7 +150,7 @@ export const en: Record<keyof typeof tr, string> = {
   'item.pack:slot2': '2 × +1 Slot',
   'item.pack:mix': 'Mixed pack',
   'item.pack:mix.desc': '3 Undo, 3 Hints, 2 Skip ahead, 1 Slot',
-  'item.theme:gece': 'Night',
+  'item.theme:gece': 'Pastel',
   'item.theme:okyanus': 'Ocean',
   'item.theme:orman': 'Forest',
   'item.theme:gunbatimi': 'Sunset',
@@ -457,4 +457,6 @@ export const en: Record<keyof typeof tr, string> = {
   'piggy.broken': '{n} gems added!',
   'game.starWarn3': 'One more parked flox and ★★★ is gone',
   'game.starWarn2': 'One more parked flox and ★★ is gone',
+  'home.dailyShort': 'Mosaic',
+  'home.streakN': 'Streak {n}',
 };

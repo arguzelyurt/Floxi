@@ -18,18 +18,38 @@ export const COLORS = [
 /** Renk körlüğü modu için (Faz 3) */
 export const SYMBOLS = ['●', '▲', '■', '◆', '★', '✚', '⬟', '♥', '○', '▼'];
 
-// Lacivert palet ve kart düzeni.
+// Açık, renkli tema (koyu tema kaldırıldı). Zemin: gök mavisi → krem → açık pembe (UI.sky/bg/blush),
+// kartlar beyaz ve renkli alt gölgeli, metin koyu mor-lacivert.
 export const UI = {
-  bg: '#0F1B2D',
-  bg2: '#16263D',
-  panel: '#1E3250',
-  panelHi: '#294266',
-  rail: '#1E3250',
-  railEdge: '#2F4C74',
-  text: '#F4F7FB',
-  dim: '#9DB0C8',
-  accent: '#56CCF2',
-  gold: '#F2C94C',
-  danger: '#E8453C',
-  secret: '#3A5274',
+  bg: '#FFF6EC',
+  bg2: '#F4EEFF',
+  sky: '#DDF3FF',
+  blush: '#FFE9F3',
+  panel: '#FFFFFF',
+  panelHi: '#EFE8F8',
+  /** Kartların alt gölgesi (3D his) */
+  shadow: '#E6DAF2',
+  rail: '#FFFFFF',
+  railEdge: '#E4DAF7',
+  text: '#2A2550',
+  dim: '#6A6390',
+  /** Parlak dolgu üstündeki yazı */
+  ink: '#2A2550',
+  accent: '#4FC3F7',
+  accentText: '#1F6FB8',
+  gold: '#FFC83D',
+  goldText: '#A86A00',
+  pink: '#FF4F9A',
+  orange: '#FF7A45',
+  green: '#2CB65E',
+  danger: '#E5484D',
+  secret: '#D9D0EA',
+};
+
+/** Yazı tipleri: başlıklar Baloo 2, metin Nunito (App.tsx yükler) */
+export const FONT = {
+  title: 'Baloo2_800ExtraBold',
+  body: 'Nunito_700Bold',
+  bold: 'Nunito_800ExtraBold',
+  black: 'Nunito_900Black',
 };

@@ -131,12 +131,12 @@ function Row(props: {
 }
 
 const styles = StyleSheet.create({
-  title: { color: UI.text, fontSize: 22, fontWeight: '800' },
-  coins: { color: UI.gold, fontSize: 16, fontWeight: '700', marginBottom: 8 },
+  title: { color: UI.text, fontSize: 22, fontFamily: 'Baloo2_800ExtraBold' },
+  coins: { color: UI.goldText, fontSize: 16, fontFamily: 'Nunito_800ExtraBold', marginBottom: 8 },
   warn: { color: UI.dim, fontSize: 12, textAlign: 'center', marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: UI.bg, borderRadius: 14, padding: 14 },
   rowHi: { borderWidth: 2, borderColor: UI.gold },
-  rowLabel: { color: UI.text, fontSize: 16, fontWeight: '700' },
+  rowLabel: { color: UI.text, fontSize: 16, fontFamily: 'Nunito_800ExtraBold' },
   rowSub: { color: UI.dim, fontSize: 12, marginTop: 2 },
   price: {
     backgroundColor: UI.accent,
@@ -146,6 +146,6 @@ const styles = StyleSheet.create({
     minWidth: 72,
     alignItems: 'center',
   },
-  priceText: { color: UI.bg, fontWeight: '800' },
+  priceText: { color: UI.ink, fontFamily: 'Nunito_800ExtraBold' },
   link: { color: UI.dim, fontSize: 13, textDecorationLine: 'underline' },
 });

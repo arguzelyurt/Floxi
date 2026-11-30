@@ -11,7 +11,7 @@ import { MissionState } from '../core/missions';
 import { Currency } from '../core/prices';
 import { localDay } from '../core/time';
 import { coinX2Active, livesNow } from '../game/economy';
-import { COLORS, UI } from '../game/palette';
+import { UI } from '../game/palette';
 import { albumEntries, showcaseEntries } from '../game/album';
 import { starterOfferActive } from '../game/purchases';
 import { Progress } from '../game/storage';
@@ -31,6 +31,8 @@ import { Beads } from './map/Beads';
 import { Move, useReduceMotion } from './map/motion';
 import { fmtMs, LivesPill, MoneyBar, useNow } from './money';
 import { useAppSize } from './layout';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Drift } from './Backdrop';
 
 interface Props {
   progress: Progress;
@@ -49,7 +51,7 @@ interface Props {
   onPiggy(): void;
 }
 
-const LOGO_COLORS = [COLORS[0], COLORS[2], COLORS[3], COLORS[5], COLORS[7]];
+const LOGO_COLORS = ['#FF5A5F', '#FFB020', '#2CC66E', '#3F7BFF', '#C25BFF'];
 
 /** "Floxi": her harf dalganın farklı anında zıplar ve hafifçe sallanır */
 export function AnimatedLogo({ size = 56, still }: { size?: number; still?: boolean }) {
@@ -79,9 +81,10 @@ export function AnimatedLogo({ size = 56, still }: { size?: number; still?: bool
             <Text
               style={{
                 fontSize: size,
-                fontWeight: '900',
+                fontFamily: 'Baloo2_800ExtraBold',
+                lineHeight: size * 1.15,
                 color: LOGO_COLORS[i % LOGO_COLORS.length],
-                textShadowColor: 'rgba(0,0,0,0.45)',
+                textShadowColor: 'rgba(42,37,80,0.18)',
                 textShadowOffset: { width: 0, height: size * 0.06 },
                 textShadowRadius: size * 0.06,
                 letterSpacing: 1,
@@ -98,26 +101,29 @@ export function AnimatedLogo({ size = 56, still }: { size?: number; still?: bool
 
 /** Logonun etrafındaki ray: oyundaki gibi flox'lar tahtanın çevresinde döner */
 function LogoRail({ w, h, still }: { w: number; h: number; still: boolean }) {
+  const inset = 10;
   const r = 18;
+  const iw = w - inset * 2;
+  const ih = h - inset * 2 - 6;
   const pts = useMemo(
-    () => [
-      { x: r, y: 0 },
-      { x: w - r, y: 0 },
-      { x: w, y: r },
-      { x: w, y: h - r },
-      { x: w - r, y: h },
-      { x: r, y: h },
-      { x: 0, y: h - r },
-      { x: 0, y: r },
-      { x: r, y: 0 },
-    ],
-    [w, h],
+    () =>
+      [
+        { x: r, y: 0 },
+        { x: iw - r, y: 0 },
+        { x: iw, y: r },
+        { x: iw, y: ih - r },
+        { x: iw - r, y: ih },
+        { x: r, y: ih },
+        { x: 0, y: ih - r },
+        { x: 0, y: r },
+        { x: r, y: 0 },
+      ].map((q) => ({ x: q.x + inset, y: q.y + inset })),
+    [iw, ih],
   );
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }}>
-      <View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, borderRadius: r, borderWidth: 8, borderColor: UI.rail }} />
-      <View style={{ position: 'absolute', left: 3, top: 3, width: w - 6, height: h - 6, borderRadius: r - 3, borderWidth: 1.5, borderColor: UI.railEdge, borderStyle: 'dashed' }} />
-      <Beads pts={pts} count={5} ms={7000} size={13} off={still} colors={LOGO_COLORS} />
+      <View style={{ position: 'absolute', left: inset, top: inset, width: iw, height: ih, borderRadius: r, borderWidth: 3, borderColor: '#EADCF4', borderStyle: 'dashed' }} />
+      <Beads pts={pts} count={4} ms={8000} size={15} off={still} colors={LOGO_COLORS} />
     </View>
   );
 }
@@ -140,147 +146,177 @@ export default function HomeScreen(p: Props) {
   const lives = livesNow(progress, now);
   const wheelFree = freeSpinReady(progress.wheelDay, localDay(now));
   const x2 = coinX2Active(progress, now);
-  const railW = Math.min(300, width - 60);
   const m = p.missions;
   const missionsDone = m.claimed.filter(Boolean).length;
   const readyCount =
     m.missions.filter((_, i) => canClaimMission(m, i)).length + (canClaimChest(m) ? 1 : 0) + p.weekly.missions.filter((_, i) => p.weekly.progress[i] >= p.weekly.missions[i].target && !p.weekly.claimed[i]).length;
   const missionReady = readyCount > 0 || weeklyReady(p.weekly);
 
-  // Arka planda süzülen renkli pikseller
-  const sparks = useMemo(
-    () => Array.from({ length: 14 }, (_, i) => ({ x: (i * 67) % (width - 20), y: 60 + ((i * 131) % 520), c: COLORS[i % 8], d: (i % 7) / 7, s: 5 + (i % 3) * 2 })),
-    [width],
-  );
+  const logoW = width - 32;
 
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}>
-      {sparks.map((s, i) => (
-        <Move key={i} kind="twinkle" ms={2600} phase={s.d} off={still} style={{ position: 'absolute', left: s.x, top: s.y }}>
-          <View style={{ width: s.s, height: s.s, borderRadius: 2, backgroundColor: s.c, opacity: 0.5 }} />
+    <View style={{ flex: 1 }}>
+      <Drift />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}>
+        <View style={styles.top}>
+          <LivesPill lives={progress.lives} infiniteUntil={progress.boosts.infiniteLivesUntil} onPress={p.onLives} small />
+          <MoneyBar money={progress} small onPress={p.onMoney} />
+        </View>
+
+        {/* Logo kartı: harfler sırayla zıplar, kesikli rayda flox'lar döner */}
+        <View style={styles.logoCard}>
+          <LogoRail w={logoW} h={LOGO_H} still={still} />
+          <AnimatedLogo size={56} still={still} />
+        </View>
+
+        {shown.length > 0 && (
+          <Pressable onPress={p.onAlbum} style={styles.showcase}>
+            {shown.map((e, i) => (
+              <Move key={e.pic.key} kind="bob" ms={2400} phase={i * 0.33} amp={4} off={still}>
+                <View style={[styles.showItem, { backgroundColor: pd.bg, borderColor: pd.border, borderBottomColor: pd.base }]}>
+                  <PixelArt pic={e.pic} size={48} />
+                </View>
+              </Move>
+            ))}
+          </Pressable>
+        )}
+
+        <Move kind="pulse" ms={1800} off={still || lives === 0} style={{ marginTop: 12 }}>
+          <Pressable
+            onPress={lives > 0 ? p.onPlay : p.onLives}
+            style={({ pressed }) => [styles.play, pressed && { transform: [{ scale: 0.98 }] }]}
+            accessibilityRole="button"
+          >
+            <LinearGradient
+              colors={lives > 0 ? ['#FF7A45', '#FF4F9A'] : ['#C9C1DE', '#B3A9CF']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={StyleSheet.absoluteFill}
+            />
+            {lives > 0 && <Shine still={still} />}
+            {lives > 0 ? (
+              <>
+                <Text style={styles.playIcon}>▶</Text>
+                <Text style={styles.playText}>
+                  {t('common.level', { n })}
+                  {isHardLevel(n) ? t('common.hardSuffix') : ''}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Image source={ICONS.heart} style={{ width: 28, height: 28 }} />
+                <Text style={[styles.playText, { fontSize: 19 }]}>
+                  {t('home.noLives')} · {fmtMs(msToNextLife(progress.lives, now))}
+                </Text>
+              </>
+            )}
+          </Pressable>
         </Move>
-      ))}
 
-      <View style={styles.top}>
-        <LivesPill lives={progress.lives} infiniteUntil={progress.boosts.infiniteLivesUntil} onPress={p.onLives} small />
-        <MoneyBar money={progress} small onPress={p.onMoney} />
-      </View>
+        <View style={{ marginTop: 12 }}>
+          <MapEntry level={n} onPress={p.onMaps} />
+        </View>
 
-      <View style={[styles.logoWrap, { width: railW, height: 120 }]}>
-        <LogoRail w={railW} h={120} still={still} />
-        <AnimatedLogo size={54} still={still} />
-      </View>
-
-      {shown.length > 0 && (
-        <Pressable onPress={p.onAlbum} style={styles.showcase}>
-          {shown.map((e, i) => (
-            <Move key={e.pic.key} kind="bob" ms={2400} phase={i * 0.33} amp={5} off={still}>
-              <View style={[styles.showItem, { backgroundColor: pd.bg, borderColor: pd.border, borderBottomColor: pd.base }]}>
-                <PixelArt pic={e.pic} size={72} />
+        <View style={styles.cards}>
+          <Pressable style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]} onPress={p.onMissions} accessibilityRole="button">
+            <Wiggle on={missionReady && !still}>
+              <View style={[styles.tileBox, { backgroundColor: '#FFE3EE' }]}>
+                <Image source={ICONS.missions} style={styles.tileImg} />
+              </View>
+            </Wiggle>
+            <Text style={styles.tileTitle} numberOfLines={1}>
+              {t('home.missions')}
+            </Text>
+            <Text style={styles.tileSub}>
+              {missionsDone}/{p.missions.missions.length}
+            </Text>
+            {missionReady && (
+              <Move kind="pulse" ms={600} off={still} style={styles.alert}>
+                <Text style={styles.alertText}>{readyCount}</Text>
+              </Move>
+            )}
+          </Pressable>
+          <Pressable style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]} onPress={p.onWheel} accessibilityRole="button">
+            <WheelIcon fast={wheelFree} still={still} />
+            <Text style={styles.tileTitle} numberOfLines={1}>
+              {t('home.wheel')}
+            </Text>
+            {wheelFree ? <Text style={[styles.tileSub, { color: '#1E8A48' }]}>{t('home.wheelFree')}</Text> : <Text style={styles.tileSub}> </Text>}
+          </Pressable>
+          <Pressable style={({ pressed }) => [styles.tile, dailyDone && { opacity: 0.8 }, pressed && styles.tilePressed]} onPress={p.onDaily} accessibilityRole="button">
+            <Move kind="bob" ms={1400} amp={4} off={still || dailyDone}>
+              <View style={[styles.tileBox, { backgroundColor: '#E3F1FF' }]}>
+                <Image source={ICONS['tab-daily']} style={styles.tileImg} />
               </View>
             </Move>
-          ))}
-        </Pressable>
-      )}
+            <Text style={styles.tileTitle} numberOfLines={1}>
+              {t('home.dailyShort')}
+            </Text>
+            <Text style={[styles.tileSub, { color: dailyDone ? '#1E8A48' : '#D8571F' }]}>{dailyDone ? '✓' : t('home.streakN', { n: streak })}</Text>
+          </Pressable>
+          <Pressable style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]} onPress={p.onAlbum} accessibilityRole="button">
+            <View style={[styles.tileBox, { backgroundColor: '#EFE5FF' }]}>
+              <PixelArt pic={(next ?? album[album.length - 1]).pic} size={28} silhouette={!!next} />
+            </View>
+            <Text style={styles.tileTitle} numberOfLines={1}>
+              {t('tab.album')}
+            </Text>
+            <Text style={styles.tileSub}>
+              {album.filter((a) => a.done).length}/{album.length}
+            </Text>
+          </Pressable>
+        </View>
 
-      <Move kind="pulse" ms={1800} off={still || lives === 0}>
-        <Pressable
-          onPress={lives > 0 ? p.onPlay : p.onLives}
-          style={({ pressed }) => [styles.play, lives === 0 && { backgroundColor: UI.panelHi }, pressed && { opacity: 0.85 }]}
-          accessibilityRole="button"
-        >
-          {lives > 0 ? (
-            <>
-              <Text style={styles.playIcon}>▶</Text>
-              <Text style={styles.playText}>
-                {t('common.level', { n })}
-                {isHardLevel(n) ? t('common.hardSuffix') : ''}
-              </Text>
-            </>
-          ) : (
-            <>
-              <Image source={ICONS.heart} style={{ width: 34, height: 34 }} />
-              <Text style={[styles.playText, { color: UI.text, fontSize: 22 }]}>
-                {t('home.noLives')} · {fmtMs(msToNextLife(progress.lives, now))}
-              </Text>
-            </>
-          )}
-        </Pressable>
-      </Move>
+        {progress.level >= PIGGY_TEASER_LEVEL && <PiggyCard piggy={progress.piggy} level={progress.level} onPress={p.onPiggy} />}
 
-      <View style={{ marginTop: 16 }}>
-        <MapEntry level={n} onPress={p.onMaps} />
-      </View>
+        {x2 && (
+          <Card style={styles.x2}>
+            <Image source={ICONS.x2} style={{ width: 30, height: 30 }} />
+            <Text style={kit.cardTitle}>
+              {t('home.x2On')} · {fmtMs(progress.boosts.coinX2Until - now)}
+            </Text>
+          </Card>
+        )}
 
-      {progress.level >= PIGGY_TEASER_LEVEL && <PiggyCard piggy={progress.piggy} level={progress.level} onPress={p.onPiggy} />}
+        {starter && (
+          <Card style={styles.offer} onPress={p.onShop}>
+            <Image source={ICONS.gem} style={{ width: 30, height: 30 }} />
+            <Text style={kit.cardTitle}>{t('home.starterTitle')}</Text>
+          </Card>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
 
-      <View style={styles.cards}>
-        <Card style={missionReady ? { ...styles.third, ...styles.ready } : styles.third} onPress={p.onMissions}>
-          <Wiggle on={missionReady && !still}>
-            <Image source={ICONS.missions} style={styles.tileIcon} />
-          </Wiggle>
-          <Text style={styles.tileTitle} numberOfLines={1}>
-            {t('home.missions')}
-          </Text>
-          <Text style={styles.count}>
-            {missionsDone}/{p.missions.missions.length}
-          </Text>
-          {missionReady && (
-            <Move kind="pulse" ms={600} off={still} style={styles.alert}>
-              <Text style={styles.alertText}>{readyCount}</Text>
-            </Move>
-          )}
-        </Card>
-        <Card style={styles.third} onPress={p.onWheel}>
-          <WheelIcon fast={wheelFree} still={still} />
-          <Text style={styles.tileTitle} numberOfLines={1}>
-            {t('home.wheel')}
-          </Text>
-          {wheelFree && (
-            <Move kind="pulse" ms={600} off={still} style={styles.badge}>
-              <Text style={styles.badgeText}>{t('home.wheelFree')}</Text>
-            </Move>
-          )}
-        </Card>
-        <Card style={dailyDone ? { ...styles.third, opacity: 0.75 } : styles.third} onPress={p.onDaily}>
-          <Move kind="bob" ms={1400} amp={4} off={still || dailyDone}>
-            <Image source={ICONS['tab-daily']} style={styles.tileIcon} />
-          </Move>
-          <Text style={styles.tileTitle} numberOfLines={2}>
-            {t('home.dailyTitle')}
-          </Text>
-          <Text style={styles.streak}>{dailyDone ? '✓' : `🔥 ${streak}`}</Text>
-        </Card>
-        <Card style={styles.third} onPress={p.onAlbum}>
-          <View style={{ height: 44, justifyContent: 'center' }}>
-            <PixelArt pic={(next ?? album[album.length - 1]).pic} size={36} silhouette={!!next} />
-          </View>
-          <Text style={styles.tileTitle} numberOfLines={1}>
-            {t('tab.album')}
-          </Text>
-          <Text style={styles.count}>
-            {album.filter((a) => a.done).length}/{album.length}
-          </Text>
-        </Card>
-      </View>
-
-      {x2 && (
-        <Card style={styles.x2}>
-          <Image source={ICONS.x2} style={{ width: 32, height: 32 }} />
-          <Text style={kit.cardTitle}>
-            {t('home.x2On')} · {fmtMs(progress.boosts.coinX2Until - now)}
-          </Text>
-        </Card>
-      )}
-
-
-      {starter && (
-        <Card style={styles.offer} onPress={p.onShop}>
-          <Image source={ICONS.gem} style={{ width: 32, height: 32 }} />
-          <Text style={kit.cardTitle}>{t('home.starterTitle')}</Text>
-        </Card>
-      )}
-    </ScrollView>
+/** Oyna düğmesinin üstünden geçen parıltı */
+function Shine({ still }: { still: boolean }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration: 1500, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.delay(1100),
+      ]),
+    );
+    v.setValue(0);
+    loop.start();
+    return () => loop.stop();
+  }, [v, still]);
+  if (still) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: -10,
+        bottom: -10,
+        width: 40,
+        backgroundColor: 'rgba(255,255,255,0.35)',
+        transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-80, 420] }) }, { rotate: '20deg' }],
+      }}
+    />
   );
 }
 
@@ -302,52 +338,65 @@ function WheelIcon({ fast, still }: { fast: boolean; still: boolean }) {
   );
 }
 
+const LOGO_H = 116;
+
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, paddingBottom: 24 },
+  content: { paddingHorizontal: 16, paddingBottom: 24 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, gap: 6 },
-  logoWrap: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', marginTop: 22 },
-  showcase: { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 20 },
+  logoCard: {
+    marginTop: 12,
+    height: LOGO_H,
+    borderRadius: 26,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#F1DCEB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  showcase: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 12 },
   showItem: {
-    width: 92,
-    height: 92,
-    borderRadius: 18,
+    width: 64,
+    height: 64,
+    borderRadius: 16,
     backgroundColor: UI.panel,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderBottomWidth: 6,
+    borderBottomWidth: 5,
   },
   play: {
-    marginTop: 24,
-    backgroundColor: UI.accent,
-    borderRadius: 24,
-    paddingVertical: 22,
+    height: 60,
+    borderRadius: 20,
+    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-    borderBottomWidth: 6,
-    borderBottomColor: '#2E95C0',
+    gap: 10,
+    borderBottomWidth: 5,
+    borderBottomColor: '#D63A78',
   },
-  playIcon: { color: UI.bg, fontSize: 26, fontWeight: '900' },
-  playText: { color: UI.bg, fontSize: 28, fontWeight: '900' },
-  count: { color: UI.text, fontSize: 16, fontWeight: '900' },
-  map: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16 },
-  mapIcon: { fontSize: 34 },
-  mapHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  mapCount: { color: UI.gold, fontSize: 18, fontWeight: '900' },
-  mapBar: { height: 10, borderRadius: 5, backgroundColor: UI.bg, overflow: 'hidden' },
-  mapFill: { height: 10, borderRadius: 5, backgroundColor: UI.accent },
+  playIcon: { color: '#FFFFFF', fontSize: 20, fontFamily: 'Nunito_900Black' },
+  playText: { color: '#FFFFFF', fontSize: 25, fontFamily: 'Baloo2_800ExtraBold', marginTop: 3 },
   cards: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  ready: { borderWidth: 2, borderColor: UI.gold },
-  alert: { position: 'absolute', top: -8, right: -4, minWidth: 24, height: 24, borderRadius: 12, backgroundColor: UI.danger, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  alertText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
-  third: { flex: 1, minHeight: 112, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 4 },
-  tileIcon: { width: 44, height: 44 },
-  tileTitle: { color: UI.text, fontSize: 13, fontWeight: '800', textAlign: 'center' },
-  streak: { color: UI.gold, fontSize: 16, fontWeight: '900' },
-  badge: { position: 'absolute', top: -8, right: -4, backgroundColor: UI.danger, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  tile: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 3,
+    paddingVertical: 10,
+    paddingHorizontal: 2,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#E8DDF1',
+  },
+  tilePressed: { transform: [{ scale: 0.96 }] },
+  tileBox: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  tileImg: { width: 30, height: 30 },
+  tileIcon: { width: 42, height: 42 },
+  tileTitle: { color: UI.text, fontSize: 12, fontFamily: 'Nunito_900Black', textAlign: 'center' },
+  tileSub: { color: UI.dim, fontSize: 11, fontFamily: 'Nunito_800ExtraBold' },
+  alert: { position: 'absolute', top: -6, right: -3, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#FF3D5A', borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  alertText: { color: '#FFFFFF', fontSize: 12, fontFamily: 'Nunito_900Black' },
   x2: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, borderWidth: 2, borderColor: '#FF7A1A' },
   offer: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, borderWidth: 2, borderColor: UI.gold },
 });

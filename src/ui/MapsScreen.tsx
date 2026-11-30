@@ -229,9 +229,9 @@ function Dots({ done, total }: { done: number; total: number }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 },
-  back: { color: C.text, fontSize: 38, fontWeight: '300', marginTop: -6 },
-  title: { color: C.text, fontSize: 30, fontWeight: '900' },
-  sub: { color: C.sky, fontSize: 13, fontWeight: '800', letterSpacing: 0.5 },
+  back: { color: C.text, fontSize: 38, fontFamily: 'Nunito_700Bold', marginTop: -6 },
+  title: { color: C.text, fontSize: 30, fontFamily: 'Baloo2_800ExtraBold' },
+  sub: { color: C.sky, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', letterSpacing: 0.5 },
   label: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -243,12 +243,12 @@ const styles = StyleSheet.create({
     backgroundColor: C.pill,
     maxWidth: 230,
   },
-  name: { color: C.text, fontSize: 14, fontWeight: '800', flexShrink: 1 },
-  done: { color: C.green, fontSize: 11, fontWeight: '900' },
-  nowName: { color: C.text, fontSize: 16, fontWeight: '900' },
-  nowCount: { color: C.goldLight, fontSize: 12, fontWeight: '900' },
+  name: { color: C.text, fontSize: 14, fontFamily: 'Nunito_800ExtraBold', flexShrink: 1 },
+  done: { color: C.green, fontSize: 11, fontFamily: 'Nunito_900Black' },
+  nowName: { color: C.text, fontSize: 16, fontFamily: 'Nunito_900Black' },
+  nowCount: { color: C.goldLight, fontSize: 12, fontFamily: 'Nunito_900Black' },
   enter: { backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 14, minHeight: 32, justifyContent: 'center' },
-  enterText: { color: '#2A1C00', fontSize: 14, fontWeight: '800' },
+  enterText: { color: '#2A1C00', fontSize: 14, fontFamily: 'Nunito_800ExtraBold' },
   claim: { marginTop: 6, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
-  claimText: { color: '#2A1C00', fontSize: 14, fontWeight: '900' },
+  claimText: { color: '#2A1C00', fontSize: 14, fontFamily: 'Nunito_900Black' },
 });

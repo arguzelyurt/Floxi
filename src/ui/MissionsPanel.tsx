@@ -95,7 +95,7 @@ export default function MissionsPanel(props: Props) {
               const n = k === 'daily' ? readyDaily : readyWeekly;
               return (
                 <Pressable key={k} onPress={() => setTab(k)} style={[styles.tab, tab === k && styles.tabOn]} accessibilityRole="tab">
-                  <Text style={[styles.tabText, tab === k && { color: UI.bg }]}>{t(k === 'daily' ? 'missions.daily' : 'missions.weekly')}</Text>
+                  <Text style={[styles.tabText, tab === k && { color: UI.ink }]}>{t(k === 'daily' ? 'missions.daily' : 'missions.weekly')}</Text>
                   {n > 0 && (
                     <View style={styles.tabBadge}>
                       <Text style={styles.tabBadgeText}>{n}</Text>
@@ -152,7 +152,7 @@ export default function MissionsPanel(props: Props) {
                   {state.chestClaimed && <Text style={styles.chestDone}>✓</Text>}
                 </Pressable>
               </View>
-              <Text style={[styles.chestText, chestReady && { color: UI.gold }]}>
+              <Text style={[styles.chestText, chestReady && { color: UI.goldText }]}>
                 {state.chestClaimed
                   ? `✓ ${t('reward.taken')} · ● ${MISSION_CHEST.coins} · 💡 ${MISSION_CHEST.hint} · 💎 ${GEM_REWARD.missionChest}${cash ? ' · 💵 1' : ''}`
                   : chestReady
@@ -292,47 +292,47 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', backgroundColor: UI.bg, borderRadius: 16, padding: 4 },
   tab: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 12, paddingVertical: 8, minHeight: 40 },
   tabOn: { backgroundColor: UI.accent },
-  tabText: { color: UI.dim, fontSize: 16, fontWeight: '900' },
+  tabText: { color: UI.dim, fontSize: 16, fontFamily: 'Nunito_900Black' },
   tabBadge: { backgroundColor: UI.danger, borderRadius: 9, minWidth: 18, paddingHorizontal: 5, height: 18, alignItems: 'center', justifyContent: 'center' },
-  tabBadgeText: { color: '#fff', fontSize: 12, fontWeight: '900' },
-  expire: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#2A2440', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
-  expireHot: { backgroundColor: '#3A1820', borderWidth: 1.5, borderColor: UI.danger },
-  expireText: { flex: 1, color: '#FFB4A8', fontSize: 13, fontWeight: '800' },
-  expireTime: { color: '#FF7A6E', fontSize: 16, fontWeight: '900', fontVariant: ['tabular-nums'] },
-  missed: { color: UI.dim, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  bigTag: { alignSelf: 'flex-start', backgroundColor: '#4FA3FF', color: '#fff', fontSize: 10, fontWeight: '900', borderRadius: 6, paddingHorizontal: 6, overflow: 'hidden' },
-  extra: { color: '#9FD0FF', fontWeight: '900', fontSize: 11 },
-  backdrop: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(5,10,20,0.7)' },
-  card: { position: 'absolute', left: 14, right: 14, top: 70, backgroundColor: '#1C2E4A', borderRadius: 26, padding: 16, gap: 10, borderWidth: 3, borderColor: UI.accent },
+  tabBadgeText: { color: '#fff', fontSize: 12, fontFamily: 'Nunito_900Black' },
+  expire: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F4EEFF', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
+  expireHot: { backgroundColor: '#FFE8E8', borderWidth: 1.5, borderColor: UI.danger },
+  expireText: { flex: 1, color: '#FFB4A8', fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
+  expireTime: { color: '#FF7A6E', fontSize: 16, fontFamily: 'Nunito_900Black', fontVariant: ['tabular-nums'] },
+  missed: { color: UI.dim, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
+  bigTag: { alignSelf: 'flex-start', backgroundColor: '#4FA3FF', color: '#fff', fontSize: 10, fontFamily: 'Nunito_900Black', borderRadius: 6, paddingHorizontal: 6, overflow: 'hidden' },
+  extra: { color: '#9FD0FF', fontFamily: 'Nunito_900Black', fontSize: 11 },
+  backdrop: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(42,37,80,0.45)' },
+  card: { position: 'absolute', left: 14, right: 14, top: 70, backgroundColor: '#FFFFFF', borderRadius: 26, padding: 16, gap: 10, borderWidth: 3, borderColor: UI.accent },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headIcon: { width: 58, height: 58, marginTop: -26, marginLeft: -4 },
-  title: { color: UI.text, fontSize: 26, fontWeight: '900' },
-  ends: { color: UI.gold, fontSize: 13, fontWeight: '800' },
+  title: { color: UI.text, fontSize: 26, fontFamily: 'Baloo2_800ExtraBold' },
+  ends: { color: UI.goldText, fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
   close: { width: 40, height: 40, borderRadius: 20, backgroundColor: UI.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFFFFF' },
-  closeText: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
+  closeText: { color: '#FFFFFF', fontSize: 18, fontFamily: 'Nunito_900Black' },
   chestRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   chestBar: { flex: 1, height: 26, borderRadius: 13, backgroundColor: UI.bg, overflow: 'hidden', justifyContent: 'center' },
   chestFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: UI.gold, borderRadius: 13 },
-  chestCount: { color: UI.text, fontWeight: '900', fontSize: 14, textAlign: 'center' },
+  chestCount: { color: UI.text, fontFamily: 'Nunito_900Black', fontSize: 14, textAlign: 'center' },
   chestIcon: { width: 58, height: 58 },
-  chestDone: { position: 'absolute', right: -2, bottom: 0, color: UI.accent, fontSize: 22, fontWeight: '900' },
-  chestText: { color: UI.dim, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#2A4166', borderRadius: 18, padding: 10, borderWidth: 2, borderColor: 'transparent' },
-  rowReady: { borderColor: UI.gold, backgroundColor: '#3A4A3A' },
+  chestDone: { position: 'absolute', right: -2, bottom: 0, color: UI.accentText, fontSize: 22, fontFamily: 'Baloo2_800ExtraBold' },
+  chestText: { color: UI.dim, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F6F1FC', borderRadius: 18, padding: 10, borderWidth: 2, borderColor: 'transparent' },
+  rowReady: { borderColor: UI.gold, backgroundColor: '#FFF6D6' },
   rowDone: { opacity: 0.6 },
   iconTile: { width: 54, height: 54, borderRadius: 14, backgroundColor: '#CFE6FA', alignItems: 'center', justifyContent: 'center' },
   rowIcon: { width: 44, height: 44 },
-  label: { color: UI.text, fontSize: 15, fontWeight: '800' },
+  label: { color: UI.text, fontSize: 15, fontFamily: 'Nunito_800ExtraBold' },
   bar: { height: 18, borderRadius: 9, backgroundColor: UI.bg, overflow: 'hidden', justifyContent: 'center' },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: UI.accent, borderRadius: 9 },
-  barText: { color: UI.text, fontSize: 11, fontWeight: '900', textAlign: 'center' },
+  barText: { color: UI.text, fontSize: 11, fontFamily: 'Nunito_900Black', textAlign: 'center' },
   claim: { backgroundColor: UI.gold, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, alignItems: 'center', minWidth: 72, borderBottomWidth: 4, borderBottomColor: '#C78F00' },
   claimCoin: { width: 22, height: 22 },
-  claimText: { color: UI.bg, fontWeight: '900', fontSize: 16 },
-  claimSub: { color: UI.bg, fontWeight: '900', fontSize: 11 },
+  claimText: { color: UI.ink, fontFamily: 'Nunito_900Black', fontSize: 16 },
+  claimSub: { color: UI.ink, fontFamily: 'Nunito_900Black', fontSize: 11 },
   reward: { alignItems: 'center', minWidth: 60 },
-  rewardText: { color: UI.gold, fontWeight: '900', fontSize: 15 },
+  rewardText: { color: UI.goldText, fontFamily: 'Nunito_900Black', fontSize: 15 },
   taken: { alignItems: 'center', minWidth: 60 },
-  takenText: { color: UI.accent, fontWeight: '900', fontSize: 22 },
-  takenSub: { color: UI.dim, fontWeight: '800', fontSize: 12 },
+  takenText: { color: UI.accentText, fontFamily: 'Baloo2_800ExtraBold', fontSize: 22 },
+  takenSub: { color: UI.dim, fontFamily: 'Nunito_800ExtraBold', fontSize: 12 },
 });

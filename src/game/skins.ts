@@ -13,18 +13,18 @@ export interface Theme {
 }
 
 export const THEMES: Record<string, Theme> = {
-  'theme:gece': { bg: UI.bg, board: '#0A1424', rail: UI.rail, railEdge: UI.railEdge, stop: '#56CCF2', panel: UI.bg2 },
-  'theme:okyanus': { bg: '#0B1A28', board: '#071320', rail: '#14405A', railEdge: '#2A7BA0', stop: '#3FA3C8', panel: '#123049' },
-  'theme:orman': { bg: '#0E1A13', board: '#08120C', rail: '#25432D', railEdge: '#4C8458', stop: '#6FB07C', panel: '#1A3022' },
-  'theme:gunbatimi': { bg: '#22111B', board: '#170A12', rail: '#5A2A3C', railEdge: '#C0684E', stop: '#F2A65A', panel: '#3A1B2A' },
-  'theme:neon': { bg: '#08070F', board: '#040309', rail: '#1C1238', railEdge: '#B04CFF', stop: '#3DF5FF', panel: '#18112E' },
-  'theme:kiraz': { bg: '#1E0D14', board: '#14070D', rail: '#4A1A2C', railEdge: '#D2496E', stop: '#FF8FAE', panel: '#341424' },
-  'theme:buzul': { bg: '#0E1C26', board: '#0A1620', rail: '#2A5468', railEdge: '#9FDCF2', stop: '#E4F7FF', panel: '#183444' },
-  'theme:lav': { bg: '#1A0A06', board: '#120503', rail: '#4A1A0C', railEdge: '#FF6A2A', stop: '#FFC14A', panel: '#331208' },
-  'theme:galaksi': { bg: '#0A0818', board: '#05040F', rail: '#24184A', railEdge: '#7A6BFF', stop: '#FFE680', panel: '#1A1438' },
-  'theme:altin': { bg: '#1C1606', board: '#120E03', rail: '#4A3A10', railEdge: '#FFC93C', stop: '#FFF0A8', panel: '#3A2F12' },
-  'theme:aurora': { bg: '#061A1A', board: '#031010', rail: '#123C44', railEdge: '#3DDC97', stop: '#C77DFF', panel: '#0F2E33' },
-  'theme:sekerleme': { bg: '#2A1030', board: '#1C0820', rail: '#5A2266', railEdge: '#FF8FC8', stop: '#9FF0FF', panel: '#3E1748' },
+  'theme:gece': { bg: UI.bg2, board: '#FFFFFF', rail: '#FFFFFF', railEdge: '#E4DAF7', stop: '#B9A8F0', panel: '#FFFFFF' },
+  'theme:okyanus': { bg: '#DDF3FF', board: '#F4FBFF', rail: '#FFFFFF', railEdge: '#9ED6F2', stop: '#3FA3C8', panel: '#FFFFFF' },
+  'theme:orman': { bg: '#E4F7E4', board: '#F7FFF5', rail: '#FFFFFF', railEdge: '#A8DDA8', stop: '#4C9A5A', panel: '#FFFFFF' },
+  'theme:gunbatimi': { bg: '#FFE6D6', board: '#FFF8F2', rail: '#FFFFFF', railEdge: '#FFB38A', stop: '#E0703C', panel: '#FFFFFF' },
+  'theme:neon': { bg: '#EEE6FF', board: '#FFFFFF', rail: '#FFFFFF', railEdge: '#C79BFF', stop: '#9B3DFF', panel: '#FFFFFF' },
+  'theme:kiraz': { bg: '#FFE4EE', board: '#FFF7FA', rail: '#FFFFFF', railEdge: '#FFA8C4', stop: '#E0507A', panel: '#FFFFFF' },
+  'theme:buzul': { bg: '#E6F6FF', board: '#FBFEFF', rail: '#FFFFFF', railEdge: '#B5E3F5', stop: '#5BB5DA', panel: '#FFFFFF' },
+  'theme:lav': { bg: '#FFE8DC', board: '#FFF9F5', rail: '#FFFFFF', railEdge: '#FF9E73', stop: '#E85A1F', panel: '#FFFFFF' },
+  'theme:galaksi': { bg: '#E8E6FF', board: '#FBFAFF', rail: '#FFFFFF', railEdge: '#A9A0FF', stop: '#6A5CFF', panel: '#FFFFFF' },
+  'theme:altin': { bg: '#FFF3CC', board: '#FFFCF0', rail: '#FFFFFF', railEdge: '#FFD36A', stop: '#D99A00', panel: '#FFFFFF' },
+  'theme:aurora': { bg: '#DFF8F0', board: '#F7FFFC', rail: '#FFFFFF', railEdge: '#8EE3C2', stop: '#9B59E0', panel: '#FFFFFF' },
+  'theme:sekerleme': { bg: '#FFE3F4', board: '#FFF8FC', rail: '#FFFFFF', railEdge: '#FFA8DA', stop: '#3FB8D8', panel: '#FFFFFF' },
 };
 
 export const themeFor = (id: string): Theme => THEMES[id] ?? THEMES['theme:gece'];

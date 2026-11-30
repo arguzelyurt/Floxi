@@ -11,12 +11,13 @@ import { useAppSize } from './layout';
 
 export type Tab = 'home' | 'daily' | 'market' | 'album' | 'settings';
 
-const TABS: { key: Tab; icon: IconName; label: Key; color: string }[] = [
-  { key: 'home', icon: 'tab-home', label: 'tab.home', color: '#FF5A5F' },
-  { key: 'daily', icon: 'tab-daily', label: 'tab.daily', color: '#FFD23F' },
-  { key: 'market', icon: 'tab-market', label: 'tab.market', color: '#FF9F1C' },
-  { key: 'album', icon: 'tab-album', label: 'tab.album', color: '#9B5DE5' },
-  { key: 'settings', icon: 'tab-settings', label: 'tab.settings', color: '#56CCF2' },
+// color: seçili baloncuk, ink: seçili yazı (beyaz zeminde okunaklı koyu ton)
+const TABS: { key: Tab; icon: IconName; label: Key; color: string; ink: string }[] = [
+  { key: 'home', icon: 'tab-home', label: 'tab.home', color: '#FF4F7B', ink: '#E0335F' },
+  { key: 'daily', icon: 'tab-daily', label: 'tab.daily', color: '#3F9BFF', ink: '#1F6FB8' },
+  { key: 'market', icon: 'tab-market', label: 'tab.market', color: '#FFB020', ink: '#A86A00' },
+  { key: 'album', icon: 'tab-album', label: 'tab.album', color: '#C25BFF', ink: '#8A2FC9' },
+  { key: 'settings', icon: 'tab-settings', label: 'tab.settings', color: '#3DD6C6', ink: '#16857A' },
 ];
 
 function TabIcon({ name, on, color }: { name: IconName; on: boolean; color: string }) {
@@ -29,7 +30,7 @@ function TabIcon({ name, on, color }: { name: IconName; on: boolean; color: stri
       <Animated.View
         style={[
           styles.bubble,
-          { backgroundColor: color, opacity: a.interpolate({ inputRange: [0, 1], outputRange: [0, 0.28] }), transform: [{ scale: a }] },
+          { backgroundColor: color, opacity: a.interpolate({ inputRange: [0, 1], outputRange: [0, 0.2] }), transform: [{ scale: a }] },
         ]}
       />
       <Animated.View
@@ -57,12 +58,6 @@ export default function TabBar({ tab, onTab, dots }: { tab: Tab; onTab(t: Tab): 
   const cell = width / TABS.length;
   return (
     <View style={styles.bar}>
-      {/* Renk şeridi: her sekmenin rengi */}
-      <View style={styles.stripe}>
-        {TABS.map((x) => (
-          <View key={x.key} style={{ flex: 1, backgroundColor: x.color, opacity: 0.55 }} />
-        ))}
-      </View>
       <Animated.View
         style={[
           styles.marker,
@@ -81,7 +76,7 @@ export default function TabBar({ tab, onTab, dots }: { tab: Tab; onTab(t: Tab): 
                 </Move>
               )}
             </View>
-            <Text style={[styles.label, on && { color: item.color }]}>{t(item.label)}</Text>
+            <Text style={[styles.label, on && { color: item.ink }]}>{t(item.label)}</Text>
           </Pressable>
         );
       })}
@@ -92,16 +87,22 @@ export default function TabBar({ tab, onTab, dots }: { tab: Tab; onTab(t: Tab): 
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    backgroundColor: '#13223A',
+    backgroundColor: '#FFFFFF',
     paddingTop: 7,
     paddingBottom: 3,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    shadowColor: '#785AA0',
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -3 },
+    elevation: 10,
   },
-  stripe: { position: 'absolute', left: 0, right: 0, top: 0, height: 3, flexDirection: 'row' },
-  marker: { position: 'absolute', top: 0, height: 4, borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
+  marker: { position: 'absolute', top: 0, height: 4, borderBottomLeftRadius: 4, borderBottomRightRadius: 4, opacity: 0 },
   item: { flex: 1, alignItems: 'center', gap: 1, minHeight: 50 },
   iconWrap: { width: 56, height: 40, alignItems: 'center', justifyContent: 'center' },
   bubble: { position: 'absolute', width: 50, height: 40, borderRadius: 20 },
-  label: { color: UI.dim, fontSize: 11, fontWeight: '800' },
+  label: { color: '#8C86AA', fontSize: 11, fontFamily: 'Nunito_800ExtraBold' },
   dotWrap: { position: 'absolute', top: -1, right: 6 },
-  dot: { width: 13, height: 13, borderRadius: 7, backgroundColor: UI.danger, borderWidth: 2, borderColor: '#13223A' },
+  dot: { width: 13, height: 13, borderRadius: 7, backgroundColor: UI.danger, borderWidth: 2, borderColor: '#FFFFFF' },
 });

@@ -5,8 +5,8 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0F1B2D",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFF6EC",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.floxi.game",
@@ -23,7 +23,7 @@
     "android": {
       "package": "com.floxi.game",
       "adaptiveIcon": {
-        "backgroundColor": "#0F1B2D",
+        "backgroundColor": "#FFF6EC",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -79,7 +79,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#0F1B2D"
+          "backgroundColor": "#FFF6EC"
         }
       ],
       "expo-localization"

@@ -62,7 +62,7 @@ export default function MissionsCard({ state, onClaim, onClaimChest }: Props) {
           onPress={onClaimChest}
           style={[styles.chest, chestReady && styles.chestReady]}
         >
-          <Text style={[styles.chestText, chestReady && { color: UI.bg }]}>
+          <Text style={[styles.chestText, chestReady && { color: UI.ink }]}>
             {t('missions.chest', { coins: MISSION_CHEST.coins, hint: MISSION_CHEST.hint, gems: GEM_REWARD.missionChest })}
             {chestReady ? t('missions.open') : ''}
           </Text>
@@ -75,18 +75,18 @@ export default function MissionsCard({ state, onClaim, onClaimChest }: Props) {
 const styles = StyleSheet.create({
   card: { backgroundColor: UI.panel, borderRadius: 18, padding: 16, gap: 12 },
   head: { flexDirection: 'row', alignItems: 'center' },
-  title: { color: UI.text, fontSize: 20, fontWeight: '900', flex: 1 },
-  count: { color: UI.dim, fontSize: 16, fontWeight: '800' },
+  title: { color: UI.text, fontSize: 20, fontFamily: 'Nunito_900Black', flex: 1 },
+  count: { color: UI.dim, fontSize: 16, fontFamily: 'Nunito_800ExtraBold' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  label: { color: UI.text, fontSize: 16, fontWeight: '700' },
+  label: { color: UI.text, fontSize: 16, fontFamily: 'Nunito_800ExtraBold' },
   labelDone: { color: UI.dim, textDecorationLine: 'line-through' },
   bar: { height: 8, borderRadius: 4, backgroundColor: UI.bg, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: UI.accent },
   claim: { backgroundColor: UI.gold, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, minWidth: 72, alignItems: 'center' },
   claimOff: { backgroundColor: UI.bg },
-  claimText: { color: UI.bg, fontWeight: '900', fontSize: 15 },
-  check: { color: UI.gold, fontSize: 20, fontWeight: '900', minWidth: 64, textAlign: 'center' },
+  claimText: { color: UI.ink, fontFamily: 'Nunito_900Black', fontSize: 15 },
+  check: { color: UI.goldText, fontSize: 20, fontFamily: 'Nunito_900Black', minWidth: 64, textAlign: 'center' },
   chest: { borderRadius: 12, padding: 10, backgroundColor: UI.bg, alignItems: 'center' },
   chestReady: { backgroundColor: UI.gold },
-  chestText: { color: UI.dim, fontSize: 15, fontWeight: '800', textAlign: 'center' },
+  chestText: { color: UI.dim, fontSize: 15, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
 });

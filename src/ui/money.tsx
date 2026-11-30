@@ -11,7 +11,9 @@ import { ICONS } from './icons';
 import { Btn, TextLink } from './kit';
 
 export const MONEY_ICON: Record<Currency, keyof typeof ICONS> = { coins: 'coin', gems: 'gem', cash: 'cash' };
-export const MONEY_COLOR: Record<Currency, string> = { coins: '#FFD23F', gems: '#9FD0FF', cash: '#8FF0B4' };
+export const MONEY_COLOR: Record<Currency, string> = { coins: UI.text, gems: UI.text, cash: UI.text };
+/** Haplarin renkli alt gölgesi */
+const PILL_SHADOW: Record<Currency, string> = { coins: '#F3E2B8', gems: '#CFE3FA', cash: '#CDEBD2' };
 const TAG_BG: Record<Currency, string> = { coins: UI.gold, gems: '#4FA3FF', cash: '#3BCE7A' };
 
 export interface Money3 {
@@ -52,7 +54,7 @@ export function MoneyPill({ kind, value, onPress, small }: { kind: Currency; val
   const scale = bump.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] });
   return (
     <Pressable onPress={onPress} disabled={!onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${t(`money.${kind}`)} ${value}`}>
-      <Animated.View style={[styles.pill, small && styles.pillSmall, { transform: [{ scale }] }]}>
+      <Animated.View style={[styles.pill, small && styles.pillSmall, { borderBottomColor: PILL_SHADOW[kind], transform: [{ scale }] }]}>
         <Image source={ICONS[MONEY_ICON[kind]]} style={small ? styles.iconSmall : styles.icon} />
         <Text style={[styles.value, { color: MONEY_COLOR[kind] }, small && { fontSize: 14 }]}>{num(value)}</Text>
       </Animated.View>
@@ -91,9 +93,9 @@ export function LivesPill({ lives, onPress, infiniteUntil = 0, small }: { lives:
   const inf = infiniteUntil > now;
   const next = msToNextLife(lives, now);
   return (
-    <Pressable onPress={onPress} disabled={!onPress} hitSlop={8} style={[styles.pill, small && styles.pillSmall]} accessibilityRole="button" accessibilityLabel={t('lives.title')}>
+    <Pressable onPress={onPress} disabled={!onPress} hitSlop={8} style={[styles.pill, small && styles.pillSmall, { borderBottomColor: '#F2D9E6' }]} accessibilityRole="button" accessibilityLabel={t('lives.title')}>
       <Image source={ICONS[inf ? 'infinite' : 'heart']} style={small ? styles.iconSmall : styles.icon} />
-      <Text style={[styles.value, { color: '#FF8FA3' }, small && { fontSize: 14 }]}>{inf ? '∞' : s.count}</Text>
+      <Text style={[styles.value, { color: '#E0335F' }, small && { fontSize: 14 }]}>{inf ? '∞' : s.count}</Text>
       {inf ? (
         <Text style={styles.timer}>{fmtMs(infiniteUntil - now)}</Text>
       ) : (
@@ -196,20 +198,20 @@ export function LivesPanel(props: {
 }
 
 const styles = StyleSheet.create({
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: UI.panel, borderRadius: 999, paddingLeft: 4, paddingRight: 10, paddingVertical: 3 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: UI.panel, borderRadius: 999, paddingLeft: 4, paddingRight: 10, paddingVertical: 3, borderBottomWidth: 3 },
   pillSmall: { paddingRight: 8, paddingVertical: 2 },
   icon: { width: 28, height: 28 },
   iconSmall: { width: 22, height: 22 },
-  value: { fontSize: 17, fontWeight: '900', fontVariant: ['tabular-nums'] },
-  timer: { color: UI.dim, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  value: { fontSize: 17, fontFamily: 'Nunito_900Black', fontVariant: ['tabular-nums'] },
+  timer: { color: UI.dim, fontSize: 12, fontFamily: 'Nunito_800ExtraBold', fontVariant: ['tabular-nums'] },
   tag: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7 },
-  tagText: { color: UI.bg, fontWeight: '900', fontSize: 15 },
-  title: { color: UI.text, fontSize: 24, fontWeight: '900', textAlign: 'center' },
+  tagText: { color: UI.ink, fontFamily: 'Nunito_900Black', fontSize: 15 },
+  title: { color: UI.text, fontSize: 24, fontFamily: 'Baloo2_800ExtraBold', textAlign: 'center' },
   hearts: { flexDirection: 'row', gap: 6, marginVertical: 10 },
   bigHeart: { width: 44, height: 44 },
-  sub: { color: UI.text, fontSize: 16, fontWeight: '800' },
+  sub: { color: UI.text, fontSize: 16, fontFamily: 'Nunito_800ExtraBold' },
   rule: { color: UI.dim, fontSize: 13, textAlign: 'center', marginTop: 4 },
   row: { flexDirection: 'row', gap: 8, alignSelf: 'stretch', marginTop: 8 },
   half: { flex: 1, backgroundColor: UI.bg2, borderRadius: 16, padding: 10, alignItems: 'center', gap: 6 },
-  halfText: { color: UI.text, fontSize: 14, fontWeight: '800' },
+  halfText: { color: UI.text, fontSize: 14, fontFamily: 'Nunito_800ExtraBold' },
 });

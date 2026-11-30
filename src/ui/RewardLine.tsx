@@ -12,7 +12,7 @@ export default function RewardLine({ reward, dim }: { reward: MapReward; dim?: b
   return (
     <View style={[styles.row, dim && { opacity: 0.45 }]}>
       <View style={styles.chip}>
-        <Text style={[styles.text, { color: UI.gold }]}>● {reward.coins}</Text>
+        <Text style={[styles.text, { color: UI.goldText }]}>● {reward.coins}</Text>
       </View>
       {reward.gems > 0 && (
         <View style={styles.chip}>
@@ -38,5 +38,5 @@ export default function RewardLine({ reward, dim }: { reward: MapReward; dim?: b
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
   chip: { backgroundColor: UI.bg2, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 },
-  text: { color: UI.text, fontSize: 15, fontWeight: '800' },
+  text: { color: UI.text, fontSize: 15, fontFamily: 'Nunito_800ExtraBold' },
 });

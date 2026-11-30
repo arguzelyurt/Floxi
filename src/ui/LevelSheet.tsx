@@ -105,7 +105,7 @@ export default function LevelSheet({
                   {Array.from({ length: 64 }, (_, i) => (
                     <View
                       key={i}
-                      style={{ width: 10, height: 10, backgroundColor: (i * 13 + n * 7) % 9 === 0 ? '#3A3668' : COLORS[(i * i * 31 + i * 7 + n * 13) % 7] }}
+                      style={{ width: 10, height: 10, backgroundColor: (i * 13 + n * 7) % 9 === 0 ? '#E4DAF7' : COLORS[(i * i * 31 + i * 7 + n * 13) % 7] }}
                     />
                   ))}
                 </View>
@@ -183,11 +183,11 @@ const styles = StyleSheet.create({
     paddingBottom: 34,
     gap: 14,
   },
-  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#4B4590' },
+  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#D9D0EA' },
   head: { flexDirection: 'row', alignItems: 'flex-start' },
-  small: { color: C.dim, fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
-  title: { color: C.text, fontSize: 30, fontWeight: '900' },
-  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#2E2A5C', alignItems: 'center', justifyContent: 'center' },
+  small: { color: C.dim, fontSize: 12, fontFamily: 'Nunito_800ExtraBold', letterSpacing: 0.5 },
+  title: { color: C.text, fontSize: 30, fontFamily: 'Baloo2_800ExtraBold' },
+  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#EFE8F8', alignItems: 'center', justifyContent: 'center' },
   x: { position: 'absolute', width: 18, height: 2.5, borderRadius: 2, backgroundColor: C.text },
   track: { position: 'absolute', left: 6, top: 6, width: B - 12, height: B - 12, borderRadius: 18, borderWidth: 10, borderColor: C.track },
   board: {
@@ -203,16 +203,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stars: { color: C.gold, fontSize: 30, letterSpacing: 2 },
-  coins: { color: C.text, fontSize: 17, fontWeight: '800' },
-  rule: { color: C.goldLight, fontSize: 13, fontWeight: '800' },
-  note: { color: C.dim, fontSize: 13, fontWeight: '600' },
+  coins: { color: C.text, fontSize: 17, fontFamily: 'Nunito_800ExtraBold' },
+  rule: { color: C.goldLight, fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
+  note: { color: C.dim, fontSize: 13, fontFamily: 'Nunito_700Bold' },
   info: { backgroundColor: C.inset, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, gap: 8 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  infoText: { color: C.text, fontSize: 14, fontWeight: '600', flex: 1 },
+  infoText: { color: C.text, fontSize: 14, fontFamily: 'Nunito_700Bold', flex: 1 },
   qBox: { width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: C.gold, backgroundColor: C.purple, alignItems: 'center', justifyContent: 'center' },
-  q: { color: C.goldLight, fontSize: 12, fontWeight: '900' },
+  q: { color: C.goldLight, fontSize: 12, fontFamily: 'Nunito_900Black' },
   play: { minHeight: 58, borderRadius: 999, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: C.goldDark },
-  replay: { backgroundColor: '#3A3668', borderBottomColor: '#2A2650' },
+  replay: { backgroundColor: '#EFE8F8', borderBottomColor: '#D9D0EA' },
   locked: { backgroundColor: C.inset, borderBottomColor: C.inset },
-  playText: { color: '#2A1C00', fontSize: 21, fontWeight: '800' },
+  playText: { color: '#2A1C00', fontSize: 21, fontFamily: 'Nunito_800ExtraBold' },
 });

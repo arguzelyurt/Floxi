@@ -65,7 +65,7 @@ export default function DailyScreen({ progress, todayKey, onPlay, onShop }: Prop
               return (
                 <View key={d} style={styles.dayCol}>
                   <View style={[styles.dayDot, stars > 0 && styles.dayDone, isToday && styles.dayToday]}>
-                    <Text style={[styles.dayMark, stars > 0 && { color: UI.bg }]}>{stars > 0 ? '✓' : ''}</Text>
+                    <Text style={[styles.dayMark, stars > 0 && { color: UI.ink }]}>{stars > 0 ? '✓' : ''}</Text>
                   </View>
                   <Text style={[styles.dayName, isToday && { color: UI.text }]}>{day}</Text>
                 </View>
@@ -81,10 +81,10 @@ export default function DailyScreen({ progress, todayKey, onPlay, onShop }: Prop
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 24, paddingBottom: 24 },
   hero: { marginTop: 8, gap: 4 },
-  big: { color: UI.text, fontSize: 24, fontWeight: '900' },
-  stars: { color: UI.gold, fontSize: 30, letterSpacing: 3, marginTop: 6 },
+  big: { color: UI.text, fontSize: 24, fontFamily: 'Baloo2_800ExtraBold' },
+  stars: { color: UI.goldText, fontSize: 30, letterSpacing: 3, marginTop: 6 },
   streakRow: { flexDirection: 'row', alignItems: 'center' },
-  streakNum: { color: UI.gold, fontSize: 32, fontWeight: '900' },
+  streakNum: { color: UI.goldText, fontSize: 32, fontFamily: 'Baloo2_800ExtraBold' },
   week: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 },
   dayCol: { alignItems: 'center', gap: 4 },
   dayDot: {
@@ -97,6 +97,6 @@ const styles = StyleSheet.create({
   },
   dayDone: { backgroundColor: UI.gold },
   dayToday: { borderWidth: 2, borderColor: UI.accent },
-  dayMark: { color: UI.dim, fontWeight: '900' },
-  dayName: { color: UI.dim, fontSize: 13, fontWeight: '700' },
+  dayMark: { color: UI.dim, fontFamily: 'Nunito_900Black' },
+  dayName: { color: UI.dim, fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
 });

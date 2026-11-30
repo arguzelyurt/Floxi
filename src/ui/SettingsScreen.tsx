@@ -31,7 +31,7 @@ export default function SettingsScreen({ progress, update, onShop, onRestore, pr
                   onPress={() => update((p) => ({ ...p, speed: sp }))}
                   style={[styles.segBtn, progress.speed === sp && styles.segOn]}
                 >
-                  <Text style={[styles.segText, progress.speed === sp && { color: UI.bg }]}>{speedName(sp)}</Text>
+                  <Text style={[styles.segText, progress.speed === sp && { color: UI.ink }]}>{speedName(sp)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -50,7 +50,7 @@ export default function SettingsScreen({ progress, update, onShop, onRestore, pr
                   onPress={() => update((p) => ({ ...p, lang: l }))}
                   style={[styles.segBtn, progress.lang === l && styles.segOn]}
                 >
-                  <Text style={[styles.segText, progress.lang === l && { color: UI.bg }]}>
+                  <Text style={[styles.segText, progress.lang === l && { color: UI.ink }]}>
                     {l === 'auto' ? t('settings.langAuto') : l === 'tr' ? 'Türkçe' : 'English'}
                   </Text>
                 </Pressable>
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   segment: { flexDirection: 'row', gap: 6, marginTop: 10 },
   segBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: UI.bg2, alignItems: 'center' },
   segOn: { backgroundColor: UI.accent },
-  segText: { color: UI.text, fontWeight: '800', fontSize: 16 },
+  segText: { color: UI.text, fontFamily: 'Nunito_800ExtraBold', fontSize: 16 },
   row: { flexDirection: 'row', alignItems: 'center' },
   dev: {
     marginTop: 20,
@@ -132,9 +132,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.15)',
     borderStyle: 'dashed',
   },
-  devLabel: { color: UI.dim, fontSize: 11, fontWeight: '700', marginBottom: 8 },
+  devLabel: { color: UI.dim, fontSize: 11, fontFamily: 'Nunito_800ExtraBold', marginBottom: 8 },
   devRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   devBtn: { backgroundColor: UI.bg2, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  devBtnText: { color: UI.text, fontSize: 13, fontWeight: '600' },
+  devBtnText: { color: UI.text, fontSize: 13, fontFamily: 'Nunito_700Bold' },
   version: { color: UI.dim, fontSize: 13, textAlign: 'center', marginTop: 20 },
 });

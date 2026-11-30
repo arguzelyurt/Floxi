@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Share, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
+import { Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
+import { Backdrop } from './src/ui/Backdrop';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { dailyKey, dailyLevel, levelFor } from './src/core/generator';
 import { dailyShareText, nextStreak } from './src/core/daily';
@@ -109,6 +113,8 @@ type Screen =
 
 export default function App() {
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [fontsOk, fontsErr] = useFonts({ Baloo2_800ExtraBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
+  const ready = !!progress && (fontsOk || !!fontsErr);
   const [shopOpen, setShopOpen] = useState(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'tabs' });
   const [tab, setTab] = useState<Tab>('home');
@@ -511,18 +517,19 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
+      <Backdrop />
       <SafeAreaView
         style={{
           flex: 1,
           backgroundColor:
             progress && (screen.kind === 'level' || screen.kind === 'daily')
               ? themeFor(progress.cosmetics.theme).bg
-              : UI.bg,
+              : 'transparent',
         }}
       >
         <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
-        {progress ? (
+        {ready && progress ? (
           <>
             {screen.kind === 'tabs' && (
               <View style={{ flex: 1 }}>

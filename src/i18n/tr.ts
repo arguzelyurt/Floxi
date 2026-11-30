@@ -156,7 +156,7 @@ export const tr = {
   'item.pack:slot2': '2 × +1 Yer',
   'item.pack:mix': 'Karışık paket',
   'item.pack:mix.desc': '3 Geri al, 3 İpucu, 2 Öne al, 1 Yer',
-  'item.theme:gece': 'Gece',
+  'item.theme:gece': 'Pastel',
   'item.theme:okyanus': 'Okyanus',
   'item.theme:orman': 'Orman',
   'item.theme:gunbatimi': 'Gün batımı',
@@ -468,4 +468,6 @@ export const tr = {
   'piggy.broken': '{n} elmas hesabına geçti!',
   'game.starWarn3': 'Bir flox daha rıhtıma inerse ★★★ gider',
   'game.starWarn2': 'Bir flox daha rıhtıma inerse ★★ gider',
+  'home.dailyShort': 'Mozaik',
+  'home.streakN': 'Seri {n}',
 };

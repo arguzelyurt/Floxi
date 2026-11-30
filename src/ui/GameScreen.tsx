@@ -463,7 +463,7 @@ export default function GameScreen(props: Props) {
   const liveStars = starsFor(s, level);
   // Bir flox daha rıhtıma inerse yıldız gidecekse uyarı
   const starEdge: 0 | 2 | 3 =
-    s.status !== 'playing' ? 0 : liveStars === 3 && s.parked === limits.three ? 3 : liveStars === 2 && s.parked === limits.two ? 2 : 0;
+    s.status !== 'playing' ? 0 : s.parked === 0 ? 0 : liveStars === 3 && s.parked === limits.three ? 3 : liveStars === 2 && s.parked === limits.two ? 2 : 0;
   const now = Date.now();
   const tokenSize = RAIL - 2;
   const tokens = rail.riders.map((rd) => ({ rd, ...stopPos(path[Math.min(rd.pos, path.length - 1)]) }));
@@ -699,7 +699,7 @@ export default function GameScreen(props: Props) {
             [1, t('game.ruleOne')],
           ] as [number, string][]).map(([k, txt]) => (
             <Text key={k} style={styles.ruleRow}>
-              <Text style={{ color: UI.gold }}>{'★'.repeat(k)}</Text>
+              <Text style={{ color: UI.goldText }}>{'★'.repeat(k)}</Text>
               <Text style={{ color: UI.panelHi }}>{'★'.repeat(3 - k)}</Text>
               {'  '}
               {txt}
@@ -715,7 +715,7 @@ export default function GameScreen(props: Props) {
           const f = s.dock[i];
           const move: Move = { from: 'dock', index: i };
           return (
-            <View key={i} style={[styles.slot, { backgroundColor: theme.board }]}>
+            <View key={i} style={[styles.slot, { backgroundColor: theme.bg }]}>
               {f && (
                 <FloxButton
                   flox={f}
@@ -1271,7 +1271,7 @@ export function PopView(props: { kind: PopStyle; x: number; y: number; size: num
         pointerEvents="none"
         style={{ position: 'absolute', left: x, top: y, width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
       >
-        <Text style={{ color, fontSize: size * (0.9 + t * 0.8), opacity: 1 - t, fontWeight: '900' }}>★</Text>
+        <Text style={{ color, fontSize: size * (0.9 + t * 0.8), opacity: 1 - t, fontFamily: 'Nunito_900Black' }}>★</Text>
       </View>
     );
   return (
@@ -1366,11 +1366,11 @@ function Overlay({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 12, paddingTop: 8 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
-  title: { color: UI.text, fontSize: 20, fontWeight: '700' },
-  back: { color: UI.text, fontSize: 34, fontWeight: '300', marginTop: -6, paddingRight: 4 },
-  cellMark: { color: 'rgba(18,20,28,0.75)', fontWeight: '900' },
+  title: { color: UI.text, fontSize: 20, fontFamily: 'Nunito_800ExtraBold' },
+  back: { color: UI.text, fontSize: 34, fontFamily: 'Nunito_700Bold', marginTop: -6, paddingRight: 4 },
+  cellMark: { color: 'rgba(18,20,28,0.75)', fontFamily: 'Nunito_900Black' },
   gloss: { position: 'absolute', backgroundColor: '#FFFFFF', opacity: 0.45 },
-  floxSym: { color: 'rgba(18,20,28,0.8)', fontWeight: '900', marginBottom: -2 },
+  floxSym: { color: 'rgba(18,20,28,0.8)', fontFamily: 'Nunito_900Black', marginBottom: -2 },
   lock: {
     width: 56,
     height: 56,
@@ -1382,8 +1382,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   lockIcon: { fontSize: 18 },
-  lockText: { color: UI.text, fontWeight: '800', fontSize: 12 },
-  hard: { color: UI.danger, fontSize: 12, fontWeight: '700', marginTop: 2 },
+  lockText: { color: UI.text, fontFamily: 'Nunito_800ExtraBold', fontSize: 12 },
+  hard: { color: UI.danger, fontSize: 12, fontFamily: 'Nunito_800ExtraBold', marginTop: 2 },
   picTitle: { color: UI.dim, fontSize: 12, marginTop: 2 },
   coinPill: {
     flexDirection: 'row',
@@ -1394,15 +1394,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  coinText: { color: UI.gold, fontWeight: '700', fontSize: 16 },
-  coinPlus: { color: UI.accent, fontWeight: '900', fontSize: 16 },
-  meter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, marginTop: -2, marginBottom: 6, minHeight: 30 },
-  meterStars: { color: UI.gold, fontSize: 17, letterSpacing: 1 },
-  meterText: { color: UI.text, fontSize: 13, fontWeight: '800', flexShrink: 1 },
+  coinText: { color: UI.goldText, fontFamily: 'Nunito_800ExtraBold', fontSize: 16 },
+  coinPlus: { color: UI.accentText, fontFamily: 'Nunito_900Black', fontSize: 16 },
+  meter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, marginTop: -2, marginBottom: 6, minHeight: 30 },
+  meterStars: { color: UI.goldText, fontSize: 17, letterSpacing: 1 },
+  meterText: { color: UI.text, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', flexShrink: 1 },
   meterQ: { width: 22, height: 22, borderRadius: 11, backgroundColor: UI.panelHi, alignItems: 'center', justifyContent: 'center' },
-  meterQText: { color: UI.text, fontSize: 13, fontWeight: '900' },
-  ruleRow: { color: UI.text, fontSize: 16, fontWeight: '800' },
-  info: { color: UI.dim, textAlign: 'center', marginVertical: 6, minHeight: 18, fontSize: 14, fontWeight: '700' },
+  meterQText: { color: UI.text, fontSize: 13, fontFamily: 'Nunito_900Black' },
+  ruleRow: { color: UI.text, fontSize: 16, fontFamily: 'Nunito_800ExtraBold' },
+  info: { color: UI.dim, textAlign: 'center', marginVertical: 6, minHeight: 18, fontSize: 14, fontFamily: 'Nunito_800ExtraBold' },
   dock: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -1431,7 +1431,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.35)',
   },
-  floxText: { color: '#12141C', fontWeight: '900' },
+  floxText: { color: '#12141C', fontFamily: 'Nunito_900Black' },
   toolbar: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6, paddingBottom: 6 },
   tool: {
     backgroundColor: UI.panel,
@@ -1446,8 +1446,8 @@ const styles = StyleSheet.create({
   headerSide: { minWidth: 80 },
   headerBtn: { color: UI.dim, fontSize: 17 },
   toolIcon: { color: UI.text, fontSize: 16, lineHeight: 19 },
-  badgeText: { color: UI.bg, fontSize: 11, fontWeight: '800' },
-  toolText: { color: UI.text, fontWeight: '600', fontSize: 10, marginTop: 1 },
+  badgeText: { color: UI.ink, fontSize: 11, fontFamily: 'Nunito_800ExtraBold' },
+  toolText: { color: UI.text, fontFamily: 'Nunito_700Bold', fontSize: 10, marginTop: 1 },
   badge: {
     position: 'absolute',
     top: -7,
@@ -1471,9 +1471,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: { width: '86%', backgroundColor: UI.panel, borderRadius: 22, padding: 24, alignItems: 'center', gap: 4 },
-  overTitle: { color: UI.text, fontSize: 28, fontWeight: '900', textAlign: 'center' },
+  overTitle: { color: UI.text, fontSize: 28, fontFamily: 'Baloo2_800ExtraBold', textAlign: 'center' },
   overSub: { color: UI.dim, textAlign: 'center' },
-  reward: { color: UI.gold, fontSize: 18, fontWeight: '700', marginVertical: 8 },
+  reward: { color: UI.goldText, fontSize: 18, fontFamily: 'Nunito_800ExtraBold', marginVertical: 8 },
   unlock: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1484,8 +1484,8 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 6,
   },
-  unlockSub: { color: UI.dim, fontSize: 14, fontWeight: '700' },
-  unlockTitle: { color: UI.text, fontSize: 20, fontWeight: '900', textAlign: 'center' },
+  unlockSub: { color: UI.dim, fontSize: 14, fontFamily: 'Nunito_800ExtraBold' },
+  unlockTitle: { color: UI.text, fontSize: 20, fontFamily: 'Nunito_900Black', textAlign: 'center' },
   mapDone: {
     alignSelf: 'stretch',
     backgroundColor: UI.bg2,
@@ -1497,5 +1497,5 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   link: { color: UI.dim, fontSize: 13, textDecorationLine: 'underline', marginTop: 4 },
-  stars: { color: UI.gold, fontSize: 40, letterSpacing: 4 },
+  stars: { color: UI.goldText, fontSize: 40, letterSpacing: 4 },
 });

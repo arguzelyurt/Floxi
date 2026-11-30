@@ -10,24 +10,25 @@ export const C = {
   green: '#3DDC97',
   greenLight: '#E9FFF4',
   greenText: '#0F3D2A',
-  track: '#2A2650',
-  ties: '#6B4A2E',
-  pill: 'rgba(20,18,43,0.62)',
-  sheet: '#221F45',
-  sheetEdge: '#3A3668',
-  inset: '#1A1838',
-  text: '#FFFFFF',
-  dim: '#B7B3DA',
-  sky: '#C9D3FF',
-  purple: '#5C46A3',
-  lockedTop: '#55608F',
-  lockedRock: '#3E3550',
+  track: '#6B5CA5',
+  ties: '#B07A4E',
+  pill: 'rgba(255,255,255,0.9)',
+  sheet: '#FFFFFF',
+  sheetEdge: '#E4DAF7',
+  inset: '#F4EEFF',
+  text: '#2A2550',
+  dim: '#6A6390',
+  sky: '#2A2550',
+  purple: '#7A5CD6',
+  lockedTop: '#D2CCE6',
+  lockedRock: '#ADA4CC',
 };
 
+// Açık gündüz göğü: gök mavisi → açık mavi → krem
 const STOPS: [number, number[]][] = [
-  [0, [0x2b, 0x3f, 0x86]],
-  [0.55, [0x1b, 0x2a, 0x5e]],
-  [1, [0x14, 0x12, 0x2b]],
+  [0, [0x8f, 0xd8, 0xff]],
+  [0.55, [0xc9, 0xf0, 0xff]],
+  [1, [0xff, 0xf6, 0xec]],
 ];
 
 function colorAt(t: number): string {
@@ -40,7 +41,7 @@ function colorAt(t: number): string {
       return `rgb(${c[0]},${c[1]},${c[2]})`;
     }
   }
-  return 'rgb(20,18,43)';
+  return 'rgb(255,246,236)';
 }
 
 /** Yukarıdan aşağı gökyüzü geçişi (ek paket gerektirmez: ince şeritler) */
@@ -109,8 +110,8 @@ export function PixelTree({ cell = 4, leaf = '#2BB57A', trunk = '#A8693B' }: { c
 
 const s = StyleSheet.create({
   coin: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.pill, borderRadius: 999, paddingVertical: 8, paddingLeft: 8, paddingRight: 14 },
-  coinText: { color: C.text, fontSize: 17, fontWeight: '800' },
+  coinText: { color: C.text, fontSize: 17, fontFamily: 'Nunito_800ExtraBold' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingLeft: 14, paddingRight: 16, borderRadius: 999, backgroundColor: C.pill },
   chev: { width: 10, height: 10, borderLeftWidth: 2.5, borderBottomWidth: 2.5, borderColor: C.text, transform: [{ rotate: '45deg' }], marginLeft: 2 },
-  backText: { color: C.text, fontSize: 15, fontWeight: '700' },
+  backText: { color: C.text, fontSize: 15, fontFamily: 'Nunito_800ExtraBold' },
 });

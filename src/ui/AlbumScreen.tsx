@@ -92,11 +92,11 @@ const styles = StyleSheet.create({
   root: { paddingHorizontal: 24, paddingBottom: 24, gap: 14 },
   showcase: { backgroundColor: UI.panel, borderRadius: 20, padding: 16, gap: 12 },
   showHead: { flexDirection: 'row', alignItems: 'center' },
-  showTitle: { color: UI.text, fontSize: 20, fontWeight: '900', flex: 1 },
-  count: { color: UI.gold, fontSize: 18, fontWeight: '900' },
+  showTitle: { color: UI.text, fontSize: 20, fontFamily: 'Nunito_900Black', flex: 1 },
+  count: { color: UI.goldText, fontSize: 18, fontFamily: 'Nunito_900Black' },
   slots: { flexDirection: 'row', gap: 10 },
   slot: { borderRadius: 16, backgroundColor: UI.bg2, alignItems: 'center', justifyContent: 'center' },
-  plus: { color: UI.dim, fontSize: 30, fontWeight: '300' },
+  plus: { color: UI.dim, fontSize: 30, fontFamily: 'Nunito_700Bold' },
   hint: { color: UI.dim, fontSize: 15, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: {
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   tileOn: { borderColor: UI.gold },
-  name: { color: UI.text, fontWeight: '800', fontSize: 14, marginTop: 6 },
-  meta: { color: UI.gold, fontSize: 12, marginTop: 1 },
+  name: { color: UI.text, fontFamily: 'Nunito_800ExtraBold', fontSize: 14, marginTop: 6 },
+  meta: { color: UI.goldText, fontSize: 12, marginTop: 1 },
   badge: {
     position: 'absolute',
     top: 6,
@@ -123,5 +123,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: UI.bg, fontSize: 13, fontWeight: '900' },
+  badgeText: { color: UI.ink, fontSize: 13, fontFamily: 'Nunito_900Black' },
 });

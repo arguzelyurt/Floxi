@@ -13,6 +13,6 @@ export default function Sheet({ visible, onClose, children }: { visible: boolean
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(5,10,20,0.6)' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(42,37,80,0.45)' },
   sheet: { width: '100%', maxWidth: 640, alignSelf: 'center', backgroundColor: UI.panel, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, alignItems: 'center', gap: 4 },
 });
