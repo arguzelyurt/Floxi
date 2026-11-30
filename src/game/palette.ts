@@ -1,49 +1,48 @@
 // Renk paleti. İndeksler src/core/pictures.ts ile aynı.
-// Renkler birbirinden açıkça ayrılsın diye hem ton hem açıklık farklı seçildi:
-// kırmızı / turuncu / sarı sıcak ve parlaklıkları farklı; yeşil saf yeşil, turkuaz açık camgöbeği;
-// mavi koyu, mor açık menekşe, pembe açık. Renk körlüğü modunda ayrıca semboller var.
+// Renkler birbirinden açıkça ayrılsın diye hem ton hem açıklık farklı seçildi.
+// Gözü yormayan, mat ve pastel fakat canlı tonlar seçilmiştir:
 export const COLORS = [
-  '#F03A3A', // 0 kırmızı
-  '#FF8C1A', // 1 turuncu
-  '#FFE03A', // 2 sarı
-  '#36C93A', // 3 yeşil
-  '#3FE4F2', // 4 turkuaz (açık camgöbeği)
-  '#1E3FD8', // 5 mavi (koyu)
-  '#D070FF', // 6 mor (açık menekşe)
-  '#FF86CF', // 7 pembe (açık)
-  '#F4F1DE', // 8 krem
-  '#9A5A32', // 9 kahve
+  '#E64545', // 0 kırmızı (mat mercan kırmızı)
+  '#F5882C', // 1 turuncu (mat kayısı turuncu)
+  '#F5D638', // 2 sarı (mat sıcak güneş sarısı)
+  '#36BC54', // 3 yeşil (mat taze çimen yeşili)
+  '#42D2DF', // 4 turkuaz (mat havuz mavisi / gök camgöbeği)
+  '#2143CA', // 5 mavi (mat kobalt mavi)
+  '#CC6CF2', // 6 mor (mat leylak orkide)
+  '#F77BBF', // 7 pembe (mat çiçek pembesi)
+  '#F4F0E4', // 8 krem (yumuşak krem)
+  '#945630', // 9 kahve (sıcak kakao)
 ];
 
 /** Renk körlüğü modu için (Faz 3) */
 export const SYMBOLS = ['●', '▲', '■', '◆', '★', '✚', '⬟', '♥', '○', '▼'];
 
-// Açık, renkli tema (koyu tema kaldırıldı). Zemin: gök mavisi → krem → açık pembe (UI.sky/bg/blush),
+// Açık, gözü yormayan pastel tema. Zemin: gök mavisi → krem → açık pembe (UI.sky/bg/blush),
 // kartlar beyaz ve renkli alt gölgeli, metin koyu mor-lacivert.
 export const UI = {
-  bg: '#FFF6EC',
-  bg2: '#F4EEFF',
-  sky: '#DDF3FF',
-  blush: '#FFE9F3',
+  bg: '#FAF5ED',
+  bg2: '#F3EEF9',
+  sky: '#E0F0F8',
+  blush: '#F7EBF0',
   panel: '#FFFFFF',
-  panelHi: '#EFE8F8',
+  panelHi: '#EFE8F6',
   /** Kartların alt gölgesi (3D his) */
-  shadow: '#E6DAF2',
+  shadow: '#E4D8EF',
   rail: '#FFFFFF',
-  railEdge: '#E4DAF7',
+  railEdge: '#E2D8F2',
   text: '#2A2550',
-  dim: '#6A6390',
+  dim: '#6D6692',
   /** Parlak dolgu üstündeki yazı */
   ink: '#2A2550',
-  accent: '#4FC3F7',
-  accentText: '#1F6FB8',
-  gold: '#FFC83D',
-  goldText: '#A86A00',
-  pink: '#FF4F9A',
-  orange: '#FF7A45',
-  green: '#2CB65E',
-  danger: '#E5484D',
-  secret: '#D9D0EA',
+  accent: '#56B8E6',
+  accentText: '#1E6DA8',
+  gold: '#F0BC38',
+  goldText: '#9A6200',
+  pink: '#F05896',
+  orange: '#F27542',
+  green: '#34B05C',
+  danger: '#DF484E',
+  secret: '#D6CDE6',
 };
 
 /** Yazı tipleri: başlıklar Baloo 2, metin Nunito (App.tsx yükler) */

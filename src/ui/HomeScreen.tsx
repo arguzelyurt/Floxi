@@ -51,7 +51,7 @@ interface Props {
   onPiggy(): void;
 }
 
-const LOGO_COLORS = ['#FF5A5F', '#FFB020', '#2CC66E', '#3F7BFF', '#C25BFF'];
+const LOGO_COLORS = ['#E64545', '#F5882C', '#36BC54', '#2143CA', '#CC6CF2'];
 
 /** "Floxi": her harf dalganın farklı anında zıplar ve hafifçe sallanır */
 export function AnimatedLogo({ size = 56, still }: { size?: number; still?: boolean }) {
@@ -331,10 +331,28 @@ function WheelIcon({ fast, still }: { fast: boolean; still: boolean }) {
     return () => loop.stop();
   }, [v, fast, still]);
   return (
-    <Animated.Image
-      source={ICONS.wheel}
-      style={[styles.tileIcon, { transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}
-    />
+    <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.Image
+        source={ICONS.wheel}
+        style={{ width: 40, height: 40, transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}
+      />
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          width: 0,
+          height: 0,
+          borderLeftWidth: 4,
+          borderRightWidth: 4,
+          borderTopWidth: 8,
+          borderLeftColor: 'transparent',
+          borderRightColor: 'transparent',
+          borderTopColor: '#FFFFFF',
+          zIndex: 2,
+        }}
+      />
+    </View>
   );
 }
 

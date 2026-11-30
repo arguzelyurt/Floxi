@@ -14,6 +14,7 @@ import { Move } from './map/motion';
 import { RARITY_COLOR } from './MarketScreen';
 import { enough, fmtMs, Money3, PriceTag } from './money';
 import Sheet from './Sheet';
+import { buzz, play } from '../services/sound';
 
 const CHEST_IMG: Record<ChestKind, keyof typeof ICONS> = { bronze: 'chest-bronze', silver: 'chest-silver', gold: 'chest-gold' };
 const CHEST_EDGE: Record<ChestKind, string> = { bronze: '#C27A3A', silver: '#B8C6D6', gold: '#FFC400' };
@@ -30,10 +31,14 @@ export function Wheel(p: { free: boolean; cash: number; size?: number; onSpin():
     const i = p.onSpin();
     if (i === null) return;
     setSpinning(true);
+    buzz('tap');
+    play('launch', 0.6);
     const land = (270 - (i * 45 + 22.5) + 360) % 360;
     turns.current += 5;
     Animated.timing(rot, { toValue: turns.current * 360 + land, duration: 3200, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => {
       setSpinning(false);
+      buzz('win');
+      play('win', 0.8);
       p.onReward(WHEEL[i].reward);
     });
   };
@@ -47,9 +52,26 @@ export function Wheel(p: { free: boolean; cash: number; size?: number; onSpin():
   );
   return (
     <View style={[styles.wheelCard, p.compact && { flexDirection: 'column', backgroundColor: 'transparent' }]}>
-      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: size, height: size + 14, alignItems: 'center', justifyContent: 'center' }}>
+        {/* Sabit alt gölge - çark dönerken zemin gölgesi sabit kalır */}
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 2,
+            width: size * 0.76,
+            height: 12,
+            borderRadius: 6,
+            backgroundColor: '#000000',
+            opacity: 0.12,
+          }}
+        />
+        {/* Yalnızca çark diski döner */}
         <Animated.Image source={ICONS.wheel} style={{ width: size, height: size, transform: [{ rotate }] }} />
-        <View style={styles.pointer} />
+        {/* Sabit üst ibre (üçgen işaretçi ve pimi) - çarkla birlikte dönmez */}
+        <View style={styles.pointerWrap} pointerEvents="none">
+          <View style={styles.pointerTriangle} />
+          <View style={styles.pointerPin} />
+        </View>
       </View>
       <View style={{ flex: p.compact ? 0 : 1, gap: 6, alignSelf: 'stretch' }}>
         {!p.compact && <Text style={styles.rowTitle}>{t('wheel.title')}</Text>}
@@ -329,7 +351,37 @@ const styles = StyleSheet.create({
   oddPct: { color: UI.dim, fontSize: 15, fontFamily: 'Nunito_900Black' },
   sheetTitle: { color: UI.text, fontSize: 22, fontFamily: 'Baloo2_800ExtraBold' },
   wheelCard: { flexDirection: 'row', gap: 12, backgroundColor: UI.panel, borderRadius: 20, padding: 12, alignItems: 'center' },
-  pointer: { position: 'absolute', top: -4, width: 0, height: 0, borderLeftWidth: 10, borderRightWidth: 10, borderTopWidth: 18, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: '#FFFFFF' },
+  pointerWrap: {
+    position: 'absolute',
+    top: 0,
+    alignItems: 'center',
+    zIndex: 10,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.28,
+    shadowRadius: 3,
+    elevation: 4,
+  },
+  pointerPin: {
+    position: 'absolute',
+    top: -2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#FFD700',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  pointerTriangle: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 10,
+    borderRightWidth: 10,
+    borderTopWidth: 20,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderTopColor: '#FFFFFF',
+  },
   legend: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 2 },
   legendItem: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 4 },
   dotC: { width: 8, height: 8, borderRadius: 4 },

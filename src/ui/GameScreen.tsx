@@ -364,16 +364,12 @@ export default function GameScreen(props: Props) {
   };
 
   const launch = (move: Move) => {
-    let cur = railRef.current;
+    const cur = railRef.current;
     if (cur.s.status !== 'playing') return;
-    // Tek tek atış: raydaki flox varken yeni dokunuş, öncekinin turunu hemen bitirir
-    if (!isIdle(cur)) {
-      cur = finish(level, cur);
-      railRef.current = cur;
-      if (cur.s.status !== 'playing') {
-        setRail(cur);
-        return;
-      }
+    // Tek tek atış: rayda flox varken veya tur sürerken arka arkaya yeni flox gönderilemez
+    if (!isIdle(cur) || busy) {
+      setMessage(t('game.railFull'));
+      return;
     }
     if (!canLaunch(level, cur, move)) {
       if (onRail(cur) >= MAX_ON_RAIL) setMessage(t('game.railFull'));
@@ -835,6 +831,7 @@ export default function GameScreen(props: Props) {
                   flox={f}
                   colorBlind={colorBlind}
                   size={38}
+                  disabled={busy}
                   highlight={sameMove(hintMove, move)}
                   onPress={() => launch(move)}
                   onLongPress={() => showPreview(f)}
@@ -873,6 +870,7 @@ export default function GameScreen(props: Props) {
                         flox={f}
                         colorBlind={colorBlind}
                         size={k === 0 ? 48 : 36}
+                        disabled={busy}
                         highlight={k === 0 ? sameMove(hintMove, move) : pickMode}
                         onPress={() => launch(k === 0 ? { from: 'lane', index: li } : move)}
                         onLongPress={() => showPreview(f)}
@@ -1410,12 +1408,14 @@ function FloxButton(props: {
   colorBlind?: boolean;
   size: number;
   highlight: boolean;
+  disabled?: boolean;
   onPress: () => void;
   onLongPress: () => void;
   onPressOut: () => void;
 }) {
   return (
     <Pressable
+      disabled={props.disabled}
       onPress={props.onPress}
       onLongPress={props.onLongPress}
       onPressOut={props.onPressOut}
@@ -1428,6 +1428,7 @@ function FloxButton(props: {
         borderWidth: 3,
         borderColor: props.highlight ? UI.accent : 'transparent',
         padding: 2,
+        opacity: props.disabled ? 0.8 : 1,
       })}
     >
       <FloxView flox={props.flox} size={props.size} colorBlind={props.colorBlind} />

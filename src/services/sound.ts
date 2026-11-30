@@ -15,7 +15,7 @@ export const packFor = (id: string | undefined): SoundPack => {
   return k && k in SOUND_FILES ? k : 'baloncuk';
 };
 
-const POOL = 3; // aynı sesten aynı anda en çok kaç tane
+const POOL = 6; // aynı sesten aynı anda en çok kaç tane (pop serileri için genişletildi)
 let enabled = true;
 let hapticsOn = true;
 let pack: SoundPack = 'baloncuk';
@@ -35,19 +35,31 @@ export function configureSound(o: { sfx: boolean; haptics: boolean; pack: SoundP
 function ensureMode() {
   if (modeSet) return;
   modeSet = true;
-  setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch(() => {});
+  setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers' }).catch(() => {
+    modeSet = false;
+  });
+}
+
+function createPlayerSafe(source: any): AudioPlayer | null {
+  try {
+    return createAudioPlayer(source);
+  } catch {
+    return null;
+  }
 }
 
 function pool(p: SoundPack, name: SoundName) {
   const key = `${p}/${name}`;
   let pl = pools.get(key);
   if (!pl) {
-    const n = name.startsWith('pop') ? POOL : 2;
+    const n = name.startsWith('pop') ? POOL : 3;
     const players: AudioPlayer[] = [];
-    try {
-      for (let i = 0; i < n; i++) players.push(createAudioPlayer(SOUND_FILES[p][name]));
-    } catch {
-      // ses yüklenemedi (ör. web'de izin yok): sessiz devam
+    const source = SOUND_FILES[p]?.[name];
+    if (source) {
+      for (let i = 0; i < n; i++) {
+        const player = createPlayerSafe(source);
+        if (player) players.push(player);
+      }
     }
     pl = { players, next: 0 };
     pools.set(key, pl);
@@ -67,14 +79,47 @@ export function play(name: SoundName, volume = 1, p: SoundPack = pack) {
   if (!enabled) return;
   ensureMode();
   const pl = pool(p, name);
+  if (!pl || pl.players.length === 0) {
+    try {
+      const source = SOUND_FILES[p]?.[name];
+      if (source) {
+        const temp = createAudioPlayer(source);
+        temp.volume = volume;
+        temp.play();
+      }
+    } catch {}
+    return;
+  }
   const pick = pl.players[pl.next];
-  if (!pick) return;
   pl.next = (pl.next + 1) % pl.players.length;
+  if (!pick) return;
+
   try {
     pick.volume = volume;
-    pick.seekTo(0).catch(() => {});
-    pick.play();
-  } catch {}
+    if (pick.currentTime > 0) {
+      pick.seekTo(0).then(() => {
+        try {
+          pick.play();
+        } catch {}
+      }).catch(() => {
+        try {
+          pick.play();
+        } catch {}
+      });
+    } else {
+      pick.play();
+    }
+  } catch {
+    try {
+      const source = SOUND_FILES[p]?.[name];
+      if (source) {
+        const fresh = createAudioPlayer(source);
+        fresh.volume = volume;
+        pl.players[(pl.next - 1 + pl.players.length) % pl.players.length] = fresh;
+        fresh.play();
+      }
+    } catch {}
+  }
 }
 
 /** Seri ilerledikçe tizleşen pop (1-8) */

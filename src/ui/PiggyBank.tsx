@@ -296,19 +296,35 @@ export function PiggySheet(p: { visible: boolean; piggy: number; level: number; 
               <View style={styles.steps}>
                 <Step icon="flag" text={st === 'locked' ? t('piggy.lockedSub', { lv: P.unlockLevel }) : t('piggy.step1')} />
                 <Step icon="gem" text={t('piggy.step2', { a: P.minBreak, b: P.cap })} />
-                <Step icon="piggy" text={t('piggy.step3')} />
+                <Step icon="piggy" text={t('piggy.step3', { a: P.minBreak })} />
+              </View>
+              {/* Bilgilendirme kutusu: 150 şartı ve parayla açılacağı bilgisi */}
+              <View style={styles.infoBox}>
+                <Text style={styles.infoBoxTitle}>{t('piggy.infoTitle')}</Text>
+                <Text style={styles.infoBoxText}>
+                  {t('piggy.infoDesc', { min: P.minBreak, cap: P.cap })}
+                </Text>
               </View>
               {st !== 'locked' && (
-                <Pressable
-                  disabled={!can}
-                  onPress={p.onBuy}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [styles.buy, !can && { opacity: 0.45 }, pressed && { transform: [{ scale: 0.97 }] }]}
-                >
-                  <Text style={styles.buyText}>
-                    {st === 'filling' ? t('piggy.needMore', { n: P.minBreak - p.piggy }) : `${t('piggy.break')} · ${p.price}`}
-                  </Text>
-                </Pressable>
+                <>
+                  <Pressable
+                    disabled={!can}
+                    onPress={p.onBuy}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [styles.buy, !can && { opacity: 0.5 }, pressed && { transform: [{ scale: 0.97 }] }]}
+                  >
+                    <Text style={styles.buyText}>
+                      {st === 'filling'
+                        ? t('piggy.needMore', { n: P.minBreak - p.piggy, min: P.minBreak })
+                        : `${t('piggy.break')} · ${p.price}`}
+                    </Text>
+                  </Pressable>
+                  {st === 'filling' && (
+                    <Text style={styles.buyHint}>
+                      {t('piggy.needMoreHint', { min: P.minBreak, price: p.price })}
+                    </Text>
+                  )}
+                </>
               )}
               {!p.storeReady && st !== 'locked' && <Text style={styles.note}>{t('shop.unavailable')}</Text>}
             </>
@@ -369,8 +385,30 @@ const styles = StyleSheet.create({
   steps: { alignSelf: 'stretch', gap: 8, marginTop: 14 },
   step: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F7F2FC', borderRadius: 12, padding: 8 },
   stepText: { color: UI.text, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', flex: 1 },
-  buy: { marginTop: 16, alignSelf: 'stretch', backgroundColor: '#FF5C93', borderRadius: 16, paddingVertical: 14, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: '#B8336A' },
-  buyText: { color: '#fff', fontSize: 18, fontFamily: 'Nunito_900Black' },
+  infoBox: {
+    alignSelf: 'stretch',
+    backgroundColor: '#FFF2F6',
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: '#FFC4D8',
+    padding: 10,
+    marginTop: 10,
+    gap: 3,
+  },
+  infoBoxTitle: {
+    color: '#D6336C',
+    fontSize: 13,
+    fontFamily: 'Nunito_900Black',
+  },
+  infoBoxText: {
+    color: UI.text,
+    fontSize: 12,
+    fontFamily: 'Nunito_700Bold',
+    lineHeight: 16,
+  },
+  buy: { marginTop: 14, alignSelf: 'stretch', backgroundColor: '#FF5C93', borderRadius: 16, paddingVertical: 14, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: '#B8336A' },
+  buyText: { color: '#fff', fontSize: 17, fontFamily: 'Nunito_900Black', textAlign: 'center' },
+  buyHint: { color: UI.dim, fontSize: 11, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center', marginTop: 5 },
   note: { color: UI.dim, fontSize: 12, marginTop: 6, textAlign: 'center' },
   close: { color: UI.dim, fontSize: 15, fontFamily: 'Nunito_800ExtraBold' },
 });

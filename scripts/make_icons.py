@@ -160,16 +160,15 @@ def i_gem(cv):
 
 
 def i_wheel(cv):
-    shadow(cv, 100, 188, 60, 8)
+    # Çarkın gölgesi ve ibresi ekranda sabit tutulur (çarkla birlikte dönmesin diye)
     cols = ['#E8453C', '#3A86FF', '#3BCE7A', '#FFB020', '#B04CFF', '#56CCF2', '#FF4D9A', '#2EC4B6']
-    r = skia.Rect(22, 18, 178, 174)
+    r = skia.Rect(26, 26, 174, 174)
     for i, c in enumerate(cols):
-        p = skia.Path(); p.moveTo(100, 96); p.arcTo(r, i * 45, 45, False); p.close()
+        p = skia.Path(); p.moveTo(100, 100); p.arcTo(r, i * 45, 45, False); p.close()
         cv.drawPath(p, P(Color=hx(c)))
-    cv.drawCircle(100, 96, 78, P(Style=skia.Paint.kStroke_Style, StrokeWidth=10, Color=hx('#FFC400')))
-    cv.drawCircle(100, 96, 78, P(Style=skia.Paint.kStroke_Style, StrokeWidth=3, Color=hx(INK)))
-    shape(cv, circ(100, 96, 20), '#FFC400', 76, 116, w=5)
-    shape(cv, poly([(84, 4), (116, 4), (100, 34)]), '#FFFFFF', 4, 34, w=5)
+    cv.drawCircle(100, 100, 74, P(Style=skia.Paint.kStroke_Style, StrokeWidth=10, Color=hx('#FFC400')))
+    cv.drawCircle(100, 100, 74, P(Style=skia.Paint.kStroke_Style, StrokeWidth=3, Color=hx(INK)))
+    shape(cv, circ(100, 100, 20), '#FFC400', 80, 120, w=5)
 
 
 def i_x2(cv):
