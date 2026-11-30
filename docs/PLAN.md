@@ -107,6 +107,19 @@ Not: İlk planda "Süper Flox" (bir rengi tek turda temizle) vardı. Çıkarıld
 - [ ] App Store için iPad ekran görüntüleri (13", 2064×2752)
 - [ ] AdMob banner birim kimlikleri (PROD_UNITS.banner)
 
+### Faz 4.8 — Tek tek atış, açık tema, ASMR, hareketli temalar
+- [x] Tek tek atış: rayda aynı anda tek flox (`rail.ts` MAX_ON_RAIL = 1); yeni dokunuş raydakinin turunu hemen bitirir. Çözücü, üretici ve oyun aynı sıralı model
+- [x] Yıldızlar: par = çözücünün çözümündeki rıhtıma inen flox sayısı (+1 pay kalktı); 3★ ≤ par, 2★ ≤ par + 2. Bir flox daha inerse yıldız gidecekse gösterge kırmızı uyarı verir
+- [x] Zorluk eğrisi sıkılaştı (`targetWinRate`, bot oranı): 1–10 ≈ %71, 11–40 ≈ %46, 41–100 ≈ %40, 100+ ≈ %33, Zor ≈ %21 (ölçüm). Yarım kalan eski seviye kaydı silinir (`genV`)
+- [x] Açık, renkli tema; koyu tema kaldırıldı. Palet `palette.ts` (UI, FONT), yazı tipleri Baloo 2 + Nunito, zemin `ui/Backdrop.tsx` (gök mavisi → krem → pembe, yükselen parçacıklar). Ana sayfa tasarımdaki gibi (logo kartı, gradyan Oyna, açık harita şeridi, 4'lü kartlar, ince kumbara), beyaz alt bar, açık haritalar ve pencereler, temaların açık sürümleri, açık uygulama ikonu
+- [x] ASMR: parlak top raydan piksele uçar (isabet izi kozmetiği topun izi), piksel patlar (iki halka, parçalar, "pop!"), seri rozeti (art arda temiz atış), renk bitince tahtada ışık dalgası, kazanınca konfeti ve sırayla dolan yıldızlar, dokununca flox esner
+- [x] Sesler kendimiz üretildi: `scripts/make_sounds.py` (numpy sentez) → `assets/sounds/<paket>/*.wav`, `services/sound.ts` (önceden yüklü oynatıcı havuzu, sessiz anahtarına uyar). Olaylar: dokun, fırlat, 8 perdelik pop (seri yükseldikçe tizleşir), rıhtım, renk bitti, kazanma. Titreşim ayrı
+- [x] Ayarlar: Efekt sesleri, Titreşim, Efekt yoğunluğu (Az / Normal / Çok)
+- [x] Ses paketleri (Market › Sesler, dokununca dinlenir): Baloncuk (bedava), Cam (2.000 coin ya da 60 elmas), Ahşap (60 elmas), Su damlası (3 kağıt para)
+- [x] Hareketli temalar (`ui/ThemeScene.tsx`): Market › Tema'da filtreler (Hepsi / Sadece coin / Sadece elmas / Sadece kağıt para) ve rozetler. Yeni: Şeker Bulutu (yalnız coin 3.000), Mercan Resif (yalnız elmas 150), Gün Batımı Plajı (yalnız kağıt para 5), Bahar Bahçesi (1.500 coin ya da 40 elmas), Lunapark (yalnız elmas 250), Kar Küresi (yalnız kağıt para 8). Eski temalara da hafif hareket. Tek paraya özel ürünler sandıktan çıkmaz
+- [ ] Telefonda deneme: sesler, titreşim, akıcılık (eski cihazda "Az" yoğunluk)
+- [ ] Mağaza ekran görüntüleri yeniden (açık tema), iPad 13" dahil
+
 ### Faz 4 — Yayın (şu an) · ayrıntı: docs/RELEASE.md
 - [x] Floxi ikonu, adaptif ikon, açılış ekranı
 - [x] Gizlilik politikası + KVKK taslağı (ad/e-posta eksik, herkese açık yapılmalı)

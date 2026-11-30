@@ -13,6 +13,7 @@
 - [x] Ayarlar'da gizlilik politikası bağlantısı, satın alımları geri yükleme, reklam izin tercihleri
 - [x] Mağaza metinleri, anahtar kelimeler, ürün listesi, gizlilik beyanları: `docs/STORE.md`
 - [x] Ekran görüntüleri İngilizce + Türkçe: iOS 6,7" ×6, Android ×6, Play öne çıkan görseli, Play ikonu: `store/`
+- [ ] Ekran görüntüleri açık tema ile yeniden çekilecek (Faz 4.8), iPad 13" dahil
 - [x] Türkçe + İngilizce arayüz (telefon diline göre otomatik, Ayarlar'dan değiştirilebilir), iOS izin metinleri iki dilde
 
 ## Senin yapacakların (sırayla)
