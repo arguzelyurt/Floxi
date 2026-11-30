@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { packFor, previewPack } from '../services/sound';
+import ThemeScene from './ThemeScene';
 import {
   collection,
   Cosmetics,
@@ -14,6 +15,7 @@ import {
   MARKET,
   MarketItem,
   MarketSet,
+  onlyCurrency,
   ownsItem,
   priceFor,
   Rarity,
@@ -68,6 +70,12 @@ export const RARITY_COLOR: Record<Rarity, string> = {
   epic: '#B06CFF',
   legendary: UI.gold,
 };
+const ONLY_TINT: Record<'all' | 'coins' | 'gems' | 'cash', { bg: string; fg: string }> = {
+  all: { bg: '#EFE8F8', fg: UI.text },
+  coins: { bg: '#FFF1C9', fg: '#7A5200' },
+  gems: { bg: '#DDEBFF', fg: '#1F55B8' },
+  cash: { bg: '#DDF6E6', fg: '#1E7A45' },
+};
 const rarityName = (r: Rarity) => t(`market.rarity.${r}` as Key);
 
 /** Ürünün durumu: kullanılıyor / sahip / harita kilidi / satılık */
@@ -89,6 +97,7 @@ function untilReset(): { h: number; m: number } {
 export default function MarketScreen({ wallet, money, page, onPage, onBuyMoney, chests, gems, dateKey, onBuy, onEquip }: Props) {
   const { width } = useAppSize();
   const [tab, setTab] = useState<Tab>('theme');
+  const [only, setOnly] = useState<'all' | 'coins' | 'gems' | 'cash'>('all');
   const [detail, setDetail] = useState<MarketItem | null>(null);
   const col = collection(wallet);
   const deals = dailyDeals(dateKey);
@@ -210,9 +219,20 @@ export default function MarketScreen({ wallet, money, page, onPage, onBuyMoney, 
             <SetCard key={set.id} set={set} wallet={wallet} onBuy={() => (wallet.coins >= setPrice(wallet, set) ? onBuy(set.id) : onOpenShop())} />
           ))}
 
+        {tab === 'theme' && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+            {(['all', 'coins', 'gems', 'cash'] as const).map((k) => (
+              <Pressable key={k} onPress={() => setOnly(k)} style={[styles.filter, { backgroundColor: only === k ? UI.text : ONLY_TINT[k].bg }]} accessibilityRole="button" accessibilityState={{ selected: only === k }}>
+                <Text style={[styles.filterText, { color: only === k ? '#FFFFFF' : ONLY_TINT[k].fg }]}>{t(`market.filter.${k}` as Key)}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+        {tab === 'theme' && <Text style={styles.themeNote}>{t('market.themeNote')}</Text>}
+
         {tab !== 'booster' && tab !== 'set' && (
           <View style={styles.grid}>
-            {MARKET.filter((m) => m.kind === tab).map((item) => {
+            {MARKET.filter((m) => m.kind === tab && (tab !== 'theme' || only === 'all' || onlyCurrency(m) === only)).map((item) => {
               const st = itemState(wallet, item);
               const rc = RARITY_COLOR[item.rarity ?? 'common'];
               return (
@@ -231,6 +251,9 @@ export default function MarketScreen({ wallet, money, page, onPage, onBuyMoney, 
                   <Text style={styles.cardName} numberOfLines={1}>
                     {itemName(item)}
                   </Text>
+                  {onlyCurrency(item) && !st.owned && (
+                    <Text style={[styles.onlyTag, { backgroundColor: ONLY_TINT[onlyCurrency(item)!].bg, color: ONLY_TINT[onlyCurrency(item)!].fg }]}>{t(`market.only.${onlyCurrency(item)!}` as Key)}</Text>
+                  )}
                   {!item.free && <Text style={[styles.rarity, { color: rc }]}>{rarityName(item.rarity ?? 'common')}</Text>}
                   <Action wallet={wallet} money={money} item={item} dateKey={dateKey} onBuy={() => buy(item)} onBuyMoney={() => buyMoney(item)} onEquip={() => onEquip(item.id)} />
                 </Pressable>
@@ -398,7 +421,21 @@ const SOUND_TINT: Record<string, { bg: string; fg: string }> = {
   su: { bg: '#E6FBF4', fg: '#1E8A6A' },
 };
 
-function Preview({ item, cosmetics, w, h, big }: { item: MarketItem; cosmetics: Cosmetics; w: number; h: number; big?: boolean }) {
+function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosmetics: Cosmetics; w: number; h: number; big?: boolean; inner?: boolean }) {
+  // Tema: hareketli arka plan + ortada küçük tahta
+  if (item.kind === 'theme' && !inner) {
+    const th = themeFor(item.id);
+    const bw = Math.round(w * 0.62);
+    const bh = Math.round(h * 0.72);
+    return (
+      <View style={[styles.focus, { width: w, height: h, overflow: 'hidden', backgroundColor: th.bg }]}>
+        <ThemeScene theme={th} w={w} h={h} mini={!big} />
+        <View style={{ position: 'absolute', left: (w - bw) / 2, top: (h - bh) / 2 }}>
+          <Preview item={item} cosmetics={cosmetics} w={bw} h={bh} big={big} inner />
+        </View>
+      </View>
+    );
+  }
   if (item.kind === 'booster')
     return <Text style={styles.boosterIcon}>{item.booster ? BOOSTER_ICON[item.booster.kind] : '🎁'}</Text>;
   const cos = { ...cosmetics, [item.kind as CosmeticKind]: item.id };
@@ -545,6 +582,11 @@ function Preview({ item, cosmetics, w, h, big }: { item: MarketItem; cosmetics: 
 }
 
 const styles = StyleSheet.create({
+  filters: { gap: 6, paddingHorizontal: 24, paddingBottom: 6 },
+  filter: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999 },
+  filterText: { fontFamily: 'Nunito_900Black', fontSize: 12 },
+  themeNote: { color: UI.dim, fontFamily: 'Nunito_700Bold', fontSize: 11, paddingHorizontal: 24, marginBottom: 6 },
+  onlyTag: { alignSelf: 'center', fontFamily: 'Nunito_900Black', fontSize: 9, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', marginTop: 2 },
   list: { paddingHorizontal: 24, paddingBottom: 32, gap: 12 },
   focus: { borderRadius: 14, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   colRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

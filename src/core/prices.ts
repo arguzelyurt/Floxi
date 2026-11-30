@@ -73,8 +73,9 @@ export const WHEEL_COST: Money = { cash: 1 };
 export const CASH_PACK = { cash: 3, boosters: { undo: 4, hint: 4, pick: 3, extraSlot: 2 } } as const;
 
 /** Destansı / efsane kozmetik için elmas fiyatı (coin fiyatına ek seçenek) */
-export function gemPriceFor(item: { kind: string; rarity?: Rarity; cost?: Money }): number | null {
-  if (item.kind === 'booster' || item.cost) return null;
+export function gemPriceFor(item: { kind: string; rarity?: Rarity; cost?: Money; coinOnly?: boolean; gemPrice?: number }): number | null {
+  if (item.kind === 'booster' || item.cost || item.coinOnly) return null;
+  if (item.gemPrice) return item.gemPrice;
   if (item.rarity === 'epic') return 60;
   if (item.rarity === 'legendary') return 150;
   return null;

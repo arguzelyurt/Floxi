@@ -38,7 +38,7 @@ const between = (r: () => number, [a, b]: [number, number]) => a + Math.floor(r(
 export const DUPLICATE_GEMS = 15;
 
 /** Sandıktan çıkabilen kozmetikler: satılık (harita ödülü ve özel ürünler hariç) */
-const inChest = (m: MarketItem) => m.kind !== 'booster' && !m.free && m.unlockMap === undefined && !m.cost;
+const inChest = (m: MarketItem) => m.kind !== 'booster' && !m.free && m.unlockMap === undefined && !m.cost && !m.coinOnly;
 
 function pickItem(owned: string[], weights: Record<Rarity, number>, r: () => number): MarketItem | null {
   const pool = MARKET.filter((m) => inChest(m) && !owned.includes(m.id));

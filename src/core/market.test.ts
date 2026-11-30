@@ -111,3 +111,17 @@ test('set: eksik parçalar %25 indirimli, sahip olunan düşülür', () => {
   const col = collection(r.wallet);
   assert.equal(col.owned, set.items.length);
 });
+
+test('hareketli temalar: yalnız tek parayla alınanlar sandıktan çıkmaz, elmas seçeneği doğru', async () => {
+  const { MARKET, onlyCurrency, itemById } = await import('./market');
+  const { gemPriceFor } = await import('./prices');
+  assert.equal(onlyCurrency(itemById('theme:bulut')!), 'coins');
+  assert.equal(onlyCurrency(itemById('theme:mercan')!), 'gems');
+  assert.equal(onlyCurrency(itemById('theme:plaj')!), 'cash');
+  assert.equal(onlyCurrency(itemById('theme:bahar')!), null);
+  assert.equal(gemPriceFor(itemById('theme:bulut')!), null);
+  assert.equal(gemPriceFor(itemById('theme:bahar')!), 40);
+  assert.equal(itemById('theme:bulut')!.price, 3000);
+  assert.equal(itemById('theme:bahar')!.price, 1500);
+  for (const m of MARKET) if (m.kind === 'sound') assert.ok(m.id.startsWith('sound:'));
+});

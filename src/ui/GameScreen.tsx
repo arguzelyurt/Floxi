@@ -61,6 +61,7 @@ import { track } from '../services/analytics';
 import { useAppSize } from './layout';
 import { Move as Anim } from './map/motion';
 import { buzz, play, popSound } from '../services/sound';
+import ThemeScene from './ThemeScene';
 
 const RAIL = 26;
 /** Tahta dışındaki parçaların toplam yüksekliği (sıkı düzen): başlık, bilgi, yıldız, rıhtım, 2 sıra şerit, araçlar */
@@ -557,6 +558,7 @@ export default function GameScreen(props: Props) {
   return (
     <SkinCtx.Provider value={skin}>
     <View style={[styles.root, { backgroundColor: theme.bg }]}>
+      <ThemeScene theme={theme} w={width} h={height} />
       <View style={styles.header}>
         <Pressable onPress={props.onExit} hitSlop={12} style={styles.headerSide}>
           <Text style={styles.headerBtn}>{t('common.back')}</Text>

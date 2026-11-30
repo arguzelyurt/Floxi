@@ -31,6 +31,10 @@ export interface MarketItem {
   desc?: string;
   /** Özel ürün: yalnız elmas ya da kağıt parayla alınır (coin fiyatı yok, sandıktan çıkmaz) */
   cost?: Money;
+  /** Yalnız coin ile alınır (elmas seçeneği yok, sandıktan çıkmaz) */
+  coinOnly?: boolean;
+  /** Elmas seçeneğinin fiyatı (yoksa nadirliğe göre) */
+  gemPrice?: number;
 }
 
 const c = (id: string, name: string, rarity: Rarity, extra: Partial<MarketItem> = {}): MarketItem => ({
@@ -72,6 +76,13 @@ export const MARKET: MarketItem[] = [
   c('theme:altin', 'Altın Saray', 'legendary', { cost: { gems: 200 } }),
   c('theme:aurora', 'Kuzey Işıkları', 'legendary', { cost: { gems: 250 } }),
   c('theme:sekerleme', 'Şekerleme', 'epic', { cost: { cash: 6 } }),
+  // Hareketli temalar: bazıları yalnız coin, yalnız elmas ya da yalnız kağıt parayla
+  c('theme:bulut', 'Şeker Bulutu', 'epic', { price: 3000, coinOnly: true }),
+  c('theme:mercan', 'Mercan Resif', 'legendary', { cost: { gems: 150 } }),
+  c('theme:plaj', 'Gün Batımı Plajı', 'legendary', { cost: { cash: 5 } }),
+  c('theme:bahar', 'Bahar Bahçesi', 'rare', { price: 1500, gemPrice: 40 }),
+  c('theme:lunapark', 'Lunapark', 'legendary', { cost: { gems: 250 } }),
+  c('theme:karkure', 'Kar Küresi', 'epic', { cost: { cash: 8 } }),
 
   // Flox görünümleri
   free('flox:damla', 'Damla'),
@@ -147,6 +158,14 @@ export const setName = (s: MarketSet): string => t(`item.${s.id}` as Key);
 
 export const MIX_PACK: Record<Booster, number> = { undo: 3, hint: 3, pick: 2, extraSlot: 1 };
 
+/** Yalnız tek bir parayla alınan ürün mü (Market filtresi ve rozeti) */
+export function onlyCurrency(m: MarketItem): 'coins' | 'gems' | 'cash' | null {
+  if (m.coinOnly) return 'coins';
+  if (m.cost?.gems) return 'gems';
+  if (m.cost?.cash) return 'cash';
+  return null;
+}
+
 export const itemById = (id: string): MarketItem | undefined => MARKET.find((m) => m.id === id);
 
 export type Cosmetics = Record<CosmeticKind, string>;
@@ -182,7 +201,7 @@ export const isEquipped = (w: Wallet, item: MarketItem): boolean =>
   item.kind !== 'booster' && w.cosmetics[item.kind] === item.id;
 
 /** Satılan (coin ile alınabilen) kozmetikler */
-const forSale = (m: MarketItem) => m.kind !== 'booster' && !m.free && m.unlockMap === undefined && !m.cost;
+const forSale = (m: MarketItem) => m.kind !== 'booster' && !m.free && m.unlockMap === undefined && !m.cost && !m.coinOnly;
 
 export interface Deal {
   id: string;
