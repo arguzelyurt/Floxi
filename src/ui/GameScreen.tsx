@@ -129,8 +129,8 @@ const validResume = (level: Level, st?: State): st is State =>
 const SkinCtx = createContext<{ flox: FloxStyle; colorBlind: boolean }>({ flox: 'damla', colorBlind: false });
 
 // İsabet: parlak top raydan piksele uçar (TRAVEL), sonra piksel patlar (halkalar, parçalar, "pop!").
-const POP_MS = 760;
-const TRAVEL = 0.32; // POP_MS'in topun yolda geçen payı
+const POP_MS = 940;
+const TRAVEL = 0.34; // POP_MS'in topun yolda geçen payı
 const TRAVEL_MS = POP_MS * TRAVEL;
 
 const haptic = (kind: 'tap' | 'win' | 'stuck') => buzz(kind);
@@ -366,11 +366,6 @@ export default function GameScreen(props: Props) {
   const launch = (move: Move) => {
     const cur = railRef.current;
     if (cur.s.status !== 'playing') return;
-    // Tek tek atış: rayda flox varken veya tur sürerken arka arkaya yeni flox gönderilemez
-    if (!isIdle(cur) || busy) {
-      setMessage(t('game.railFull'));
-      return;
-    }
     if (!canLaunch(level, cur, move)) {
       if (onRail(cur) >= MAX_ON_RAIL) setMessage(t('game.railFull'));
       return;
@@ -651,21 +646,42 @@ export default function GameScreen(props: Props) {
           if (p.t < TRAVEL) {
             const u = p.t / TRAVEL;
             const e = 1 - Math.pow(1 - u, 2.2);
-            const at = (k: number) => ({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k });
+            const dx = to.x - from.x;
+            const dy = to.y - from.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            // Yakın piksellerde de uzaktaki gibi akıcı bir kavis ve süzülme hissi için dikey yay
+            const nx = -dy / dist;
+            const ny = dx / dist;
+            const arcDir = p.cell % 2 === 0 ? 1 : -1;
+            const arcH = Math.max(cs * 1.15, Math.min(cs * 2.2, dist * 0.22)) * arcDir;
+            const at = (k: number) => {
+              const bend = Math.sin(Math.PI * k) * arcH;
+              return { x: from.x + dx * k + nx * bend, y: from.y + dy * k + ny * bend };
+            };
             const head = at(e);
+            const preScale = 1 + 0.14 * u;
+            const preSize = (cs - 2) * preScale;
             return (
               <React.Fragment key={`fly${p.cell}-${p.rider}`}>
                 <View
                   pointerEvents="none"
-                  style={{ position: 'absolute', left: to.x - cs / 2 + 1, top: to.y - cs / 2 + 1, width: cs - 2, height: cs - 2, borderRadius: cs * 0.22, backgroundColor: color }}
+                  style={{
+                    position: 'absolute',
+                    left: to.x - preSize / 2,
+                    top: to.y - preSize / 2,
+                    width: preSize,
+                    height: preSize,
+                    borderRadius: cs * 0.22 * preScale,
+                    backgroundColor: color,
+                  }}
                 />
-                <BeamView kind={beamStyle} from={from} to={head} color={color} fade={0.55 + 0.3 * u} thick={Math.max(2.5, cs * 0.16)} />
-                {[0.12, 0.24, 0.36].map((d, i) => {
+                <BeamView kind={beamStyle} from={from} to={head} color={color} fade={0.6 + 0.3 * u} thick={Math.max(2.5, cs * 0.17)} />
+                {[0.1, 0.22, 0.34, 0.45].map((d, i) => {
                   const q = at(Math.max(0, e - d));
-                  const r = cs * (0.26 - i * 0.05);
-                  return <View key={i} pointerEvents="none" style={{ position: 'absolute', left: q.x - r, top: q.y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color, opacity: 0.45 - i * 0.12 }} />;
+                  const r = cs * (0.28 - i * 0.05);
+                  return <View key={i} pointerEvents="none" style={{ position: 'absolute', left: q.x - r, top: q.y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color, opacity: 0.5 - i * 0.11 }} />;
                 })}
-                <Ball x={head.x} y={head.y} size={Math.max(14, cs * 0.75)} color={color} gold={beamStyle === 'altin'} />
+                <Ball x={head.x} y={head.y} size={Math.max(14, cs * 0.78)} color={color} gold={beamStyle === 'altin'} />
               </React.Fragment>
             );
           }
@@ -831,7 +847,7 @@ export default function GameScreen(props: Props) {
                   flox={f}
                   colorBlind={colorBlind}
                   size={38}
-                  disabled={busy}
+                  disabled={onRail(rail) >= MAX_ON_RAIL}
                   highlight={sameMove(hintMove, move)}
                   onPress={() => launch(move)}
                   onLongPress={() => showPreview(f)}
@@ -870,7 +886,7 @@ export default function GameScreen(props: Props) {
                         flox={f}
                         colorBlind={colorBlind}
                         size={k === 0 ? 48 : 36}
-                        disabled={busy}
+                        disabled={onRail(rail) >= MAX_ON_RAIL}
                         highlight={k === 0 ? sameMove(hintMove, move) : pickMode}
                         onPress={() => launch(k === 0 ? { from: 'lane', index: li } : move)}
                         onLongPress={() => showPreview(f)}
@@ -1511,11 +1527,11 @@ const SHARD_ANGLES = [0, 0.8, 1.6, 2.4, 3.2, 4.0, 4.8, 5.6];
 /** Piksel patlaması: piksel şişip söner, iki halka dalgası, renkli parçalar ve "pop!" yazısı. v: 0-1 */
 export function Burst(p: { x: number; y: number; cs: number; color: string; v: number; fx: FxLevel; seed: number; text?: boolean }) {
   const { x, y, cs, color, v } = p;
-  const grow = v < 0.22 ? 1 + (v / 0.22) * 0.45 : Math.max(0, 1.45 * (1 - (v - 0.22) / 0.25));
+  const grow = v < 0.24 ? 1 + (v / 0.24) * 0.55 : Math.max(0, 1.55 * (1 - (v - 0.24) / 0.3));
   const pix = cs - 2;
-  const shards = p.fx === 'low' ? 0 : p.fx === 'high' ? 8 : 6;
-  const r1 = cs * (0.5 + v * 1.9);
-  const r2 = cs * (0.4 + Math.max(0, v - 0.08) * 2.4);
+  const shards = p.fx === 'low' ? 0 : p.fx === 'high' ? 10 : 8;
+  const r1 = cs * (0.52 + v * 2.25);
+  const r2 = cs * (0.42 + Math.max(0, v - 0.08) * 2.8);
   const fade = Math.max(0, 1 - v);
   const tone = ['#FFFFFF', color, '#FFD23D'];
   return (

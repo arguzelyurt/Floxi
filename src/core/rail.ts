@@ -22,8 +22,8 @@ import {
 
 /** Raya giriş aralığı (durak) */
 export const GAP = 2;
-/** Rayda + girişte aynı anda en fazla flox (tek tek atış) */
-export const MAX_ON_RAIL = 1;
+/** Rayda + girişte aynı anda en fazla flox */
+export const MAX_ON_RAIL = 4;
 
 export interface Rider {
   id: number;

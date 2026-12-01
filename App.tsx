@@ -100,6 +100,7 @@ import ChestOpen from './src/ui/ChestOpen';
 import type { Reward } from './src/core/chests';
 import Sheet from './src/ui/Sheet';
 import AdBanner, { BANNER_H, bannerOn } from './src/ui/AdBanner';
+import TutorialSheet, { GuideKind } from './src/ui/TutorialSheet';
 
 /** Görev günü: telefonun yerel günü */
 const mDay = () => localDay(Date.now());
@@ -811,6 +812,34 @@ export default function App() {
               onBuy={buy}
               onRestore={restore}
             />
+            {(() => {
+              const modalBusy = shopOpen || livesOpen || missionsOpen || piggyOpen || wheelOpen || !!wheelReward;
+              if (modalBusy) return null;
+              let candidate: GuideKind | null = null;
+              if (screen.kind === 'tabs') {
+                if (tab === 'home') candidate = 'welcome';
+                else if (tab === 'market') candidate = 'market';
+                else if (tab === 'daily') candidate = 'daily';
+              } else if (screen.kind === 'level' || screen.kind === 'daily') {
+                candidate = 'game';
+              } else if (screen.kind === 'maps') {
+                candidate = 'maps';
+              }
+              const seen = progress.seenGuides ?? [];
+              const activeGuide = candidate && !seen.includes(candidate) ? candidate : null;
+              return (
+                <TutorialSheet
+                  kind={activeGuide}
+                  onClose={() => {
+                    if (!activeGuide) return;
+                    update((p) => {
+                      const prev = p.seenGuides ?? [];
+                      return prev.includes(activeGuide) ? p : { ...p, seenGuides: [...prev, activeGuide] };
+                    });
+                  }}
+                />
+              );
+            })()}
           </>
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

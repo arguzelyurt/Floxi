@@ -166,7 +166,9 @@ export default function HomeScreen(p: Props) {
         {/* Logo kartı: harfler sırayla zıplar, kesikli rayda flox'lar döner */}
         <View style={styles.logoCard}>
           <LogoRail w={logoW} h={LOGO_H} still={still} />
-          <AnimatedLogo size={56} still={still} />
+          <View style={{ marginTop: 10 }}>
+            <AnimatedLogo size={54} still={still} />
+          </View>
         </View>
 
         {shown.length > 0 && (

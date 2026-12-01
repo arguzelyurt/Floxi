@@ -101,7 +101,7 @@ export default function MapsScreen({ progress, onBack, onShop, onOpen, onClaim }
                 phase={(i * 0.37) % 1}
                 amp={current ? 6 : 5}
                 off={still || far}
-                style={{ position: 'absolute', left: c.x - (w + BOX) / 2, top: c.y - picSize - 13, width: w + BOX, alignItems: 'center', opacity: far ? 0.35 : 1 }}
+                style={{ position: 'absolute', left: c.x - (w + BOX) / 2, top: c.y - picSize - 13, width: w + BOX, alignItems: 'center', opacity: far ? 0.72 : 1 }}
               >
                 <Pressable
                   disabled={!open}
@@ -141,9 +141,11 @@ export default function MapsScreen({ progress, onBack, onShop, onOpen, onClaim }
                     <>
                       <Dots done={pr.done} total={pr.total} />
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
-                        <Text style={styles.nowName}>
-                          {mapName(m.key)} <Text style={styles.nowCount}>{pr.done}/{pr.total}</Text>
-                        </Text>
+                        <View style={styles.nowPill}>
+                          <Text style={styles.nowName}>
+                            {mapName(m.key)} <Text style={styles.nowCount}>{pr.done}/{pr.total}</Text>
+                          </Text>
+                        </View>
                         <Move kind="pulse" ms={1200} off={still} style={styles.enter}>
                           <Text style={styles.enterText}>{t('maps.enter')}</Text>
                         </Move>
@@ -151,12 +153,12 @@ export default function MapsScreen({ progress, onBack, onShop, onOpen, onClaim }
                     </>
                   ) : (
                     <View style={styles.label}>
-                      <Text style={[styles.name, !open && { color: '#C9C6E8' }]} numberOfLines={1}>
+                      <Text style={[styles.name, !open && { color: '#4A4375' }]} numberOfLines={1}>
                         {open ? mapName(m.key) : `${mapName(m.key)} · ${t('maps.levelsCount', { n: pr.total })}`}
                       </Text>
                       {complete && (
                         <Text style={styles.done}>
-                          {pr.total}/{pr.total} ✓ <Text style={{ color: C.gold }}>{'★'.repeat(avg)}</Text>
+                          {pr.total}/{pr.total} ✓ <Text style={{ color: '#B87B00' }}>{'★'.repeat(avg)}</Text>
                         </Text>
                       )}
                     </View>
@@ -244,9 +246,10 @@ const styles = StyleSheet.create({
     maxWidth: 230,
   },
   name: { color: C.text, fontSize: 14, fontFamily: 'Nunito_800ExtraBold', flexShrink: 1 },
-  done: { color: C.green, fontSize: 11, fontFamily: 'Nunito_900Black' },
-  nowName: { color: C.text, fontSize: 16, fontFamily: 'Nunito_900Black' },
-  nowCount: { color: C.goldLight, fontSize: 12, fontFamily: 'Nunito_900Black' },
+  done: { color: '#1B8A5A', fontSize: 11, fontFamily: 'Nunito_900Black' },
+  nowPill: { backgroundColor: C.pill, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  nowName: { color: C.text, fontSize: 15, fontFamily: 'Nunito_900Black' },
+  nowCount: { color: '#9A6200', fontSize: 12, fontFamily: 'Nunito_900Black' },
   enter: { backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 14, minHeight: 32, justifyContent: 'center' },
   enterText: { color: '#2A1C00', fontSize: 14, fontFamily: 'Nunito_800ExtraBold' },
   claim: { marginTop: 6, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },

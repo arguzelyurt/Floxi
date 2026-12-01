@@ -91,6 +91,8 @@ export interface Progress {
   economyV: number;
   /** Seviye üretici sürümü: değişince yarım kalan seviye kaydı silinir (seviye düzeni değişti) */
   genV: number;
+  /** İlk giriş öğretici rehberleri (görülenler: 'welcome', 'game', 'market', 'maps', 'daily') */
+  seenGuides?: string[];
 }
 
 /** Seviye üretici sürümü (generator değişince artar) */
@@ -139,6 +141,7 @@ export const defaultProgress = (): Progress => ({
   adMoney: { day: '', count: 0 },
   economyV: 2,
   genV: GEN_V,
+  seenGuides: [],
 });
 
 interface Backend {

@@ -24,7 +24,7 @@ export interface MapDef {
 }
 
 /** Harita başına seviye sayısı: önce kısa, sonra giderek uzun */
-const SIZES = [10, 10, 12, 13, 15, 18, 20, 22, 25, 28, 30, 32, 35, 40, 45, 45];
+const SIZES = [10, 10, 12, 13, 15, 18, 20, 22, 25, 28, 30, 32, 35, 40, 42, 48];
 
 const META: { key: string; icon: string }[] = [
   { key: 'meadow', icon: '🌼' },

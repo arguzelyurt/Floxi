@@ -42,20 +42,29 @@ function ticks(level: Level, r: RailState, n: number) {
   return cur;
 }
 
-test('tek tek atış: rayda flox varken ikinci flox gönderilemez', () => {
-  assert.equal(MAX_ON_RAIL, 1);
+test('rayda en fazla 4 flox olabilir; 5. flox gönderilemez', () => {
+  assert.equal(MAX_ON_RAIL, 4);
   const level = levelFor(30);
   let r = railFrom(initialState(level));
-  const open = r.s.lanes.findIndex((l, li) => l.length > 0 && !(level.locks ?? []).some((x) => x.lane === li));
-  r = launch(level, r, { from: 'lane', index: open });
-  const before = r.s.launches;
-  const again = launch(level, r, { from: 'lane', index: open });
-  assert.equal(again, r);
-  assert.equal(again.s.launches, before);
-  assert.ok(r.riders.length + r.queue.length <= 1);
+  for (let k = 0; k < 4; k++) {
+    const open = r.s.lanes.findIndex((l, li) => l.length > 0 && !(level.locks ?? []).some((x) => x.lane === li));
+    if (open < 0) break;
+    r = launch(level, r, { from: 'lane', index: open });
+  }
+  if (r.riders.length + r.queue.length === 4) {
+    const before = r.s.launches;
+    const open = r.s.lanes.findIndex((l, li) => l.length > 0 && !(level.locks ?? []).some((x) => x.lane === li));
+    if (open >= 0) {
+      const again = launch(level, r, { from: 'lane', index: open });
+      assert.equal(again, r);
+      assert.equal(again.s.launches, before);
+    }
+  }
+  assert.ok(r.riders.length + r.queue.length <= 4);
   // Tur bitince yeni flox atılabilir
   r = finish(level, r);
   if (r.s.status === 'playing') {
+    const before = r.s.launches;
     const lane = r.s.lanes.findIndex((l, li) => l.length > 0 && !(level.locks ?? []).some((x) => x.lane === li));
     if (lane >= 0) assert.equal(launch(level, r, { from: 'lane', index: lane }).s.launches, before + 1);
   }
