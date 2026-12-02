@@ -10,39 +10,39 @@ export const COLORS = [
   '#2143CA', // 5 mavi (mat kobalt mavi)
   '#CC6CF2', // 6 mor (mat leylak orkide)
   '#F77BBF', // 7 pembe (mat çiçek pembesi)
-  '#EBE2CC', // 8 krem (sıcak kum kremi — açık zeminde kaybolmaz)
+  '#FAF3E3', // 8 krem (yumuşak tereyağı kremi — pastel zeminde net görünür)
   '#945630', // 9 kahve (sıcak kakao)
 ];
 
 /** Renk körlüğü modu için (Faz 3) */
 export const SYMBOLS = ['●', '▲', '■', '◆', '★', '✚', '⬟', '♥', '○', '▼'];
 
-// Açık, gözü yormayan pastel tema. Zemin: gök mavisi → krem → açık pembe (UI.sky/bg/blush),
-// kartlar sıcak fildişi ve renkli alt gölgeli, metin koyu mor-lacivert.
+// Gözü yormayan, beyazsız yumuşak pastel tema:
+// Zemin gök mavisi → lavanta sis → pudra gül; kartlar yumuşak lavanta-inci, metin koyu lacivert-erik.
 export const UI = {
-  bg: '#F4EDE3',
-  bg2: '#EDE7F4',
-  sky: '#DCEBF4',
-  blush: '#F3E5EB',
-  panel: '#FAF6F0',
-  panelHi: '#EAE2F3',
+  bg: '#DFD8EE',
+  bg2: '#D4CBE8',
+  sky: '#C5E1F2',
+  blush: '#ECD4E4',
+  panel: '#ECE7F5',
+  panelHi: '#DCD3EE',
   /** Kartların alt gölgesi (3D his) */
-  shadow: '#DFD2EB',
-  rail: '#FAF6F0',
-  railEdge: '#DDD2EC',
-  text: '#2A2550',
-  dim: '#6D6692',
+  shadow: '#C7BBE0',
+  rail: '#EAE4F5',
+  railEdge: '#CBBFE6',
+  text: '#231E44',
+  dim: '#5A5282',
   /** Parlak dolgu üstündeki yazı */
-  ink: '#2A2550',
-  accent: '#56B8E6',
-  accentText: '#1E6DA8',
-  gold: '#F0BC38',
-  goldText: '#9A6200',
-  pink: '#F05896',
-  orange: '#F27542',
-  green: '#34B05C',
-  danger: '#DF484E',
-  secret: '#D0C6E2',
+  ink: '#231E44',
+  accent: '#52B4E2',
+  accentText: '#1A649C',
+  gold: '#EBB634',
+  goldText: '#8A5600',
+  pink: '#E85692',
+  orange: '#EC7240',
+  green: '#32AA58',
+  danger: '#D9464C',
+  secret: '#BEB4D8',
 };
 
 /** Yazı tipleri: başlıklar Baloo 2, metin Nunito (App.tsx yükler) */

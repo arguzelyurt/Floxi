@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   bigTag: { alignSelf: 'flex-start', backgroundColor: '#4FA3FF', color: '#fff', fontSize: 10, fontFamily: 'Nunito_900Black', borderRadius: 6, paddingHorizontal: 6, overflow: 'hidden' },
   extra: { color: '#9FD0FF', fontFamily: 'Nunito_900Black', fontSize: 11 },
   backdrop: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(42,37,80,0.45)' },
-  card: { position: 'absolute', left: 14, right: 14, top: 70, backgroundColor: '#FFFFFF', borderRadius: 26, padding: 16, gap: 10, borderWidth: 3, borderColor: UI.accent },
+  card: { position: 'absolute', left: 14, right: 14, top: 70, backgroundColor: UI.panel, borderRadius: 26, padding: 16, gap: 10, borderWidth: 3, borderColor: UI.accent },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headIcon: { width: 58, height: 58, marginTop: -26, marginLeft: -4 },
   title: { color: UI.text, fontSize: 26, fontFamily: 'Baloo2_800ExtraBold' },

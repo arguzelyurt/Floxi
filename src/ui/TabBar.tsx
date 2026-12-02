@@ -87,7 +87,7 @@ export default function TabBar({ tab, onTab, dots }: { tab: Tab; onTab(t: Tab): 
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: UI.panel,
     paddingTop: 7,
     paddingBottom: 3,
     borderTopLeftRadius: 24,

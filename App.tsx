@@ -101,6 +101,7 @@ import type { Reward } from './src/core/chests';
 import Sheet from './src/ui/Sheet';
 import AdBanner, { BANNER_H, bannerOn } from './src/ui/AdBanner';
 import TutorialSheet, { GuideKind } from './src/ui/TutorialSheet';
+import IntroSplash from './src/ui/IntroSplash';
 
 /** Görev günü: telefonun yerel günü */
 const mDay = () => localDay(Date.now());
@@ -126,6 +127,7 @@ export default function App() {
     preload();
   }, [sfxOn, hapOn, soundPack]);
   const [shopOpen, setShopOpen] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'tabs' });
   const [tab, setTab] = useState<Tab>('home');
   const [marketPage, setMarketPage] = useState<MarketPage>('looks');
@@ -813,7 +815,7 @@ export default function App() {
               onRestore={restore}
             />
             {(() => {
-              const modalBusy = shopOpen || livesOpen || missionsOpen || piggyOpen || wheelOpen || !!wheelReward;
+              const modalBusy = !introDone || shopOpen || livesOpen || missionsOpen || piggyOpen || wheelOpen || !!wheelReward;
               if (modalBusy) return null;
               let candidate: GuideKind | null = null;
               if (screen.kind === 'tabs') {
@@ -846,6 +848,7 @@ export default function App() {
             <ActivityIndicator color={UI.accent} />
           </View>
         )}
+        {ready && !introDone && <IntroSplash onDone={() => setIntroDone(true)} />}
         </View>
       </SafeAreaView>
     </SafeAreaProvider>

@@ -122,7 +122,7 @@ function LogoRail({ w, h, still }: { w: number; h: number; still: boolean }) {
   );
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }}>
-      <View style={{ position: 'absolute', left: inset, top: inset, width: iw, height: ih, borderRadius: r, borderWidth: 3, borderColor: '#EADCF4', borderStyle: 'dashed' }} />
+      <View style={{ position: 'absolute', left: inset, top: inset, width: iw, height: ih, borderRadius: r, borderWidth: 3, borderColor: UI.railEdge, borderStyle: 'dashed' }} />
       <Beads pts={pts} count={4} ms={8000} size={15} off={still} colors={LOGO_COLORS} />
     </View>
   );

@@ -20,25 +20,25 @@ export interface Theme {
 }
 
 export const THEMES: Record<string, Theme> = {
-  'theme:gece': { bg: UI.bg2, board: '#E6DFF2', rail: UI.rail, railEdge: '#D8CEEC', stop: '#B2A0E8', panel: UI.panel, scene: 'drift', particles: [COLORS[0], COLORS[2], COLORS[4], COLORS[6], COLORS[7]] },
-  'theme:okyanus': { bg: '#D6ECF8', board: '#D6EAF5', rail: UI.rail, railEdge: '#9ED6F2', stop: '#3FA3C8', panel: UI.panel, scene: 'bubbles', sky: ['#C6E7F8', '#D8EEF9'] },
-  'theme:orman': { bg: '#DDF0DD', board: '#D9ECD9', rail: UI.rail, railEdge: '#A8DDA8', stop: '#4C9A5A', panel: UI.panel, scene: 'petals', particles: ['#8BD47A', '#5FBF5A', '#B5E39A'] },
-  'theme:gunbatimi': { bg: '#F7E0D2', board: '#F2DFD3', rail: UI.rail, railEdge: '#F2B28E', stop: '#E0703C', panel: UI.panel, scene: 'waves', sky: ['#F7C8AC', '#F7E0D2'] },
-  'theme:neon': { bg: '#E8E0F7', board: '#E3DAF4', rail: UI.rail, railEdge: '#C29AF6', stop: '#9B3DFF', panel: UI.panel, scene: 'sparkle', particles: ['#C79BFF', '#3DF5FF', '#FF8FC7'] },
-  'theme:kiraz': { bg: '#F7DFE8', board: '#F2DCE5', rail: UI.rail, railEdge: '#F5A6C0', stop: '#E0507A', panel: UI.panel, scene: 'petals', particles: ['#FF9CC5', '#FFC3DC', '#FF7FB0'] },
-  'theme:buzul': { bg: '#DEEFF8', board: '#D8EBF5', rail: UI.rail, railEdge: '#B0DCF0', stop: '#5BB5DA', panel: UI.panel, scene: 'snow', particles: ['#9FC7EA', '#C4E0F5', '#E8F2FA'] },
-  'theme:lav': { bg: '#F7E2D7', board: '#F2DDD2', rail: UI.rail, railEdge: '#F29F78', stop: '#E85A1F', panel: UI.panel, scene: 'embers', particles: ['#FF8A3D', '#FFB020', '#FF5A3D'] },
-  'theme:galaksi': { bg: '#E2E0F7', board: '#DDDaf4', rail: UI.rail, railEdge: '#A9A0F5', stop: '#6A5CFF', panel: UI.panel, scene: 'sparkle', particles: ['#A9A0FF', '#F0D87A', '#E6E2FA'] },
-  'theme:altin': { bg: '#F7ECC8', board: '#EFE2BC', rail: UI.rail, railEdge: '#F0CA6C', stop: '#D99A00', panel: UI.panel, scene: 'sparkle', particles: ['#F0CA6C', '#F2E2A0', '#E8A828'] },
-  'theme:aurora': { bg: '#D8EFE7', board: '#D3EBE2', rail: UI.rail, railEdge: '#8EE3C2', stop: '#9B59E0', panel: UI.panel, scene: 'sparkle', particles: ['#8EE3C2', '#C77DFF', '#7FD8F7'] },
+  'theme:gece': { bg: UI.bg, board: '#D6CEE8', rail: '#EAE4F5', railEdge: '#C6B9E2', stop: '#9A88D6', panel: UI.panel, scene: 'drift', particles: [COLORS[0], COLORS[2], COLORS[4], COLORS[6], COLORS[7]] },
+  'theme:okyanus': { bg: '#C6E2F2', board: '#BEDAE8', rail: '#DCEBF4', railEdge: '#95CBE8', stop: '#3896B8', panel: '#E2EEF6', scene: 'bubbles', sky: ['#B8DAF0', '#CFE6F4'] },
+  'theme:orman': { bg: '#CBE3CB', board: '#C1DBC1', rail: '#DFECDF', railEdge: '#99CC99', stop: '#448E52', panel: '#E4EFE4', scene: 'petals', particles: ['#7CC46C', '#56B052', '#A8D88E'] },
+  'theme:gunbatimi': { bg: '#EED2C4', board: '#E6C8B8', rail: '#F2DFD5', railEdge: '#E4A684', stop: '#D66838', panel: '#F4E5DC', scene: 'waves', sky: ['#ECC0A6', '#EED4C6'] },
+  'theme:neon': { bg: '#DCD2F0', board: '#D2C6EA', rail: '#EAE2F6', railEdge: '#B892EA', stop: '#8E38E8', panel: '#ECE6F6', scene: 'sparkle', particles: ['#B88EEB', '#3CCEE0', '#EB84B8'] },
+  'theme:kiraz': { bg: '#EED0DC', board: '#E5C5D2', rail: '#F3DFE7', railEdge: '#E69BB4', stop: '#D44A72', panel: '#F5E4EC', scene: 'petals', particles: ['#EE94BA', '#F2B8D0', '#EA76A4'] },
+  'theme:buzul': { bg: '#CCE3F0', board: '#C2DAE8', rail: '#DFECF4', railEdge: '#A2CEE6', stop: '#4FA4C8', panel: '#E4EFF6', scene: 'snow', particles: ['#94BEE2', '#B8D8F0', '#DCEAF6'] },
+  'theme:lav': { bg: '#EED4C8', board: '#E5C8BA', rail: '#F2E0D7', railEdge: '#E69670', stop: '#DC541E', panel: '#F4E5DE', scene: 'embers', particles: ['#EB823A', '#EBAA24', '#EB563A'] },
+  'theme:galaksi': { bg: '#D4D2EE', board: '#CAC7E8', rail: '#E5E3F5', railEdge: '#A098EA', stop: '#6456EA', panel: '#EAE8F6', scene: 'sparkle', particles: ['#A098EB', '#E8CE72', '#DCD8F2'] },
+  'theme:altin': { bg: '#EDE0B8', board: '#E3D5AA', rail: '#F3EAD0', railEdge: '#E2BE64', stop: '#C88E00', panel: '#F4EDD8', scene: 'sparkle', particles: ['#E8C064', '#EBD894', '#DE9E24'] },
+  'theme:aurora': { bg: '#C6E4DA', board: '#BBDAD0', rail: '#DCEEE8', railEdge: '#84D4B6', stop: '#8E50D4', panel: '#E2F0EB', scene: 'sparkle', particles: ['#82D6B6', '#BC74EA', '#76CCE8'] },
   // Hareketli temalar (bazıları yalnız tek bir parayla alınır)
-  'theme:bulut': { bg: '#F7DFEC', board: '#F2DAE7', rail: UI.rail, railEdge: '#EEB6D6', stop: '#E86AAE', panel: UI.panel, scene: 'clouds', sky: ['#F7D4E8', '#E1D7F7'] },
-  'theme:mercan': { bg: '#BDE8F7', board: '#D4ECF5', rail: UI.rail, railEdge: '#7FD3F0', stop: '#FF8A3D', panel: UI.panel, scene: 'reef', sky: ['#94DEF4', '#5BC3E8'] },
-  'theme:plaj': { bg: '#F5D6C2', board: '#F0DACB', rail: UI.rail, railEdge: '#F2B28E', stop: '#3FB8D8', panel: UI.panel, scene: 'waves', sky: ['#F2B87A', '#F294B2'] },
-  'theme:bahar': { bg: '#DCF0D6', board: '#D7ECD1', rail: UI.rail, railEdge: '#9CDB8C', stop: '#FF8FC7', panel: UI.panel, scene: 'petals', sky: ['#DCF0D6', '#C2E8BA'], particles: ['#FF9CC5', '#FFC3DC', '#F5EFE6'] },
-  'theme:lunapark': { bg: '#E5DAF7', board: '#E0D5F3', rail: UI.rail, railEdge: '#B9A0F5', stop: '#FF5A8A', panel: UI.panel, scene: 'ferris', sky: ['#B9A8F5', '#F5B5D6'], particles: ['#F5E87A', '#FAF6F0'] },
-  'theme:karkure': { bg: '#DDECF8', board: '#D6E7F5', rail: UI.rail, railEdge: '#B0D5F0', stop: '#6AA8E0', panel: UI.panel, scene: 'snow', sky: ['#CCE2F8', '#EAEFF7'], particles: ['#E8F0F8', '#B7D6F2', '#9FC7EA'] },
-  'theme:sekerleme': { bg: '#F7DFEE', board: '#F2DAE9', rail: UI.rail, railEdge: '#F2A8D4', stop: '#3FB8D8', panel: UI.panel, scene: 'drift', particles: ['#F294C8', '#9CE4F2', '#F2D874'] },
+  'theme:bulut': { bg: '#ECD0E0', board: '#E3C5D6', rail: '#F2DFE9', railEdge: '#E2ACCB', stop: '#DC62A2', panel: '#F4E5ED', scene: 'clouds', sky: ['#ECC4DA', '#D6CCE8'] },
+  'theme:mercan': { bg: '#B4DFEE', board: '#AAD5E6', rail: '#D4ECF5', railEdge: '#76C6E2', stop: '#E87E36', panel: '#DCF0F7', scene: 'reef', sky: ['#8CD4EB', '#58B8DC'] },
+  'theme:plaj': { bg: '#ECC8B4', board: '#E2BDA8', rail: '#F2DACB', railEdge: '#E4A684', stop: '#38A8C8', panel: '#F4E2D6', scene: 'waves', sky: ['#E8AC70', '#E88AA8'] },
+  'theme:bahar': { bg: '#CCE4C6', board: '#C2DBBC', rail: '#E0EEE0', railEdge: '#90CE82', stop: '#E884B8', panel: '#E5F0E2', scene: 'petals', sky: ['#CEE6C8', '#B8DEC0'], particles: ['#EE94BA', '#F2B8D0', '#EAE2DC'] },
+  'theme:lunapark': { bg: '#D8CCEE', board: '#CEC1E6', rail: '#E8E0F5', railEdge: '#AE94EA', stop: '#EB5282', panel: '#ECE6F6', scene: 'ferris', sky: ['#B0A0EA', '#EBA8CC'], particles: ['#EBDC72', '#ECE7F5'] },
+  'theme:karkure': { bg: '#CEE0F0', board: '#C4D7E8', rail: '#E0ECF6', railEdge: '#A2C8E6', stop: '#5E9CD4', panel: '#E5EFF7', scene: 'snow', sky: ['#C0D8EE', '#DCE6F2'], particles: ['#E2EAF4', '#B0CEE8', '#94BEE2'] },
+  'theme:sekerleme': { bg: '#ECD0E2', board: '#E3C5D8', rail: '#F2DFE9', railEdge: '#E69ECA', stop: '#38A8C8', panel: '#F4E5EE', scene: 'drift', particles: ['#E88AC0', '#92DAE8', '#E8CE6C'] },
 };
 
 export const themeFor = (id: string): Theme => THEMES[id] ?? THEMES['theme:gece'];
