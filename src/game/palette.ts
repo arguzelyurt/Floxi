@@ -10,7 +10,7 @@ export const COLORS = [
   '#2143CA', // 5 mavi (mat kobalt mavi)
   '#CC6CF2', // 6 mor (mat leylak orkide)
   '#F77BBF', // 7 pembe (mat çiçek pembesi)
-  '#F4F0E4', // 8 krem (yumuşak krem)
+  '#EBE2CC', // 8 krem (sıcak kum kremi — açık zeminde kaybolmaz)
   '#945630', // 9 kahve (sıcak kakao)
 ];
 
@@ -18,18 +18,18 @@ export const COLORS = [
 export const SYMBOLS = ['●', '▲', '■', '◆', '★', '✚', '⬟', '♥', '○', '▼'];
 
 // Açık, gözü yormayan pastel tema. Zemin: gök mavisi → krem → açık pembe (UI.sky/bg/blush),
-// kartlar beyaz ve renkli alt gölgeli, metin koyu mor-lacivert.
+// kartlar sıcak fildişi ve renkli alt gölgeli, metin koyu mor-lacivert.
 export const UI = {
-  bg: '#FAF5ED',
-  bg2: '#F3EEF9',
-  sky: '#E0F0F8',
-  blush: '#F7EBF0',
-  panel: '#FFFFFF',
-  panelHi: '#EFE8F6',
+  bg: '#F4EDE3',
+  bg2: '#EDE7F4',
+  sky: '#DCEBF4',
+  blush: '#F3E5EB',
+  panel: '#FAF6F0',
+  panelHi: '#EAE2F3',
   /** Kartların alt gölgesi (3D his) */
-  shadow: '#E4D8EF',
-  rail: '#FFFFFF',
-  railEdge: '#E2D8F2',
+  shadow: '#DFD2EB',
+  rail: '#FAF6F0',
+  railEdge: '#DDD2EC',
   text: '#2A2550',
   dim: '#6D6692',
   /** Parlak dolgu üstündeki yazı */
@@ -42,7 +42,7 @@ export const UI = {
   orange: '#F27542',
   green: '#34B05C',
   danger: '#DF484E',
-  secret: '#D6CDE6',
+  secret: '#D0C6E2',
 };
 
 /** Yazı tipleri: başlıklar Baloo 2, metin Nunito (App.tsx yükler) */

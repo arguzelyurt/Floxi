@@ -67,8 +67,8 @@ export default function AlbumScreen({ progress, onShop, onToggleShowcase }: Prop
                   pressed && { opacity: 0.8 },
                 ]}
               >
-                <View style={{ height: tile - 52, justifyContent: 'center' }}>
-                  <PixelArt pic={e.pic} size={tile - 44} silhouette={!e.done} />
+                <View style={{ height: tile - 52, justifyContent: 'center', alignItems: 'center', backgroundColor: UI.bg2, borderRadius: 12, alignSelf: 'stretch', marginHorizontal: 4 }}>
+                  <PixelArt pic={e.pic} size={tile - 56} silhouette={!e.done} />
                 </View>
                 <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>
                   {e.done ? pictureName(e.pic.key) : t('common.level', { n: e.level })}

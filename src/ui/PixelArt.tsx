@@ -34,6 +34,8 @@ export default function PixelArt({
                   height: cs,
                   backgroundColor: c === EMPTY ? 'transparent' : silhouette || !lit ? UI.secret : COLORS[c],
                   borderRadius: cs / 5,
+                  borderWidth: c !== EMPTY && lit && !silhouette ? (c === 8 ? 0.9 : 0.4) : 0,
+                  borderColor: c === 8 ? 'rgba(42,37,80,0.28)' : 'rgba(42,37,80,0.08)',
                 }}
               />
             );

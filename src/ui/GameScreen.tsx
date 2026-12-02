@@ -274,14 +274,16 @@ export default function GameScreen(props: Props) {
       }
       setPops((ps) => {
         const kept = ps.filter((x) => now - x.at < POP_MS);
-        return fresh.length ? [...kept, ...fresh.map((h) => ({ ...h, at: now }))] : kept.length === ps.length ? ps : kept;
+        const nextPops = fresh.length ? [...kept, ...fresh.map((h) => ({ ...h, at: now }))] : kept.length === ps.length ? ps : kept;
+        return nextPops.length > 16 ? nextPops.slice(-16) : nextPops;
       });
       fresh.forEach((h, k) => {
+        if (k >= 3) return;
         // Ses top piksele vardığında; aynı karede birden çok isabet varsa biraz aralıklı
         setTimeout(() => {
           popSound(h.n, 0.9);
           if (k === 0) buzz('hit');
-        }, TRAVEL_MS + k * 40);
+        }, TRAVEL_MS + k * 45);
       });
       setWave((w) => (w && now - w.at > 800 ? null : w));
       setComboShow((c) => (c && now - c.at > 1400 ? null : c));
@@ -578,65 +580,19 @@ export default function GameScreen(props: Props) {
             { backgroundColor: theme.rail, borderRadius: RAIL, borderWidth: 2, borderColor: theme.railEdge },
           ]}
         />
-        {railStops.map((p, i) => (
-          <View
-            key={i}
-            style={{
-              position: 'absolute',
-              left: p.x - 2,
-              top: p.y - 2,
-              width: 4,
-              height: 4,
-              borderRadius: 2,
-              backgroundColor: theme.stop,
-              opacity: i === 0 ? 1 : 0.35,
-            }}
-          />
-        ))}
-        <View
-          style={{
-            position: 'absolute',
-            left: RAIL,
-            top: RAIL,
-            width: boardW,
-            height: boardH,
-            backgroundColor: theme.board,
-            borderRadius: 6,
-          }}
-        >
-          {Array.from({ length: level.h }, (_, y) => (
-            <View key={y} style={{ flexDirection: 'row' }}>
-              {Array.from({ length: level.w }, (_, x) => {
-                const i = y * level.w + x;
-                const c = s.cells[i];
-                const marked = preview?.cells.has(i);
-                const secret = s.hidden[i];
-                return (
-                  <View key={x} style={{ width: cs, height: cs, padding: 1 }}>
-                    {c !== EMPTY && (
-                      <Pixel
-                        size={cs - 2}
-                        color={secret ? UI.secret : COLORS[c]}
-                        style={cellStyle}
-                        marked={!!marked}
-                        dimmed={!!preview && !marked}
-                      >
-                        {secret ? (
-                          <Text style={[styles.cellMark, { fontSize: cs * 0.5, color: UI.dim }]}>?</Text>
-                        ) : (
-                          colorBlind &&
-                          cs >= 16 && (
-                            <Text style={[styles.cellMark, { fontSize: cs * 0.45 }]}>{SYMBOLS[c]}</Text>
-                          )
-                        )}
-                      </Pixel>
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-        </View>
+        <RailStops stops={railStops} stopColor={theme.stop} />
+        <BoardGrid
+          level={level}
+          cells={s.cells}
+          hidden={s.hidden}
+          preview={preview}
+          boardW={boardW}
+          boardH={boardH}
+          cs={cs}
+          boardBg={theme.board}
+          cellStyle={cellStyle}
+          colorBlind={colorBlind}
+        />
         {/* İsabet: vuran flox'tan parlak top piksele uçar (iz: market'teki isabet izi), varınca piksel patlar */}
         {popViews.map((p) => {
           if (p.pos === undefined || p.pos < 0) return null;
@@ -676,10 +632,10 @@ export default function GameScreen(props: Props) {
                   }}
                 />
                 <BeamView kind={beamStyle} from={from} to={head} color={color} fade={0.6 + 0.3 * u} thick={Math.max(2.5, cs * 0.17)} />
-                {[0.1, 0.22, 0.34, 0.45].map((d, i) => {
+                {[0.14, 0.3].map((d, i) => {
                   const q = at(Math.max(0, e - d));
-                  const r = cs * (0.28 - i * 0.05);
-                  return <View key={i} pointerEvents="none" style={{ position: 'absolute', left: q.x - r, top: q.y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color, opacity: 0.5 - i * 0.11 }} />;
+                  const r = cs * (0.28 - i * 0.07);
+                  return <View key={i} pointerEvents="none" style={{ position: 'absolute', left: q.x - r, top: q.y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color, opacity: 0.48 - i * 0.16 }} />;
                 })}
                 <Ball x={head.x} y={head.y} size={Math.max(14, cs * 0.78)} color={color} gold={beamStyle === 'altin'} />
               </React.Fragment>
@@ -1012,14 +968,17 @@ export default function GameScreen(props: Props) {
   );
 }
 
-export function FloxView({ flox, size, style }: { flox: Flox; size: number; colorBlind?: boolean; style?: FloxStyle }) {
+export const FloxView = React.memo(function FloxView({ flox, size, style }: { flox: Flox; size: number; colorBlind?: boolean; style?: FloxStyle }) {
   const ctx = useContext(SkinCtx);
   const kind = style ?? ctx.flox;
   const colorBlind = ctx.colorBlind;
+  const isLight = flox.color === 8;
+  const txtColor = isLight ? UI.text : '#FFFFFF';
+  const lightBorder = isLight ? { borderWidth: 1.5, borderColor: 'rgba(42,37,80,0.24)' } : null;
   const label = (
     <>
-      {colorBlind && <Text style={[styles.floxSym, { fontSize: size * 0.24 }]}>{SYMBOLS[flox.color]}</Text>}
-      <Text style={[styles.floxText, { fontSize: size * (colorBlind ? 0.3 : 0.36) }]}>{flox.charge}</Text>
+      {colorBlind && <Text style={[styles.floxSym, { fontSize: size * 0.24, color: txtColor }]}>{SYMBOLS[flox.color]}</Text>}
+      <Text style={[styles.floxText, { fontSize: size * (colorBlind ? 0.3 : 0.36), color: txtColor }]}>{flox.charge}</Text>
     </>
   );
   if (kind === 'elmas') {
@@ -1086,7 +1045,7 @@ export function FloxView({ flox, size, style }: { flox: Flox; size: number; colo
             <View style={{ width: pupil, height: pupil, borderRadius: pupil, backgroundColor: '#12141C', marginBottom: 1 }} />
           </View>
         ))}
-        <Text style={[styles.floxText, { fontSize: size * 0.3, marginTop: size * 0.3 }]}>{flox.charge}</Text>
+        <Text style={[styles.floxText, { fontSize: size * 0.3, marginTop: size * 0.3, color: txtColor }]}>{flox.charge}</Text>
       </View>
     );
   }
@@ -1096,6 +1055,7 @@ export function FloxView({ flox, size, style }: { flox: Flox; size: number; colo
       style={[
         styles.flox,
         { width: size, height: size, borderRadius: radius, backgroundColor: COLORS[flox.color], overflow: 'hidden' },
+        lightBorder,
       ]}
     >
       {kind === 'parlak' && (
@@ -1112,10 +1072,107 @@ export function FloxView({ flox, size, style }: { flox: Flox; size: number; colo
       {label}
     </View>
   );
-}
+});
+
+const RailStops = React.memo(function RailStops({
+  stops,
+  stopColor,
+}: {
+  stops: { x: number; y: number }[];
+  stopColor: string;
+}) {
+  return (
+    <>
+      {stops.map((p, i) => (
+        <View
+          key={i}
+          style={{
+            position: 'absolute',
+            left: p.x - 2,
+            top: p.y - 2,
+            width: 4,
+            height: 4,
+            borderRadius: 2,
+            backgroundColor: stopColor,
+            opacity: i === 0 ? 1 : 0.35,
+          }}
+        />
+      ))}
+    </>
+  );
+});
+
+const BoardGrid = React.memo(function BoardGrid({
+  level,
+  cells,
+  hidden,
+  preview,
+  boardW,
+  boardH,
+  cs,
+  boardBg,
+  cellStyle,
+  colorBlind,
+}: {
+  level: Level;
+  cells: number[];
+  hidden: boolean[];
+  preview: { cells: Set<number>; left: number } | null;
+  boardW: number;
+  boardH: number;
+  cs: number;
+  boardBg: string;
+  cellStyle: CellStyle;
+  colorBlind: boolean;
+}) {
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: RAIL,
+        top: RAIL,
+        width: boardW,
+        height: boardH,
+        backgroundColor: boardBg,
+        borderRadius: 6,
+      }}
+    >
+      {Array.from({ length: level.h }, (_, y) => (
+        <View key={y} style={{ flexDirection: 'row' }}>
+          {Array.from({ length: level.w }, (_, x) => {
+            const i = y * level.w + x;
+            const c = cells[i];
+            const marked = preview?.cells.has(i);
+            const secret = hidden[i];
+            return (
+              <View key={x} style={{ width: cs, height: cs, padding: 1 }}>
+                {c !== EMPTY && (
+                  <Pixel
+                    size={cs - 2}
+                    color={secret ? UI.secret : COLORS[c]}
+                    style={cellStyle}
+                    marked={!!marked}
+                    dimmed={!!preview && !marked}
+                  >
+                    {secret ? (
+                      <Text style={[styles.cellMark, { fontSize: cs * 0.5, color: UI.dim }]}>?</Text>
+                    ) : (
+                      colorBlind &&
+                      cs >= 16 && <Text style={[styles.cellMark, { fontSize: cs * 0.45 }]}>{SYMBOLS[c]}</Text>
+                    )}
+                  </Pixel>
+                )}
+              </View>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+});
 
 /** Tahtadaki tek piksel; marketteki piksel stiline göre çizilir. */
-export function Pixel(props: {
+export const Pixel = React.memo(function Pixel(props: {
   size: number;
   color: string;
   style: CellStyle;
@@ -1141,8 +1198,8 @@ export function Pixel(props: {
         height: size,
         borderRadius: radius,
         backgroundColor: props.color,
-        borderWidth: props.marked ? 2 : style === 'karo' ? 1 : 0,
-        borderColor: props.marked ? '#FFFFFF' : 'rgba(0,0,0,0.3)',
+        borderWidth: props.marked ? 2 : style === 'karo' || props.color === COLORS[8] ? 1 : 0,
+        borderColor: props.marked ? '#FFFFFF' : props.color === COLORS[8] ? 'rgba(42,37,80,0.24)' : 'rgba(0,0,0,0.3)',
         opacity: props.dimmed ? 0.5 : 1,
         alignItems: 'center',
         justifyContent: 'center',
@@ -1198,7 +1255,7 @@ export function Pixel(props: {
       {props.children}
     </View>
   );
-}
+});
 
 const TRAIL_LEN: Record<TrailStyle, number> = { standart: 3, kivilcim: 4, kuyruk: 6, gokkusagi: 5, baloncuk: 4 };
 
@@ -1529,11 +1586,11 @@ export function Burst(p: { x: number; y: number; cs: number; color: string; v: n
   const { x, y, cs, color, v } = p;
   const grow = v < 0.24 ? 1 + (v / 0.24) * 0.55 : Math.max(0, 1.55 * (1 - (v - 0.24) / 0.3));
   const pix = cs - 2;
-  const shards = p.fx === 'low' ? 0 : p.fx === 'high' ? 10 : 8;
+  const shards = p.fx === 'low' ? 0 : p.fx === 'high' ? 6 : 4;
   const r1 = cs * (0.52 + v * 2.25);
   const r2 = cs * (0.42 + Math.max(0, v - 0.08) * 2.8);
   const fade = Math.max(0, 1 - v);
-  const tone = ['#FFFFFF', color, '#FFD23D'];
+  const tone = ['#FAF6F0', color, '#F0BC38'];
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x, top: y, width: 0, height: 0 }}>
       {grow > 0.02 && (
@@ -1588,10 +1645,7 @@ export function Burst(p: { x: number; y: number; cs: number; color: string; v: n
             textAlign: 'center',
             fontFamily: 'Baloo2_800ExtraBold',
             fontSize: Math.max(13, cs * 0.62) * (v < 0.15 ? 0.6 + v * 2.6 : 1),
-            color: '#FF7A00',
-            textShadowColor: '#FFFFFF',
-            textShadowRadius: 3,
-            textShadowOffset: { width: 0, height: 1 },
+            color: '#E66800',
             opacity: v < 0.6 ? 1 : (0.85 - v) * 4,
           }}
         >

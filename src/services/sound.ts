@@ -133,12 +133,18 @@ export function previewPack(p: SoundPack) {
 
 export type Buzz = 'tap' | 'hit' | 'double' | 'win' | 'stuck';
 
+let lastHitBuzz = 0;
+
 export function buzz(kind: Buzz) {
   if (!hapticsOn) return;
   try {
     if (kind === 'tap') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    else if (kind === 'hit') Haptics.selectionAsync();
-    else if (kind === 'double') {
+    else if (kind === 'hit') {
+      const now = Date.now();
+      if (now - lastHitBuzz < 65) return;
+      lastHitBuzz = now;
+      Haptics.selectionAsync();
+    } else if (kind === 'double') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}), 110);
     } else if (kind === 'win') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
