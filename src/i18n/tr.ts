@@ -276,6 +276,21 @@ export const tr = {
   'settings.noAdsOff': 'Reklamsız sürüm, coin paketleri ve fırsatlar Dükkan’da.',
   'settings.shop': 'Dükkan',
   'settings.restore': 'Satın alımları geri yükle',
+  'settings.backup': 'YEDEK',
+  'settings.backupMake': 'Yedek kodu al',
+  'settings.backupLoad': 'Yedekten yükle',
+  'settings.backupSub':
+    'İlerleme, coin ve elmasların imzalı bir koda dönüşür. Telefon değiştirirsen yeni telefonda yapıştırırsın. Satın alımlar koda girmez, onlar "Satın alımları geri yükle" ile gelir.',
+  'backup.share': 'Floxi yedek kodu (saklayın, kimseyle paylaşmayın):',
+  'backup.pasteTitle': 'Yedek kodunu yapıştır',
+  'backup.pasteHint': 'FLOXI1.…',
+  'backup.load': 'Yükle',
+  'backup.cancel': 'Vazgeç',
+  'backup.bad': 'Yedek kodu okunamadı ya da değiştirilmiş.',
+  'backup.confirmTitle': 'Yedek yüklensin mi?',
+  'backup.confirmBody':
+    'Yedek: seviye {bl}, {bg} elmas, {bc} coin.\nBu telefon: seviye {cl}, {cg} elmas, {cc} coin.\nYüklersen bu telefondaki ilerleme ve bakiyeler yedektekilerle değişir.',
+  'backup.done': 'Yedek yüklendi',
   'settings.privacy': 'GİZLİLİK',
   'settings.privacyText':
     'Adil reklam sözü: ilk 10 seviyede, kaybettiğinde ve oyun ortasında asla reklam yok. Tüm ilerlemen telefonunda saklanır.',

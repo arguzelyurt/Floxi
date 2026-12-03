@@ -268,6 +268,21 @@ export const en: Record<keyof typeof tr, string> = {
   'settings.noAdsOff': 'Ad-free, coin packs and offers are in the Shop.',
   'settings.shop': 'Shop',
   'settings.restore': 'Restore purchases',
+  'settings.backup': 'BACKUP',
+  'settings.backupMake': 'Get backup code',
+  'settings.backupLoad': 'Restore from backup',
+  'settings.backupSub':
+    'Your progress, coins and gems become a signed code. Paste it on your new phone if you switch. Purchases are not in the code; they come back with "Restore purchases".',
+  'backup.share': 'Floxi backup code (keep it, do not share it):',
+  'backup.pasteTitle': 'Paste your backup code',
+  'backup.pasteHint': 'FLOXI1.…',
+  'backup.load': 'Restore',
+  'backup.cancel': 'Cancel',
+  'backup.bad': 'The backup code could not be read or was changed.',
+  'backup.confirmTitle': 'Restore this backup?',
+  'backup.confirmBody':
+    'Backup: level {bl}, {bg} gems, {bc} coins.\nThis phone: level {cl}, {cg} gems, {cc} coins.\nRestoring replaces the progress and balances on this phone with the backup.',
+  'backup.done': 'Backup restored',
   'settings.privacy': 'PRIVACY',
   'settings.privacyText':
     'Fair ads promise: no ads in the first 10 levels, when you lose, or mid-level. All your progress stays on your phone.',

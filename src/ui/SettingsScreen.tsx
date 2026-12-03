@@ -1,7 +1,8 @@
 import React from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import app from '../../app.json';
 import { PRIVACY_URL, SUPPORT_EMAIL } from '../config';
+import { applyBackup, makeBackupCode, readBackupCode } from '../core/backup';
 import { UI } from '../game/palette';
 import { FX_LEVELS, Progress, SPEEDS, speedName } from '../game/storage';
 import { LangSetting, t } from '../i18n';
@@ -16,6 +17,38 @@ interface Props {
 }
 
 export default function SettingsScreen({ progress, update, onShop, onRestore, privacyOptions }: Props) {
+  const [pasteOpen, setPasteOpen] = React.useState(false);
+  const [pasted, setPasted] = React.useState('');
+  const [bad, setBad] = React.useState(false);
+
+  const shareCode = () => {
+    Share.share({ message: `${t('backup.share')}\n\n${makeBackupCode(progress)}` }).catch(() => {});
+  };
+  const loadCode = () => {
+    const data = readBackupCode(pasted);
+    if (!data) return setBad(true);
+    Alert.alert(
+      t('backup.confirmTitle'),
+      t('backup.confirmBody', {
+        bl: data.level, bg: data.gems, bc: data.coins,
+        cl: progress.level, cg: progress.gems, cc: progress.coins,
+      }),
+      [
+        { text: t('backup.cancel'), style: 'cancel' },
+        {
+          text: t('backup.load'),
+          onPress: () => {
+            update((cur) => applyBackup(cur, data));
+            setPasteOpen(false);
+            setPasted('');
+            setBad(false);
+            Alert.alert(t('backup.done'));
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <View style={{ flex: 1 }}>
       <TabHeader title={t('settings.title')} coins={progress.coins} onCoins={onShop} />
@@ -79,6 +112,13 @@ export default function SettingsScreen({ progress, update, onShop, onRestore, pr
           <Btn label={t('settings.restore')} onPress={onRestore} />
         </Card>
 
+        <Text style={kit.section}>{t('settings.backup')}</Text>
+        <Card>
+          <Text style={kit.cardSub}>{t('settings.backupSub')}</Text>
+          <Btn label={t('settings.backupMake')} onPress={shareCode} />
+          <Btn label={t('settings.backupLoad')} onPress={() => { setBad(false); setPasteOpen(true); }} />
+        </Card>
+
         <Text style={kit.section}>{t('settings.privacy')}</Text>
         <Card>
           {privacyOptions && <Btn label={t('settings.adPrefs')} onPress={privacyOptions} />}
@@ -114,6 +154,26 @@ export default function SettingsScreen({ progress, update, onShop, onRestore, pr
 
         <Text style={styles.version}>Floxi {app.expo.version}</Text>
       </ScrollView>
+      <Modal visible={pasteOpen} transparent animationType="fade" onRequestClose={() => setPasteOpen(false)}>
+        <View style={styles.modalBg}>
+          <View style={styles.modalCard}>
+            <Text style={kit.cardTitle}>{t('backup.pasteTitle')}</Text>
+            <TextInput
+              style={styles.input}
+              value={pasted}
+              onChangeText={(v) => { setPasted(v); setBad(false); }}
+              placeholder={t('backup.pasteHint')}
+              placeholderTextColor={UI.dim}
+              multiline
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            {bad && <Text style={styles.err}>{t('backup.bad')}</Text>}
+            <Btn label={t('backup.load')} onPress={loadCode} primary disabled={!pasted.trim()} />
+            <Btn label={t('backup.cancel')} onPress={() => { setPasteOpen(false); setPasted(''); setBad(false); }} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -131,6 +191,10 @@ function Row(props: { label: string; sub?: string; value: boolean; onChange(v: b
 }
 
 const styles = StyleSheet.create({
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 },
+  modalCard: { backgroundColor: UI.bg, borderRadius: 20, padding: 20, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  input: { minHeight: 110, maxHeight: 200, borderRadius: 12, backgroundColor: UI.bg2, padding: 12, color: UI.text, fontFamily: 'Nunito_700Bold', fontSize: 14 },
+  err: { color: '#d33', fontFamily: 'Nunito_700Bold', fontSize: 14 },
   content: { paddingHorizontal: 24, paddingBottom: 24 },
   segment: { flexDirection: 'row', gap: 6, marginTop: 10 },
   segBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: UI.bg2, alignItems: 'center' },
