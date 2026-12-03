@@ -40,6 +40,9 @@ NEW CHALLENGES UNLOCK
 • Locked lanes open after you clear enough pixels.
 • A Hard level every 10 levels, with double rewards.
 
+YOUR PROGRESS
+No account needed. Progress, coins and gems are saved on your device only, so they can be lost if you delete the app or switch phones without a device backup. Non-consumable purchases can be restored from Settings.
+
 A REASON TO COME BACK
 • Daily Mosaic: the same puzzle for everyone. Keep your streak and share your result.
 • Daily missions and a reward chest.
@@ -111,6 +114,9 @@ YENİ ŞEYLER AÇILIR
 • Gizli pikseller: rengi ancak görünür olunca ortaya çıkar.
 • Kilitli şeritler: yeterince piksel silince açılır.
 • Her 10 seviyede bir Zor seviye, iki kat ödül.
+
+İLERLEMEN
+Hesap gerekmez. İlerleme, coin ve elmaslar yalnızca cihazında saklanır; uygulamayı silersen ya da yedeksiz telefon değiştirirsen kaybolabilir. Kalıcı satın alımlar Ayarlar'dan geri yüklenir.
 
 HER GÜN BİR NEDEN
 • Günlük Mozaik: herkese aynı bulmaca. Seriyi sürdür, sonucunu paylaş.
