@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "71936763644",
+    "project_id": "floxi-9517f",
+    "storage_bucket": "floxi-9517f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:71936763644:android:8438361ddfd6d4c60b1979",
+        "android_client_info": {
+          "package_name": "com.floxi.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTd0X-AedsqFLgZn6CwL_k9U0HUPKtzIQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
