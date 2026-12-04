@@ -40,6 +40,15 @@ export interface Lock {
 
 export type Status = 'playing' | 'won' | 'stuck';
 
+export type DockLock = 'ad' | 'gem';
+export const MAX_DOCK = 5;
+
+/** Seviyede henüz kilitli duran rıhtım yerleri: önce reklamla, sonra elmasla; toplam en çok MAX_DOCK */
+export const dockLocks = (baseDock: number, unlocked: DockLock[] = [], gems = true): DockLock[] =>
+  (gems ? (['ad', 'gem'] as DockLock[]) : (['ad'] as DockLock[]))
+    .slice(0, Math.max(0, MAX_DOCK - baseDock))
+    .filter((k) => !unlocked.includes(k));
+
 export interface State {
   cells: Cell[];
   /** Şeritlerde bekleyen flox'lar (önden arkaya) */
@@ -56,6 +65,8 @@ export interface State {
   cleared: number;
   /** Hâlâ gizli olan hücreler (true = "?") */
   hidden: boolean[];
+  /** Bu denemede açılan kilitli rıhtım yerleri */
+  unlocked?: DockLock[];
 }
 
 /** depth > 0: "Öne al" güçlendiricisi, şeridin önü yerine arkadaki bir flox'u gönderir */

@@ -138,3 +138,5 @@ Not: İlk planda "Süper Flox" (bir rengi tek turda temizle) vardı. Çıkarıld
 - [x] Toplar ve zeminler kısıldı (parlak beyaz/krem yok)
 - [x] Ödül akışı `ui/RewardFly.tsx`: coin/elmas/kağıt para artınca yukarı akar
 - [ ] Telefonda denge, renk ve efekt denemesi
+- [x] Rayda en çok 3 flox; tıkanınca reklamla can alıp baştan başlama
+- [x] Kilitli rıhtım yerleri: seviyenin yerleri + 1 reklamla + 1 elmasla (en çok 5, deneme boyunca). "+1 Yer" güçlendiricisi bir kilidi bedava açar

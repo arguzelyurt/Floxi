@@ -14,8 +14,7 @@ import {
   starsFor,
   starLimits,
   State,
-  Stop,
-} from '../core/rules';
+  Stop, DockLock, dockLocks } from '../core/rules';
 import { hint } from '../core/solver';
 import {
   addSlot,
@@ -309,7 +308,7 @@ export default function GameScreen(props: Props) {
   useEffect(() => {
     if (!onSaveRef.current || busy) return;
     if (s.status === 'won') onSaveRef.current(null);
-    else if (s.launches > 0) onSaveRef.current(s);
+    else if (s.launches > 0 || s.unlocked?.length) onSaveRef.current(s);
   }, [s, busy]);
 
   // Kazanınca ödül bir kez verilir
@@ -478,8 +477,22 @@ export default function GameScreen(props: Props) {
 
   const extraSlot = () => {
     if (s.status !== 'playing') return;
+    if (locks.length === 0) {
+      setMessage(t('game.dockMax'));
+      return;
+    }
     if (!spend('extraSlot')) return;
-    setRail((cur) => addSlot(level, cur));
+    unlockSlot(locks[0]);
+  };
+
+  // Kilitli rıhtım yerleri: biri reklamla, biri elmasla; seviye (deneme) boyunca açık kalır
+  const locks = dockLocks(level.dockSize, s.unlocked, !!props.payContinue);
+  const unlockSlot = (kind: DockLock) => {
+    usedHelp.current = true;
+    const open = (r: RailState): RailState => ({ ...r, s: { ...r.s, unlocked: [...(r.s.unlocked ?? []), kind] } });
+    setRail((cur) => (cur.s.unlocked?.includes(kind) ? cur : open(addSlot(level, cur))));
+    // Geri al, açılan yeri geri kilitlemesin
+    setHistory((h) => h.map((r) => open({ ...r, s: { ...r.s, dockSize: r.s.dockSize + 1 } })));
   };
 
   // Tıkanınca kurtarma
@@ -487,31 +500,40 @@ export default function GameScreen(props: Props) {
   const rescueAdsUsed = progress.rescueAdsToday.day === today ? progress.rescueAdsToday.count : 0;
   const canRescueAd = rescueAdsUsed < ECONOMY.rescueAdsPerDay && money.rewardedAvailable();
 
-  const rescueByAd = async () => {
+  const openByAd = async () => {
     if (adBusy) return;
+    if (!canRescueAd) {
+      setMessage(t('game.adNone'));
+      return;
+    }
     setAdBusy(true);
     const ok = await money.watchAd('rescue');
     setAdBusy(false);
     if (!ok) return;
-    usedHelp.current = true;
     update((p) => ({ ...p, rescueAdsToday: { day: today, count: rescueAdsUsed + 1 } }));
     track({ name: 'booster_used', kind: 'extraSlot', source: 'ad' });
-    setRail((cur) => rescue(level, cur));
+    unlockSlot('ad');
   };
 
-  const gemContinueUsed = useRef(false);
-  const rescueByGems = () => {
-    if (gemContinueUsed.current || !props.payContinue) return;
-    if (!props.payContinue()) return;
-    gemContinueUsed.current = true;
-    usedHelp.current = true;
+  const openByGems = () => {
+    if (!locks.includes('gem') || !props.payContinue?.()) return;
     track({ name: 'booster_used', kind: 'extraSlot', source: 'gems' });
-    setRail((cur) => rescue(level, cur));
+    unlockSlot('gem');
+  };
+
+  /** Rıhtımdaki kilide dokunma: yanlışlıkla harcanmasın diye önce sorulur */
+  const askUnlock = (kind: DockLock) => {
+    if (s.status !== 'playing') return;
+    const ad = kind === 'ad';
+    Alert.alert(t('game.dockUnlockTitle'), t('game.dockUnlockBody'), [
+      { text: t('common.notNow'), style: 'cancel' },
+      { text: ad ? t('game.adWatch') : `💎 ${props.continueGems ?? ''}`, onPress: ad ? openByAd : openByGems },
+    ]);
   };
 
   const rescueBySpend = () => {
-    if (!spend('extraSlot')) return;
-    setRail((cur) => rescue(level, cur));
+    if (locks.length === 0 || !spend('extraSlot')) return;
+    unlockSlot(locks[0]);
   };
 
   const doubleCoins = async () => {
@@ -826,6 +848,18 @@ export default function GameScreen(props: Props) {
             </View>
           );
         })}
+        {locks.map((k) => (
+          <Pressable
+            key={k}
+            onPress={() => askUnlock(k)}
+            style={[styles.slot, styles.slotLocked]}
+            accessibilityRole="button"
+            accessibilityLabel={t('game.dockUnlockTitle')}
+          >
+            <Text style={styles.slotLockIcon}>🔒</Text>
+            <Text style={styles.slotLockText}>{k === 'ad' ? '▶' : `💎${props.continueGems ?? ''}`}</Text>
+          </Pressable>
+        ))}
       </View>
 
       {/* Şeritler */}
@@ -962,14 +996,14 @@ export default function GameScreen(props: Props) {
             {s.overflow ? t('game.stuckOverflow') : t('game.stuckDeadlock')}
           </Text>
           <View style={{ height: 8 }} />
-          {s.overflow && canRescueAd && (
-            <Btn label={t('game.rescueAd')} gold loading={adBusy} onPress={rescueByAd} />
+          {s.overflow && locks.includes('ad') && canRescueAd && (
+            <Btn label={t('game.rescueAd')} gold loading={adBusy} onPress={openByAd} />
           )}
-          {s.overflow && props.payContinue && !gemContinueUsed.current && (
-            <Btn label={`💎 ${props.continueGems ?? ''} · ${t('game.continueGems')}`} primary onPress={rescueByGems} />
+          {s.overflow && locks.includes('gem') && (
+            <Btn label={`💎 ${props.continueGems ?? ''} · ${t('game.continueGems')}`} primary onPress={openByGems} />
           )}
-          {s.overflow && (
-            <Btn label={t('game.rescueSpend', { cost: boosterLabel('extraSlot') })} primary={!props.payContinue} onPress={rescueBySpend} />
+          {s.overflow && locks.length > 0 && (
+            <Btn label={t('game.rescueSpend', { cost: boosterLabel('extraSlot') })} onPress={rescueBySpend} />
           )}
           <Btn label={t('game.undoCost', { cost: boosterLabel('undo') })} onPress={undo} />
           {props.payRestart && money.rewardedAvailable() && (
@@ -1810,6 +1844,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: 10,
   },
+  slotLocked: { borderWidth: 2, borderStyle: 'dashed', borderColor: UI.dim, opacity: 0.75 },
+  slotLockIcon: { fontSize: 13 },
+  slotLockText: { color: UI.text, fontSize: 11, fontFamily: 'Nunito_900Black' },
   slot: {
     width: 46,
     height: 46,

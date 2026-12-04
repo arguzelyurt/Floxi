@@ -1,3 +1,4 @@
+import { dockLocks } from './rules';
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -219,4 +220,12 @@ test('engelli seviyeler (16+, 26+, 46+) çözülebilir ve engeller var', () => {
 test('üretim tohumlu: aynı seviye her seferinde aynı', () => {
   assert.deepEqual(levelFor(17), levelFor(17));
   assert.notDeepEqual(levelFor(17).cells, levelFor(18).cells);
+});
+
+test('kilitli rıhtım yerleri: reklam, sonra elmas; toplam en çok 5', () => {
+  assert.deepEqual(dockLocks(3), ['ad', 'gem']);
+  assert.deepEqual(dockLocks(3, ['ad']), ['gem']);
+  assert.deepEqual(dockLocks(4), ['ad']);
+  assert.deepEqual(dockLocks(5), []);
+  assert.deepEqual(dockLocks(2, [], false), ['ad']);
 });
