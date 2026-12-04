@@ -93,7 +93,7 @@ export function LivesPill({ lives, onPress, infiniteUntil = 0, small }: { lives:
   const inf = infiniteUntil > now;
   const next = msToNextLife(lives, now);
   return (
-    <Pressable onPress={onPress} disabled={!onPress} hitSlop={8} style={[styles.pill, small && styles.pillSmall, { borderBottomColor: '#F2D9E6' }]} accessibilityRole="button" accessibilityLabel={t('lives.title')}>
+    <Pressable onPress={onPress} disabled={!onPress} hitSlop={8} style={[styles.pill, small && styles.pillSmall, { borderBottomColor: '#DDC7D6' }]} accessibilityRole="button" accessibilityLabel={t('lives.title')}>
       <Image source={ICONS[inf ? 'infinite' : 'heart']} style={small ? styles.iconSmall : styles.icon} />
       <Text style={[styles.value, { color: '#E0335F' }, small && { fontSize: 14 }]}>{inf ? '∞' : s.count}</Text>
       {inf ? (

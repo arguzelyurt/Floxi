@@ -20,6 +20,9 @@ export default function AlbumScreen({ progress, onShop, onToggleShowcase }: Prop
   const entries = albumEntries(progress);
   const shown = showcaseEntries(progress);
   const doneCount = entries.filter((e) => e.done).length;
+  // 100 resmin hepsini birden çizmek ekranı yavaşlatır: açılanlar + sıradaki 12
+  const lastDone = entries.reduce((last, e, i) => (e.done ? i : last), -1);
+  const visible = entries.slice(0, lastDone + 13);
   const tile = Math.floor((width - 24 * 2 - 10 * 2) / 3);
   const slot = Math.floor((width - 24 * 2 - 16 * 2 - 10 * 2) / 3);
 
@@ -53,7 +56,7 @@ export default function AlbumScreen({ progress, onShop, onToggleShowcase }: Prop
         </View>
 
         <View style={styles.grid}>
-          {entries.map((e) => {
+          {visible.map((e) => {
             const on = progress.showcase.includes(e.pic.key) && e.done;
             return (
               <Pressable

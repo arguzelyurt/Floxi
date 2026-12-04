@@ -71,10 +71,10 @@ export const RARITY_COLOR: Record<Rarity, string> = {
   legendary: UI.gold,
 };
 const ONLY_TINT: Record<'all' | 'coins' | 'gems' | 'cash', { bg: string; fg: string }> = {
-  all: { bg: '#EFE8F8', fg: UI.text },
-  coins: { bg: '#FFF1C9', fg: '#7A5200' },
-  gems: { bg: '#DDEBFF', fg: '#1F55B8' },
-  cash: { bg: '#DDF6E6', fg: '#1E7A45' },
+  all: { bg: '#DBD4E7', fg: UI.text },
+  coins: { bg: '#E9DDBB', fg: '#7A5200' },
+  gems: { bg: '#CAD7ED', fg: '#1F55B8' },
+  cash: { bg: '#CAE1D6', fg: '#1E7A45' },
 };
 const rarityName = (r: Rarity) => t(`market.rarity.${r}` as Key);
 
@@ -415,10 +415,10 @@ function SoundPreview({ id, w, h }: { id: string; w: number; h: number }) {
 }
 
 const SOUND_TINT: Record<string, { bg: string; fg: string }> = {
-  baloncuk: { bg: '#E8FAFF', fg: '#1F8FB8' },
-  cam: { bg: '#F4EEFF', fg: '#7A3CFF' },
-  ahsap: { bg: '#FFF3E3', fg: '#A2611E' },
-  su: { bg: '#E6FBF4', fg: '#1E8A6A' },
+  baloncuk: { bg: '#D4E5ED', fg: '#1F8FB8' },
+  cam: { bg: '#DFDAED', fg: '#7A3CFF' },
+  ahsap: { bg: '#E9DED3', fg: '#A2611E' },
+  su: { bg: '#D2E6E3', fg: '#1E8A6A' },
 };
 
 function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosmetics: Cosmetics; w: number; h: number; big?: boolean; inner?: boolean }) {

@@ -16,7 +16,7 @@ export default function RewardLine({ reward, dim }: { reward: MapReward; dim?: b
       </View>
       {reward.gems > 0 && (
         <View style={styles.chip}>
-          <Text style={[styles.text, { color: '#9FD0FF' }]}>💎 {reward.gems}</Text>
+          <Text style={[styles.text, { color: '#1A649C' }]}>💎 {reward.gems}</Text>
         </View>
       )}
       {reward.cash > 0 && (

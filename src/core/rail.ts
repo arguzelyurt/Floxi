@@ -1,10 +1,8 @@
 // Ray simülasyonu: flox adım adım ilerler.
 //
-// - Flox'lar TEK TEK atılır: rayda aynı anda en çok MAX_ON_RAIL (1) flox olur. Art arda
-//   gönderme kaldırıldı; oyun çok kolaylaşıyordu. Yeni dokunuşta ekran önce raydakini bitirir.
-// - Sonuç core/rules applyMove ile birebir aynıdır (testli); çözücü, üretici ve yıldız sınırı
-//   (par) da aynı sıralı modeli kullanır.
-// - Kod birden çok flox'u destekleyecek biçimde kaldı (GAP, kuyruk); sınır tek yerden değişir.
+// - Rayda aynı anda en çok MAX_ON_RAIL (4) flox dolaşır; art arda gönderilebilir.
+// - Sonuç core/rules applyMove ile birebir aynıdır (testli, sırayla oynandığında); çözücü, üretici ve
+//   yıldız sınırı (par) sıralı modeli kullanır.
 
 import {
   conveyorPath,

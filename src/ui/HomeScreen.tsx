@@ -166,7 +166,7 @@ export default function HomeScreen(p: Props) {
         {/* Logo kartı: harfler sırayla zıplar, kesikli rayda flox'lar döner */}
         <View style={styles.logoCard}>
           <LogoRail w={logoW} h={LOGO_H} still={still} />
-          <View style={{ marginTop: 10 }}>
+          <View style={{ marginTop: 0 }}>
             <AnimatedLogo size={54} still={still} />
           </View>
         </View>
@@ -190,7 +190,7 @@ export default function HomeScreen(p: Props) {
             accessibilityRole="button"
           >
             <LinearGradient
-              colors={lives > 0 ? ['#FF7A45', '#FF4F9A'] : ['#C9C1DE', '#B3A9CF']}
+              colors={lives > 0 ? ['#FF7A45', '#FF4F9A'] : ['#B8B1CE', '#A49BC1']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={StyleSheet.absoluteFill}
@@ -222,7 +222,7 @@ export default function HomeScreen(p: Props) {
         <View style={styles.cards}>
           <Pressable style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]} onPress={p.onMissions} accessibilityRole="button">
             <Wiggle on={missionReady && !still}>
-              <View style={[styles.tileBox, { backgroundColor: '#FFE3EE' }]}>
+              <View style={[styles.tileBox, { backgroundColor: '#E9D0DD' }]}>
                 <Image source={ICONS.missions} style={styles.tileImg} />
               </View>
             </Wiggle>
@@ -247,7 +247,7 @@ export default function HomeScreen(p: Props) {
           </Pressable>
           <Pressable style={({ pressed }) => [styles.tile, dailyDone && { opacity: 0.8 }, pressed && styles.tilePressed]} onPress={p.onDaily} accessibilityRole="button">
             <Move kind="bob" ms={1400} amp={4} off={still || dailyDone}>
-              <View style={[styles.tileBox, { backgroundColor: '#E3F1FF' }]}>
+              <View style={[styles.tileBox, { backgroundColor: '#D0DDED' }]}>
                 <Image source={ICONS['tab-daily']} style={styles.tileImg} />
               </View>
             </Move>
@@ -257,7 +257,7 @@ export default function HomeScreen(p: Props) {
             <Text style={[styles.tileSub, { color: dailyDone ? '#1E8A48' : '#D8571F' }]}>{dailyDone ? '✓' : t('home.streakN', { n: streak })}</Text>
           </Pressable>
           <Pressable style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]} onPress={p.onAlbum} accessibilityRole="button">
-            <View style={[styles.tileBox, { backgroundColor: '#EFE5FF' }]}>
+            <View style={[styles.tileBox, { backgroundColor: '#DBD2ED' }]}>
               <PixelArt pic={(next ?? album[album.length - 1]).pic} size={28} silhouette={!!next} />
             </View>
             <Text style={styles.tileTitle} numberOfLines={1}>
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     backgroundColor: UI.panel,
     borderBottomWidth: 6,
-    borderBottomColor: '#EAE0E8',
+    borderBottomColor: '#D6CDD8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: UI.panel,
     borderBottomWidth: 4,
-    borderBottomColor: '#E4DAE8',
+    borderBottomColor: '#D1C7D8',
   },
   tilePressed: { transform: [{ scale: 0.96 }] },
   tileBox: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
   tileIcon: { width: 42, height: 42 },
   tileTitle: { color: UI.text, fontSize: 12, fontFamily: 'Nunito_900Black', textAlign: 'center' },
   tileSub: { color: UI.dim, fontSize: 11, fontFamily: 'Nunito_800ExtraBold' },
-  alert: { position: 'absolute', top: -6, right: -3, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#FF3D5A', borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  alert: { position: 'absolute', top: -6, right: -3, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#FF3D5A', borderWidth: 2, borderColor: '#E9E4F0', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   alertText: { color: '#FFFFFF', fontSize: 12, fontFamily: 'Nunito_900Black' },
   x2: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, borderWidth: 2, borderColor: '#FF7A1A' },
   offer: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, borderWidth: 2, borderColor: UI.gold },

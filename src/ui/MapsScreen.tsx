@@ -118,7 +118,7 @@ export default function MapsScreen({ progress, onBack, onShop, onOpen, onClaim }
                     )}
                     {current && (
                       <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-                        <View style={{ width: 3, height: 56, backgroundColor: '#E8E4FF' }} />
+                        <View style={{ width: 3, height: 56, backgroundColor: '#D4D1ED' }} />
                         <Move kind="sway" ms={1000} off={still} style={{ transformOrigin: 'left' }}>
                           <View style={{ width: 26, height: 16, backgroundColor: C.gold }} />
                         </Move>
@@ -222,7 +222,7 @@ function Dots({ done, total }: { done: number; total: number }) {
       {Array.from({ length: total }, (_, i) => (
         <View
           key={i}
-          style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: i < done ? C.gold : i === done ? '#FFFFFF' : 'rgba(255,255,255,0.25)' }}
+          style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: i < done ? C.gold : i === done ? '#E9E4F0' : 'rgba(255,255,255,0.25)' }}
         />
       ))}
     </View>

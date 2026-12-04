@@ -1,6 +1,6 @@
 // Haritalar: seviyeler haritalara bölünür. Haritalar ilerledikçe uzar (10 → 45 seviye),
-// her harita bitince ödül verilir (coin + güçlendirici). 16 harita, toplam 400 seviye.
-// 400'den sonra oyun sonsuz seviyelerle sürer; haritaların hepsi tamamlanmış görünür.
+// her harita bitince ödül verilir (coin + güçlendirici). 28 harita, toplam 1000 seviye.
+// 1000'den sonra oyun sonsuz seviyelerle sürer; haritaların hepsi tamamlanmış görünür.
 
 import { Booster } from './monetization';
 import { CASH_REWARD, mapGems } from './prices';
@@ -24,7 +24,7 @@ export interface MapDef {
 }
 
 /** Harita başına seviye sayısı: önce kısa, sonra giderek uzun */
-const SIZES = [10, 10, 12, 13, 15, 18, 20, 22, 25, 28, 30, 32, 35, 40, 42, 48];
+const SIZES = [10, 10, 12, 13, 15, 18, 20, 22, 25, 28, 30, 32, 35, 40, 42, 48, ...Array(12).fill(50)];
 
 const META: { key: string; icon: string }[] = [
   { key: 'meadow', icon: '🌼' },
@@ -43,6 +43,18 @@ const META: { key: string; icon: string }[] = [
   { key: 'moon', icon: '🌙' },
   { key: 'nebula', icon: '✨' },
   { key: 'galaxy', icon: '🪐' },
+  { key: 'candy', icon: '🍬' },
+  { key: 'bamboo', icon: '🎋' },
+  { key: 'sakura', icon: '🌸' },
+  { key: 'savanna', icon: '🦒' },
+  { key: 'swamp', icon: '🐸' },
+  { key: 'crystal', icon: '🔮' },
+  { key: 'mushwood', icon: '🍄' },
+  { key: 'storm', icon: '⚡' },
+  { key: 'rainbow', icon: '🌈' },
+  { key: 'castle', icon: '🏰' },
+  { key: 'comet', icon: '☄️' },
+  { key: 'crown', icon: '👑' },
 ];
 
 /** Harita ödülü: ilerledikçe büyür */
@@ -67,7 +79,7 @@ export const MAPS: MapDef[] = (() => {
 
 export const TOTAL_LEVELS = MAPS[MAPS.length - 1].end;
 
-/** Seviyenin ait olduğu harita (400'den sonrası: son harita) */
+/** Seviyenin ait olduğu harita (1000'den sonrası: son harita) */
 export function mapForLevel(n: number): MapDef {
   return MAPS.find((m) => n <= m.end) ?? MAPS[MAPS.length - 1];
 }

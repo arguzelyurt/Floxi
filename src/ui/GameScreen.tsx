@@ -695,7 +695,7 @@ export default function GameScreen(props: Props) {
                 height: boardH * 1.4,
                 width: boardW * 0.28,
                 left: -boardW * 0.3 + waveView.k * boardW * 1.35,
-                backgroundColor: '#FFFFFF',
+                backgroundColor: '#E9E4F0',
                 opacity: 0.55 * Math.sin(Math.PI * waveView.k),
                 transform: [{ rotate: '18deg' }],
               }}
@@ -1037,7 +1037,7 @@ export const FloxView = React.memo(function FloxView({ flox, size, style }: { fl
               width: eye,
               height: eye,
               borderRadius: eye,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: '#E9E4F0',
               alignItems: 'center',
               justifyContent: 'flex-end',
             }}
@@ -1227,13 +1227,13 @@ export const Pixel = React.memo(function Pixel(props: {
               height: size,
               top: -size * 0.55,
               left: -size * 0.55,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: '#E9E4F0',
               opacity: 0.28,
               transform: [{ rotate: '45deg' }],
             }}
           />
           <View
-            style={{ position: 'absolute', width: size * 0.14, height: size * 0.14, borderRadius: size, backgroundColor: '#FFFFFF', opacity: 0.8, top: size * 0.16, right: size * 0.18 }}
+            style={{ position: 'absolute', width: size * 0.14, height: size * 0.14, borderRadius: size, backgroundColor: '#FFFFFF', opacity: 0.45, top: size * 0.16, right: size * 0.18 }}
           />
         </>
       ) : style === 'boncuk' ? (
@@ -1281,7 +1281,7 @@ export function TrailDot(props: { kind: TrailStyle; x: number; y: number; k: num
             width: 4,
             height: 4,
             borderRadius: 2,
-            backgroundColor: '#FFFFFF',
+            backgroundColor: '#E9E4F0',
             opacity: fade,
           }}
         />
@@ -1438,7 +1438,7 @@ export function PopView(props: { kind: PopStyle; x: number; y: number; size: num
               width: bit,
               height: bit,
               borderRadius: 1,
-              backgroundColor: i % 2 ? '#FFFFFF' : color,
+              backgroundColor: i % 2 ? '#E9E4F0' : color,
               opacity: 1 - t,
               transform: [{ rotate: `${Math.round(t * 180 + i * 30)}deg` }],
             }}
@@ -1749,7 +1749,7 @@ const styles = StyleSheet.create({
   title: { color: UI.text, fontSize: 20, fontFamily: 'Nunito_800ExtraBold' },
   back: { color: UI.text, fontSize: 34, fontFamily: 'Nunito_700Bold', marginTop: -6, paddingRight: 4 },
   cellMark: { color: 'rgba(18,20,28,0.75)', fontFamily: 'Nunito_900Black' },
-  gloss: { position: 'absolute', backgroundColor: '#FFFFFF', opacity: 0.45 },
+  gloss: { position: 'absolute', backgroundColor: '#FFFFFF', opacity: 0.25 },
   floxSym: { color: 'rgba(18,20,28,0.8)', fontFamily: 'Nunito_900Black', marginBottom: -2 },
   lock: {
     width: 56,
@@ -1776,7 +1776,7 @@ const styles = StyleSheet.create({
   },
   coinText: { color: UI.goldText, fontFamily: 'Nunito_800ExtraBold', fontSize: 16 },
   coinPlus: { color: UI.accentText, fontFamily: 'Nunito_900Black', fontSize: 16 },
-  meter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, marginTop: -2, marginBottom: 6, minHeight: 30 },
+  meter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, backgroundColor: 'rgba(233,228,240,0.9)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, marginTop: -2, marginBottom: 6, minHeight: 30 },
   meterStars: { color: UI.goldText, fontSize: 17, letterSpacing: 1 },
   meterText: { color: UI.text, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', flexShrink: 1 },
   meterQ: { width: 22, height: 22, borderRadius: 11, backgroundColor: UI.panelHi, alignItems: 'center', justifyContent: 'center' },

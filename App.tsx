@@ -97,6 +97,7 @@ import { MarketPage } from './src/ui/MarketScreen';
 import { LivesPanel } from './src/ui/money';
 import { Wheel } from './src/ui/Fortune';
 import ChestOpen from './src/ui/ChestOpen';
+import { RewardFlyHost, useRewardWatch } from './src/ui/RewardFly';
 import type { Reward } from './src/core/chests';
 import Sheet from './src/ui/Sheet';
 import AdBanner, { BANNER_H, bannerOn } from './src/ui/AdBanner';
@@ -222,6 +223,7 @@ export default function App() {
 
   // Oyun ekranı açıldığı seviyeyi kendisi tutar: kazanınca progress.level artsa da kazanma kartı ekranda kalır
   const n = screen.kind === 'level' ? screen.n : (progress?.level ?? 1);
+  useRewardWatch(progress);
   const level = useMemo(() => levelFor(n), [n]);
   const today = dailyKey(new Date());
   const dailyKeyOpen = screen.kind === 'daily' ? screen.key : null;
@@ -848,6 +850,7 @@ export default function App() {
             <ActivityIndicator color={UI.accent} />
           </View>
         )}
+        <RewardFlyHost />
         {ready && !introDone && <IntroSplash onDone={() => setIntroDone(true)} />}
         </View>
       </SafeAreaView>

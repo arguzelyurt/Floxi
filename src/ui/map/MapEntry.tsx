@@ -84,7 +84,7 @@ export default function MapEntry({ level, onPress }: { level: number; onPress():
                 {!locked && <PixelArt pic={pic} size={now ? 34 : 24} filled={now ? Math.round((cells * pr.done) / pr.total) : undefined} />}
                 {now && (
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-                    <View style={{ width: 2, height: 38, backgroundColor: '#E8E4FF' }} />
+                    <View style={{ width: 2, height: 38, backgroundColor: '#D4D1ED' }} />
                     <Move kind="sway" ms={1000} off={still} style={{ transformOrigin: 'left' }}>
                       <View style={{ width: 18, height: 11, backgroundColor: C.gold }} />
                     </Move>

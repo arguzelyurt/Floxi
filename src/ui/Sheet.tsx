@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { UI } from '../game/palette';
+import { RewardFlyHost } from './RewardFly';
 
 /** Alttan açılan basit pencere. */
 export default function Sheet({ visible, onClose, children }: { visible: boolean; onClose(): void; children: React.ReactNode }) {
@@ -8,6 +9,7 @@ export default function Sheet({ visible, onClose, children }: { visible: boolean
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} />
       <View style={styles.sheet}>{children}</View>
+      <RewardFlyHost />
     </Modal>
   );
 }

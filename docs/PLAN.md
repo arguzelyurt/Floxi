@@ -108,7 +108,7 @@ Not: İlk planda "Süper Flox" (bir rengi tek turda temizle) vardı. Çıkarıld
 - [ ] AdMob banner birim kimlikleri (PROD_UNITS.banner)
 
 ### Faz 4.8 — Tek tek atış, açık tema, ASMR, hareketli temalar
-- [x] Tek tek atış: rayda aynı anda tek flox (`rail.ts` MAX_ON_RAIL = 1); yeni dokunuş raydakinin turunu hemen bitirir. Çözücü, üretici ve oyun aynı sıralı model
+- [x] (Sonradan değişti: rayda aynı anda 4 flox, `rail.ts` MAX_ON_RAIL = 4.) Çözücü, üretici ve oyun aynı sıralı model
 - [x] Yıldızlar: par = çözücünün çözümündeki rıhtıma inen flox sayısı (+1 pay kalktı); 3★ ≤ par, 2★ ≤ par + 2. Bir flox daha inerse yıldız gidecekse gösterge kırmızı uyarı verir
 - [x] Zorluk eğrisi sıkılaştı (`targetWinRate`, bot oranı): 1–10 ≈ %71, 11–40 ≈ %46, 41–100 ≈ %40, 100+ ≈ %33, Zor ≈ %21 (ölçüm). Yarım kalan eski seviye kaydı silinir (`genV`)
 - [x] Açık, renkli tema; koyu tema kaldırıldı. Palet `palette.ts` (UI, FONT), yazı tipleri Baloo 2 + Nunito, zemin `ui/Backdrop.tsx` (gök mavisi → krem → pembe, yükselen parçacıklar). Ana sayfa tasarımdaki gibi (logo kartı, gradyan Oyna, açık harita şeridi, 4'lü kartlar, ince kumbara), beyaz alt bar, açık haritalar ve pencereler, temaların açık sürümleri, açık uygulama ikonu
@@ -130,3 +130,11 @@ Not: İlk planda "Süper Flox" (bir rengi tek turda temizle) vardı. Çıkarıld
 - [ ] App Store Connect ve Play Console kurulumu, Play kapalı testi (12 kişi / 14 gün)
 - [ ] EAS production derlemesi ve gönderim
 - [x] İngilizce arayüz (otomatik dil algılama + Ayarlar'da seçim), İngilizce mağaza metinleri ve görselleri; yayın bütün ülkelere açılabilir
+
+### Faz 4.9 — Denge, 1000 seviye, yumuşak renkler, ödül akışı
+- [x] Zorluk: yavaş zorlaşan ana hat + 10'luk dalga (`CURVE`, `WAVE`); resim seviyeleri çerçeveli (artık bedava değil); 1000 seviyenin tamamı çözücüyle doğrulandı
+- [x] Şekiller: `src/core/shapes.ts` (36 simetrik siluet × 7 renk deseni). `GEN_V` 3
+- [x] 28 harita, 1000 seviye (1000'den sonrası sonsuz). Koleksiyon 100 resim (5, 15 … 995. seviyeler)
+- [x] Toplar ve zeminler kısıldı (parlak beyaz/krem yok)
+- [x] Ödül akışı `ui/RewardFly.tsx`: coin/elmas/kağıt para artınca yukarı akar
+- [ ] Telefonda denge, renk ve efekt denemesi

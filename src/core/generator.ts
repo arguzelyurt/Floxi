@@ -8,6 +8,7 @@
 // büyüklüğüyle ayarlanır. Zor seviyelerde rıhtımda bir yer eksik.
 
 import { PICTURES, Picture } from './pictures';
+import { band, PATTERNS, SHAPES, SIMPLE_SHAPES } from './shapes';
 import { applyMove, Cell, EMPTY, Flox, initialState, Level, legalMoves, Lock, reveal, runLoop } from './rules';
 import { hashSeed, mulberry32, pick, randInt, Rng, shuffle } from './rng';
 import { solve } from './solver';
@@ -33,19 +34,34 @@ export interface Difficulty {
   target: number;
 }
 
+/** Eğrinin ana hattı: [seviye, hedef bot kazanma oranı]. Arası doğrusal. */
+const CURVE: [number, number][] = [[4, 0.66], [10, 0.5], [25, 0.4], [60, 0.33], [150, 0.28], [400, 0.24], [1000, 0.2]];
+/** Her 10 seviyelik dalga (1-9, 0 = Zor): girişte nefes, sona doğru tırmanış */
+const WAVE = [-0.1, 0.09, 0.06, 0.03, 0, 0.1, 0.03, 0, -0.03, -0.05];
+
 /**
  * Seviyeye göre hedef bot kazanma oranı (rastgele oynayan bir bot; insan bundan çok daha iyi oynar).
- * Eğri yumuşak: ilk seviyeler kolay, sonra yavaşça zorlaşır, 100'den sonra sabitlenir.
- * Zor seviyeler biraz zor, resim seviyeleri dinlenme (biraz kolay).
+ * İlk 3 seviye öğretici; sonra ana hat yavaşça zorlaşır, üstüne 10'luk dalga biner:
+ * ne sürekli zor ne sürekli kolay. Zor seviyeler (10'un katı) dalganın tepesi, resim seviyeleri dinlenme.
  */
 export function targetWinRate(n: number, hard: boolean, picture: boolean): number {
-  const t = n <= 3 ? 1 : n <= 5 ? 0.72 : n <= 10 ? 0.58 : n <= 20 ? 0.48 : n <= 40 ? 0.42 : n <= 100 ? 0.36 : 0.32;
-  return Math.max(0.18, t - (hard ? 0.12 : 0) + (picture ? 0.1 : 0));
+  if (n <= 3) return 1;
+  let base = CURVE[CURVE.length - 1][1];
+  for (let i = 1; i < CURVE.length; i++) {
+    const [b, tb] = CURVE[i];
+    const [a, ta] = CURVE[i - 1];
+    if (n <= b) {
+      base = ta + ((tb - ta) * (Math.max(a, n) - a)) / (b - a);
+      break;
+    }
+  }
+  const wave = hard ? -0.1 : n % 10 === 0 ? 0 : WAVE[n % 10];
+  return Math.max(0.12, Math.min(0.8, base + wave + (picture ? 0.05 : 0)));
 }
 
 /**
  * 3 yıldız sınırı: çözücünün bulduğu çözümde rıhtıma inen flox sayısı (ek pay yok).
- * Flox'lar tek tek atıldığı için çözücünün modeli oyunla birebir aynıdır; 3★ her zaman mümkündür.
+ * Oyuncu flox'ları sırayla göndererek çözümü birebir uygulayabilir; 3★ her zaman mümkündür.
  */
 export function parFor(level: Level): number {
   const r = solve(level, initialState(level), 12000);
@@ -60,8 +76,8 @@ export const isHardLevel = (n: number): boolean => n >= 10 && n % 10 === 0;
 export function difficultyFor(n: number): Difficulty {
   // 1-3 öğretici; 4'ten itibaren şeritler karışık, 8'den sonra 5 renk ve küçük rıhtım, 15'ten sonra 6 renk
   const hard = isHardLevel(n);
-  const size = n <= 3 ? 8 : n <= 6 ? 10 : n <= 40 ? 12 : 13;
-  const colors = n <= 3 ? 3 : n <= 7 ? 4 : n <= 14 ? 5 : 6;
+  const size = n <= 3 ? 8 : n <= 6 ? 10 : n <= 40 ? 12 : n <= 200 ? 13 : 14;
+  const colors = n <= 3 ? 3 : n <= 7 ? 4 : n <= 14 ? 5 : n <= 120 ? 6 : n <= 500 ? (n % 3 === 0 ? 7 : 6) : n % 2 ? 7 : 6;
   const lanes = n <= 2 ? 2 : n <= 6 ? 3 : n <= 35 ? 4 : 5;
   const charges = size <= 12 ? [4, 6, 8] : [5, 8, 10];
   const baseDock = n <= 3 ? 5 : n <= 5 ? 4 : 3;
@@ -82,123 +98,75 @@ export function difficultyFor(n: number): Difficulty {
   };
 }
 
-/** Sol-sağ simetrik rastgele piksel resim: hücresel otomatla yumuşatılmış şekil + Voronoi renk bölgeleri */
-export function randomPicture(rng: Rng, size: number, colors: number, layered = false): Picture {
+/**
+ * Şekil + desen + renkler: `variant` (seviye no) şekli ve deseni sırayla gezer, komşu seviyeler
+ * birbirine benzemez; renkler tohumdan gelir. Sonuç sol-sağ simetriktir.
+ */
+export function shapePicture(rng: Rng, size: number, colors: number, variant: number): Picture {
+  const pool = size < 12 ? SIMPLE_SHAPES : SHAPES.length;
+  // 11, şekil sayısıyla aralarında asal: hepsi sırayla gelir
+  const shape = SHAPES[(variant * 11) % pool];
+  const pattern = (variant + Math.floor(variant / SHAPES.length)) % PATTERNS;
   const w = size;
   const h = size;
-  const half = Math.ceil(w / 2);
-  let mask: boolean[] = [];
-  for (let attempt = 0; attempt < 20; attempt++) {
-    mask = new Array(w * h).fill(false);
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < half; x++) {
-        const v = rng() < 0.62;
-        mask[y * w + x] = v;
-        mask[y * w + (w - 1 - x)] = v;
-      }
-    for (let it = 0; it < 2; it++) {
-      const next = mask.slice();
-      for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++) {
-          let n = 0;
-          for (let dy = -1; dy <= 1; dy++)
-            for (let dx = -1; dx <= 1; dx++) {
-              const xx = x + dx;
-              const yy = y + dy;
-              if (xx >= 0 && xx < w && yy >= 0 && yy < h && mask[yy * w + xx]) n++;
-            }
-          next[y * w + x] = n >= 5;
-        }
-      mask = next;
-    }
-    const filled = mask.filter(Boolean).length;
-    if (filled >= w * h * 0.45) break;
-  }
-  if (mask.filter(Boolean).length < w * h * 0.3) mask = mask.map(() => true);
-
-  const palette = shuffle([...Array(PALETTE_SIZE).keys()], rng).slice(0, colors);
-  const seeds = Array.from({ length: colors + randInt(rng, 0, 2) }, (_, i) => ({
-    x: randInt(rng, 0, half - 1),
-    y: randInt(rng, 0, h - 1),
-    color: palette[i % colors],
-  }));
-  const cells: Cell[] = new Array(w * h).fill(EMPTY);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < half; x++) {
-      if (!mask[y * w + x]) continue;
-      let best = seeds[0];
-      let bd = Infinity;
-      for (const s of seeds) {
-        const d = Math.abs(s.x - x) + Math.abs(s.y - y);
-        if (d < bd) {
-          bd = d;
-          best = s;
-        }
-      }
-      cells[y * w + x] = best.color;
-      cells[y * w + (w - 1 - x)] = best.color;
-    }
-  return { key: '', title: '', w, h, cells: layered ? layer(cells, w, h, palette, rng) : cells };
-}
-
-/**
- * Hücreleri dış kenara uzaklıklarına göre renk bantlarına böler (soğan gibi), %25'i Voronoi
- * rengini korur. Böylece içerideki renkler ancak dıştakiler silinince görünür olur.
- * Simetriyi korumak için rastgelelik sol yarıda üretilip aynalanır.
- */
-function layer(cells: Cell[], w: number, h: number, palette: number[], rng: Rng): Cell[] {
-  const depth = new Array(w * h).fill(-1);
+  const norm = (i: number) => ((i + 0.5) / size) * 2 - 1;
+  const inside = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h && shape(Math.abs(norm(x)), norm(y));
+  const mask = Array.from({ length: w * h }, (_, i) => inside(i % w, (i / w) | 0));
+  // Kenara uzaklık (soğan deseni için)
+  const depth = mask.map(() => -1);
   let q: number[] = [];
-  const N = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ];
-  for (let i = 0; i < w * h; i++) {
-    if (cells[i] === EMPTY) continue;
-    const x = i % w;
-    const y = (i / w) | 0;
-    const edge = N.some(([dx, dy]) => {
-      const xx = x + dx;
-      const yy = y + dy;
-      return xx < 0 || yy < 0 || xx >= w || yy >= h || cells[yy * w + xx] === EMPTY;
+  const around = (i: number) =>
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => {
+      const x = (i % w) + dx;
+      const y = ((i / w) | 0) + dy;
+      return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x;
     });
-    if (edge) {
+  mask.forEach((m, i) => {
+    if (m && around(i).some((j) => j < 0 || !mask[j])) {
       depth[i] = 0;
       q.push(i);
     }
-  }
+  });
   while (q.length) {
     const next: number[] = [];
-    for (const i of q) {
-      const x = i % w;
-      const y = (i / w) | 0;
-      for (const [dx, dy] of N) {
-        const xx = x + dx;
-        const yy = y + dy;
-        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-        const j = yy * w + xx;
-        if (cells[j] !== EMPTY && depth[j] < 0) {
+    for (const i of q)
+      for (const j of around(i))
+        if (j >= 0 && mask[j] && depth[j] < 0) {
           depth[j] = depth[i] + 1;
           next.push(j);
         }
-      }
-    }
     q = next;
   }
-  const bands = shuffle(palette, rng);
-  const out = cells.slice();
-  const half = Math.ceil(w / 2);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < half; x++) {
-      const i = y * w + x;
-      if (cells[i] === EMPTY) continue;
-      const keep = rng() < 0.25;
-      const c = keep ? cells[i] : bands[Math.floor(depth[i] / 1.5) % bands.length];
-      out[i] = c;
-      out[y * w + (w - 1 - x)] = c;
-    }
+  const palette = shuffle([...Array(PALETTE_SIZE).keys()], rng).slice(0, colors);
+  const raw = mask.map((m, i) => (m ? band(pattern, norm(i % w), norm((i / w) | 0), depth[i]) : -1));
+  const bands = [...new Set(raw.filter((v) => v >= 0))].sort((a, b) => a - b);
+  // Bant sayısı renkten azsa kenar çizgisi ayrı renk olur
+  const outline = bands.length < colors;
+  const cells: Cell[] = raw.map((v, i) => {
+    if (v < 0) return EMPTY;
+    if (outline && depth[i] === 0) return palette[colors - 1];
+    return palette[bands.indexOf(v) % (outline ? colors - 1 : colors)];
+  });
+  return { key: '', title: '', w, h, cells };
+}
+
+/** Koleksiyon resminin çevresine iki renkli çerçeve: önce çerçeve soyulur, resim seviyesi bedava olmaz */
+export function framed(pic: Picture, rng: Rng, rings: number): Picture {
+  const used = new Set(pic.cells);
+  const free = shuffle([...Array(PALETTE_SIZE).keys()].filter((c) => !used.has(c)), rng);
+  let out = pic;
+  for (let r = 0; r < rings; r++) {
+    const w = out.w + 2;
+    const h = out.h + 2;
+    const cells: Cell[] = [];
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const edge = x === 0 || y === 0 || x === w - 1 || y === h - 1;
+        const side = Math.min(x, w - 1 - x) + Math.min(y, h - 1 - y);
+        cells.push(edge ? free[(r * 2 + (Math.floor(side / 3) % 2)) % free.length] : out.cells[(y - 1) * out.w + x - 1]);
+      }
+    out = { ...out, w, h, cells };
+  }
   return out;
 }
 
@@ -268,9 +236,9 @@ export function pickHidden(pic: Picture, frac: number, rng: Rng): number[] {
   return stillHidden.flatMap((h, i) => (h && rng() < frac ? [i] : []));
 }
 
-export function buildLevel(id: string, seed: number, d: Difficulty, pic?: Picture): Level {
+export function buildLevel(id: string, seed: number, d: Difficulty, pic?: Picture, variant = seed % 997, rings = 0): Level {
   const rng = mulberry32(seed);
-  const picture = pic ?? randomPicture(rng, d.size, d.colors, d.layered);
+  const picture = pic ? (rings ? framed(pic, rng, rings) : pic) : shapePicture(rng, d.size, d.colors, variant);
   const seq = solutionSequence(picture, rng, d.charges);
   const obstacles = !pic;
   const { lanes, locks } = dealToLanes(seq, d.lanes, rng, obstacles ? d.lockedLanes : 0);
@@ -313,7 +281,7 @@ export function botWinRate(level: Level, plays = 24): number {
 function shuffleLanes(level: Level, rng: Rng, target: number): Level {
   let best = level;
   let bestGap = Math.abs(botWinRate(level) - target);
-  for (let attempt = 0; attempt < 10 && bestGap > 0.06; attempt++) {
+  for (let attempt = 0; attempt < 14 && bestGap > 0.05; attempt++) {
     const cand: Level = { ...level, lanes: level.lanes.map((l) => shuffle(l, rng)) };
     if (!solve(cand, initialState(cand), 12000).moves) continue;
     const gap = Math.abs(botWinRate(cand) - target);
@@ -333,18 +301,32 @@ export function levelFor(n: number): Level {
   const target = targetWinRate(n, d.hard, !!pic);
   const dd = { ...d, charges, target };
   const seed = hashSeed(`floxi-level-${n}`);
-  // Birkaç tohum dene, hedef zorluğa en yakın olanı al (her cihazda aynı sonuç)
-  let best = buildLevel(`L${n}`, seed, dd, pic);
-  let gap = Math.abs(botWinRate(best) - target);
-  for (let k = 1; k < 6 && gap > 0.08; k++) {
-    const cand = buildLevel(`L${n}`, seed + k * 7919, dd, pic);
-    const g = Math.abs(botWinRate(cand) - target);
-    if (g < gap) {
-      best = cand;
-      gap = g;
+  // Resim seviyeleri: ilk resimden sonra çerçeveli (tahta en çok 14 piksel)
+  const room = pic ? Math.floor((14 - Math.max(pic.w, pic.h)) / 2) : 0;
+  const rings = pic && n > 5 ? Math.max(0, Math.min(n > 40 ? 2 : 1, room)) : 0;
+  // Birkaç tohum dene, hedef zorluğa en yakın olanı al (her cihazda aynı sonuç).
+  // Hâlâ fazla kolaysa sırayla: başka desen, rıhtımdan bir/iki yer eksik.
+  let best: Level | null = null;
+  let gap = Infinity;
+  let rate = 1;
+  const docks = [d.dockSize];
+  if (n > 5 && d.dockSize > 2) docks.push(d.dockSize - 1);
+  if (n > 7 && d.dockSize > 3) docks.push(d.dockSize - 2);
+  for (const dockSize of docks) {
+    for (let k = 0; k < 10 && gap > 0.07 && (k < 5 || rate > target + 0.15); k++) {
+      const variant = k < 3 ? n : n + k * 13;
+      const cand = buildLevel(`L${n}`, seed + k * 7919, { ...dd, dockSize }, pic, variant, rings);
+      const r = botWinRate(cand);
+      const g = Math.abs(r - target);
+      if (g < gap) {
+        best = cand;
+        gap = g;
+        rate = r;
+      }
     }
+    if (rate <= target + 0.15) break;
   }
-  return { ...best, par: parFor(best) };
+  return { ...best!, par: parFor(best!) };
 }
 
 /** Günlük Mozaik: herkese aynı, tarih (UTC, YYYY-MM-DD) tohumlu. */

@@ -29,6 +29,18 @@ export const ISLAND_THEMES: IslandTheme[] = [
   T('#D8D8E8', '#4A4A64', '#5C5C74'), // ay
   T('#C77DFF', '#4B2A6E', '#4A3A6A'), // nebula
   T('#7B6CF6', '#2E2A6E', '#3E3A72'), // galaksi
+  T('#F29BC1', '#7A2F55'), // Şeker Diyarı
+  T('#9CCB5B', '#3F5E22'), // Bambu Vadisi
+  T('#EBA9C0', '#7A3F58'), // Kiraz Bahçesi
+  T('#D9A94F', '#6E501C'), // Savan
+  T('#6FA574', '#2C4A34'), // Bataklık
+  T('#8FB8E8', '#33507E'), // Kristal Mağara
+  T('#D9705F', '#6A2C24'), // Mantar Ormanı
+  T('#8A93B5', '#383F5E'), // Fırtına Tepesi
+  T('#7FCFC0', '#2B5F58'), // Gökkuşağı
+  T('#B6A6D9', '#4C3D70'), // Bulut Şatosu
+  T('#E8955A', '#703C1C'), // Kuyruklu Yıldız
+  T('#E3BE52', '#6E5614'), // Taç Adası
 ];
 
 export const islandTheme = (i: number): IslandTheme => ISLAND_THEMES[i % ISLAND_THEMES.length];

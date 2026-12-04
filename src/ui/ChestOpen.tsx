@@ -11,6 +11,7 @@ import { Key, num, t } from '../i18n';
 import { ICONS } from './icons';
 import { RARITY_COLOR } from './MarketScreen';
 import { BOOSTER_ICON } from './RewardLine';
+import { flyReward } from './RewardFly';
 
 export type ChestLook = 'bronze' | 'silver' | 'gold' | 'wheel';
 const IMG: Record<ChestLook, keyof typeof ICONS> = { bronze: 'chest-bronze', silver: 'chest-silver', gold: 'chest-gold', wheel: 'wheel' };
@@ -121,7 +122,13 @@ export default function ChestOpen(props: { look: ChestLook; title: string; rewar
         </View>
 
         {opened && (
-          <Pressable onPress={props.onClose} style={({ pressed }) => [styles.btn, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+          <Pressable
+            onPress={() => {
+              const { coins, gems, cash } = props.reward;
+              props.onClose();
+              setTimeout(() => flyReward({ coins, gems, cash }), 120);
+            }}
+            style={({ pressed }) => [styles.btn, pressed && { opacity: 0.85 }]} accessibilityRole="button">
             <Text style={styles.btnText}>{t('chest.collect')}</Text>
           </Pressable>
         )}

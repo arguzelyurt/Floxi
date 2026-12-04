@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   picStation: { width: PIC_ST, height: PIC_ST, borderRadius: 10, borderWidth: 3, borderColor: C.gold, backgroundColor: C.purple, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', left: 0, top: 0, borderColor: C.gold, backgroundColor: 'transparent' },
   done: { backgroundColor: C.green, borderColor: C.greenLight },
-  cur: { backgroundColor: C.gold, borderColor: '#FFFFFF', shadowColor: C.gold, shadowOpacity: 0.7, shadowRadius: 11, shadowOffset: { width: 0, height: 0 } },
+  cur: { backgroundColor: C.gold, borderColor: '#E9E4F0', shadowColor: C.gold, shadowOpacity: 0.7, shadowRadius: 11, shadowOffset: { width: 0, height: 0 } },
   num: { color: '#FFFFFF', fontSize: 18, fontFamily: 'Nunito_800ExtraBold' },
   stars: { marginTop: 3, color: '#B87B00', fontSize: 12, letterSpacing: 1, backgroundColor: C.pill, paddingHorizontal: 6, borderRadius: 999, overflow: 'hidden' },
   pill: { marginTop: 3, color: C.goldDark, fontSize: 11, fontFamily: 'Nunito_900Black', backgroundColor: C.pill, paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999, overflow: 'hidden' },

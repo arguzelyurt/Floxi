@@ -67,8 +67,8 @@ export function RockBase({ w, rock }: { w: number; rock: string }) {
 export function Cloud({ w = 90, opacity = 0.3 }: { w?: number; opacity?: number }) {
   return (
     <View style={{ width: w, height: w * 0.42, opacity }}>
-      <View style={{ position: 'absolute', left: w * 0.2, top: 0, width: w * 0.45, height: w * 0.3, borderRadius: w, backgroundColor: '#DDE6F5' }} />
-      <View style={{ position: 'absolute', left: 0, top: w * 0.14, width: w, height: w * 0.28, borderRadius: w, backgroundColor: '#DDE6F5' }} />
+      <View style={{ position: 'absolute', left: w * 0.2, top: 0, width: w * 0.45, height: w * 0.3, borderRadius: w, backgroundColor: '#CAD2E4' }} />
+      <View style={{ position: 'absolute', left: 0, top: w * 0.14, width: w, height: w * 0.28, borderRadius: w, backgroundColor: '#CAD2E4' }} />
     </View>
   );
 }

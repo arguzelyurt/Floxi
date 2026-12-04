@@ -12,10 +12,10 @@ export const C = {
   greenText: '#0F3D2A',
   track: '#6B5CA5',
   ties: '#B07A4E',
-  pill: 'rgba(255,255,255,0.9)',
-  sheet: '#FFFFFF',
+  pill: 'rgba(233,228,240,0.92)',
+  sheet: '#E9E4F0',
   sheetEdge: '#E4DAF7',
-  inset: '#F4EEFF',
+  inset: '#DFDAED',
   text: '#2A2550',
   dim: '#6A6390',
   sky: '#2A2550',
@@ -26,9 +26,9 @@ export const C = {
 
 // Açık gündüz göğü: gök mavisi → açık mavi → krem
 const STOPS: [number, number[]][] = [
-  [0, [0x8f, 0xd8, 0xff]],
-  [0.55, [0xc9, 0xf0, 0xff]],
-  [1, [0xff, 0xf6, 0xec]],
+  [0, [0x84, 0xc4, 0xe8]],
+  [0.55, [0xb4, 0xd6, 0xe6]],
+  [1, [0xe8, 0xdc, 0xd2]],
 ];
 
 function colorAt(t: number): string {
@@ -41,7 +41,7 @@ function colorAt(t: number): string {
       return `rgb(${c[0]},${c[1]},${c[2]})`;
     }
   }
-  return 'rgb(255,246,236)';
+  return 'rgb(232,220,210)';
 }
 
 /** Yukarıdan aşağı gökyüzü geçişi (ek paket gerektirmez: ince şeritler) */

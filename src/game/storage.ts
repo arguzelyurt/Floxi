@@ -96,7 +96,7 @@ export interface Progress {
 }
 
 /** Seviye üretici sürümü (generator değişince artar) */
-export const GEN_V = 2;
+export const GEN_V = 3;
 const KEY = 'floxi.progress.v1';
 
 export const todayUTC = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);

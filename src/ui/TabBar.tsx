@@ -104,5 +104,5 @@ const styles = StyleSheet.create({
   bubble: { position: 'absolute', width: 50, height: 40, borderRadius: 20 },
   label: { color: '#8C86AA', fontSize: 11, fontFamily: 'Nunito_800ExtraBold' },
   dotWrap: { position: 'absolute', top: -1, right: 6 },
-  dot: { width: 13, height: 13, borderRadius: 7, backgroundColor: UI.danger, borderWidth: 2, borderColor: '#FFFFFF' },
+  dot: { width: 13, height: 13, borderRadius: 7, backgroundColor: UI.danger, borderWidth: 2, borderColor: '#E9E4F0' },
 });

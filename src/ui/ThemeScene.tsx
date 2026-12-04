@@ -58,7 +58,7 @@ export default function ThemeScene({ theme, w, h, mini }: { theme: Theme; w: num
                     width: cw,
                     height: cw * 0.38,
                     borderRadius: cw,
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: '#E9E4F0',
                     opacity: 0.75,
                     transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, w + cw * 2] }) }],
                   }}
@@ -185,7 +185,7 @@ function Waves({ vals, w, h, k, on }: { vals: Animated.Value[]; w: number; h: nu
           transform: on ? [{ translateY: vals[1].interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -6 * k, 0] }) }] : [],
         }}
       />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 30 * k, backgroundColor: '#FFE3A8' }} />
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 30 * k, backgroundColor: '#E9D09C' }} />
       <Animated.View style={{ position: 'absolute', left: -band, bottom: 26 * k, height: 16 * k, flexDirection: 'row', borderRadius: 8, overflow: 'hidden', transform: move(vals[0]) }}>
         {stripes('#57C7F0', '#7FD8F7')}
       </Animated.View>

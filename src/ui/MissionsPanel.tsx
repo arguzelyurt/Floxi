@@ -12,6 +12,7 @@ import { UI } from '../game/palette';
 import { t } from '../i18n';
 import { ICONS } from './icons';
 import { fmtMs, useNow } from './money';
+import { RewardFlyHost } from './RewardFly';
 
 interface Props {
   visible: boolean;
@@ -182,6 +183,7 @@ export default function MissionsPanel(props: Props) {
             </>
           )}
         </Animated.View>
+        <RewardFlyHost />
       </View>
     </Modal>
   );
@@ -254,7 +256,7 @@ function Row(p: {
       ) : (
         <View style={styles.reward}>
           <Image source={ICONS[icon]} style={styles.claimCoin} />
-          <Text style={[styles.rewardText, icon === 'gem' && { color: '#9FD0FF' }]}>{p.reward}</Text>
+          <Text style={[styles.rewardText, icon === 'gem' && { color: '#1A649C' }]}>{p.reward}</Text>
           {extraText && <Text style={styles.extra}>{extraText}</Text>}
         </View>
       )}
@@ -295,20 +297,20 @@ const styles = StyleSheet.create({
   tabText: { color: UI.dim, fontSize: 16, fontFamily: 'Nunito_900Black' },
   tabBadge: { backgroundColor: UI.danger, borderRadius: 9, minWidth: 18, paddingHorizontal: 5, height: 18, alignItems: 'center', justifyContent: 'center' },
   tabBadgeText: { color: '#fff', fontSize: 12, fontFamily: 'Nunito_900Black' },
-  expire: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F4EEFF', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
-  expireHot: { backgroundColor: '#FFE8E8', borderWidth: 1.5, borderColor: UI.danger },
+  expire: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#DFDAED', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
+  expireHot: { backgroundColor: '#E9D4D8', borderWidth: 1.5, borderColor: UI.danger },
   expireText: { flex: 1, color: '#FFB4A8', fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
   expireTime: { color: '#FF7A6E', fontSize: 16, fontFamily: 'Nunito_900Black', fontVariant: ['tabular-nums'] },
   missed: { color: UI.dim, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
   bigTag: { alignSelf: 'flex-start', backgroundColor: '#4FA3FF', color: '#fff', fontSize: 10, fontFamily: 'Nunito_900Black', borderRadius: 6, paddingHorizontal: 6, overflow: 'hidden' },
-  extra: { color: '#9FD0FF', fontFamily: 'Nunito_900Black', fontSize: 11 },
+  extra: { color: '#1A649C', fontFamily: 'Nunito_900Black', fontSize: 11 },
   backdrop: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(42,37,80,0.45)' },
   card: { position: 'absolute', left: 14, right: 14, top: 70, backgroundColor: UI.panel, borderRadius: 26, padding: 16, gap: 10, borderWidth: 3, borderColor: UI.accent },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headIcon: { width: 58, height: 58, marginTop: -26, marginLeft: -4 },
   title: { color: UI.text, fontSize: 26, fontFamily: 'Baloo2_800ExtraBold' },
   ends: { color: UI.goldText, fontSize: 13, fontFamily: 'Nunito_800ExtraBold' },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: UI.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFFFFF' },
+  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: UI.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#E9E4F0' },
   closeText: { color: '#FFFFFF', fontSize: 18, fontFamily: 'Nunito_900Black' },
   chestRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   chestBar: { flex: 1, height: 26, borderRadius: 13, backgroundColor: UI.bg, overflow: 'hidden', justifyContent: 'center' },
@@ -317,10 +319,10 @@ const styles = StyleSheet.create({
   chestIcon: { width: 58, height: 58 },
   chestDone: { position: 'absolute', right: -2, bottom: 0, color: UI.accentText, fontSize: 22, fontFamily: 'Baloo2_800ExtraBold' },
   chestText: { color: UI.dim, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F6F1FC', borderRadius: 18, padding: 10, borderWidth: 2, borderColor: 'transparent' },
-  rowReady: { borderColor: UI.gold, backgroundColor: '#FFF6D6' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#E1DDEA', borderRadius: 18, padding: 10, borderWidth: 2, borderColor: 'transparent' },
+  rowReady: { borderColor: UI.gold, backgroundColor: '#E9E1C7' },
   rowDone: { opacity: 0.6 },
-  iconTile: { width: 54, height: 54, borderRadius: 14, backgroundColor: '#CFE6FA', alignItems: 'center', justifyContent: 'center' },
+  iconTile: { width: 54, height: 54, borderRadius: 14, backgroundColor: '#BDD2E8', alignItems: 'center', justifyContent: 'center' },
   rowIcon: { width: 44, height: 44 },
   label: { color: UI.text, fontSize: 15, fontFamily: 'Nunito_800ExtraBold' },
   bar: { height: 18, borderRadius: 9, backgroundColor: UI.bg, overflow: 'hidden', justifyContent: 'center' },
