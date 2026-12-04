@@ -426,6 +426,19 @@ export default function GameScreen(props: Props) {
     // Hamle yapılmış bir denemeyi baştan başlatmak 1 can harcar
     const played = history.length > 0 || railRef.current.s.launches > 0;
     if (played && props.payRestart && !props.payRestart()) return;
+    resetBoard();
+  };
+
+  // Reklamla kazanılan can doğrudan bu yeniden başlamaya gider (can sayısı değişmez)
+  const restartByAd = async () => {
+    if (adBusy) return;
+    setAdBusy(true);
+    const ok = await money.watchAd('life');
+    setAdBusy(false);
+    if (ok) resetBoard();
+  };
+
+  const resetBoard = () => {
     const fresh = railFrom(initialState(level));
     railRef.current = fresh;
     setRail(fresh);
@@ -959,6 +972,9 @@ export default function GameScreen(props: Props) {
             <Btn label={t('game.rescueSpend', { cost: boosterLabel('extraSlot') })} primary={!props.payContinue} onPress={rescueBySpend} />
           )}
           <Btn label={t('game.undoCost', { cost: boosterLabel('undo') })} onPress={undo} />
+          {props.payRestart && money.rewardedAvailable() && (
+            <Btn label={t('game.restartAd')} gold loading={adBusy} onPress={restartByAd} />
+          )}
           <Btn label={props.payRestart ? t('game.restartLife') : t('game.restartFull')} onPress={restart} />
           <TextLink label={t('common.home')} onPress={props.onExit} />
         </Overlay>

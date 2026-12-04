@@ -1,6 +1,6 @@
 // Ray simülasyonu: flox adım adım ilerler.
 //
-// - Rayda aynı anda en çok MAX_ON_RAIL (4) flox dolaşır; art arda gönderilebilir.
+// - Rayda aynı anda en çok MAX_ON_RAIL (3) flox dolaşır; art arda gönderilebilir.
 // - Sonuç core/rules applyMove ile birebir aynıdır (testli, sırayla oynandığında); çözücü, üretici ve
 //   yıldız sınırı (par) sıralı modeli kullanır.
 
@@ -21,7 +21,7 @@ import {
 /** Raya giriş aralığı (durak) */
 export const GAP = 2;
 /** Rayda + girişte aynı anda en fazla flox */
-export const MAX_ON_RAIL = 4;
+export const MAX_ON_RAIL = 3;
 
 export interface Rider {
   id: number;

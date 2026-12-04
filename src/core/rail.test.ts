@@ -42,16 +42,16 @@ function ticks(level: Level, r: RailState, n: number) {
   return cur;
 }
 
-test('rayda en fazla 4 flox olabilir; 5. flox gönderilemez', () => {
-  assert.equal(MAX_ON_RAIL, 4);
+test('rayda en fazla 3 flox olabilir; 4. flox gönderilemez', () => {
+  assert.equal(MAX_ON_RAIL, 3);
   const level = levelFor(30);
   let r = railFrom(initialState(level));
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 3; k++) {
     const open = r.s.lanes.findIndex((l, li) => l.length > 0 && !(level.locks ?? []).some((x) => x.lane === li));
     if (open < 0) break;
     r = launch(level, r, { from: 'lane', index: open });
   }
-  if (r.riders.length + r.queue.length === 4) {
+  if (r.riders.length + r.queue.length === 3) {
     const before = r.s.launches;
     const open = r.s.lanes.findIndex((l, li) => l.length > 0 && !(level.locks ?? []).some((x) => x.lane === li));
     if (open >= 0) {
