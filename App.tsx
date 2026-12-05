@@ -97,7 +97,8 @@ import { MarketPage } from './src/ui/MarketScreen';
 import { LivesPanel } from './src/ui/money';
 import { Wheel } from './src/ui/Fortune';
 import ChestOpen from './src/ui/ChestOpen';
-import { RewardFlyHost, useRewardWatch } from './src/ui/RewardFly';
+import { RewardFlyHost, useRewardWatch, holdReward } from './src/ui/RewardFly';
+import { WHEEL } from './src/core/chests';
 import type { Reward } from './src/core/chests';
 import Sheet from './src/ui/Sheet';
 import AdBanner, { BANNER_H, bannerOn } from './src/ui/AdBanner';
@@ -596,10 +597,12 @@ export default function App() {
                         wheelFree: freeSpinReady(progress.wheelDay, localDay(trustedNow(progress))),
                         onChest: (kind) => runEconomy((p) => {
                           const r = openChest(p, kind);
+                          if (r) holdReward(r.reward);
                           return r && { p: r.p, out: r.reward };
                         }),
                         onSpin: () => runEconomy((p) => {
                           const r = spin(p, localDay(trustedNow(p)));
+                          if (r) holdReward(WHEEL[r.index].reward);
                           return r && { p: r.p, out: r.index };
                         }),
                         onCashPack: () => !!runEconomy((p) => {
@@ -791,6 +794,7 @@ export default function App() {
                 onSpin={() =>
                   runEconomy((p) => {
                     const r = spin(p, localDay(trustedNow(p)));
+                    if (r) holdReward(WHEEL[r.index].reward);
                     return r && { p: r.p, out: r.index };
                   })
                 }

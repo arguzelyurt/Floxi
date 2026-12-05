@@ -137,7 +137,7 @@ export default function LevelSheet({
           <View style={styles.info}>
             <View style={styles.infoRow}>
               <Chest size={26} />
-              <Text style={styles.infoText}>{t('maps.rewardIn', { n: left })}</Text>
+              <Text style={styles.infoText}>{left === 1 ? t('maps.rewardInOne') : t('maps.rewardIn', { n: left })}</Text>
             </View>
             {nextPic > 0 && (
               <View style={styles.infoRow}>

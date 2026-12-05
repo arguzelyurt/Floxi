@@ -1,12 +1,13 @@
 import React from 'react';
-import { Alert, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import app from '../../app.json';
-import { PRIVACY_URL, SUPPORT_EMAIL } from '../config';
+import { SUPPORT_EMAIL } from '../config';
 import { applyBackup, makeBackupCode, readBackupCode } from '../core/backup';
 import { UI } from '../game/palette';
 import { FX_LEVELS, Progress, SPEEDS, speedName } from '../game/storage';
 import { LangSetting, t } from '../i18n';
 import { Btn, Card, kit, TabHeader } from './kit';
+import PrivacySheet from './PrivacySheet';
 
 interface Props {
   progress: Progress;
@@ -18,6 +19,7 @@ interface Props {
 
 export default function SettingsScreen({ progress, update, onShop, onRestore, privacyOptions }: Props) {
   const [pasteOpen, setPasteOpen] = React.useState(false);
+  const [policyOpen, setPolicyOpen] = React.useState(false);
   const [pasted, setPasted] = React.useState('');
   const [bad, setBad] = React.useState(false);
 
@@ -122,7 +124,7 @@ export default function SettingsScreen({ progress, update, onShop, onRestore, pr
         <Text style={kit.section}>{t('settings.privacy')}</Text>
         <Card>
           {privacyOptions && <Btn label={t('settings.adPrefs')} onPress={privacyOptions} />}
-          {!!PRIVACY_URL && <Btn label={t('settings.policy')} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} />}
+          <Btn label={t('settings.policy')} onPress={() => setPolicyOpen(true)} />
           {!!SUPPORT_EMAIL && <Text style={[kit.cardSub, { marginTop: 10 }]}>{t('settings.support', { email: SUPPORT_EMAIL })}</Text>}
         </Card>
 
@@ -154,6 +156,7 @@ export default function SettingsScreen({ progress, update, onShop, onRestore, pr
 
         <Text style={styles.version}>Floxi {app.expo.version}</Text>
       </ScrollView>
+      <PrivacySheet visible={policyOpen} onClose={() => setPolicyOpen(false)} />
       <Modal visible={pasteOpen} transparent animationType="fade" onRequestClose={() => setPasteOpen(false)}>
         <View style={styles.modalBg}>
           <View style={styles.modalCard}>

@@ -101,7 +101,7 @@ export default function MapsScreen({ progress, onBack, onShop, onOpen, onClaim }
                 phase={(i * 0.37) % 1}
                 amp={current ? 6 : 5}
                 off={still || far}
-                style={{ position: 'absolute', left: c.x - (w + BOX) / 2, top: c.y - picSize - 13, width: w + BOX, alignItems: 'center', opacity: far ? 0.72 : 1 }}
+                style={{ position: 'absolute', left: c.x - (w + BOX) / 2, top: c.y - picSize - 13, width: w + BOX, alignItems: 'center' }}
               >
                 <Pressable
                   disabled={!open}
@@ -154,8 +154,9 @@ export default function MapsScreen({ progress, onBack, onShop, onOpen, onClaim }
                   ) : (
                     <View style={styles.label}>
                       <Text style={[styles.name, !open && { color: '#4A4375' }]} numberOfLines={1}>
-                        {open ? mapName(m.key) : `${mapName(m.key)} · ${t('maps.levelsCount', { n: pr.total })}`}
+                        {mapName(m.key)}
                       </Text>
+                      <Text style={styles.range}>{t('maps.levelRange', { a: m.start, b: m.end })}</Text>
                       {complete && (
                         <Text style={styles.done}>
                           {pr.total}/{pr.total} ✓ <Text style={{ color: '#B87B00' }}>{'★'.repeat(avg)}</Text>
@@ -235,17 +236,16 @@ const styles = StyleSheet.create({
   title: { color: C.text, fontSize: 30, fontFamily: 'Baloo2_800ExtraBold' },
   sub: { color: C.sky, fontSize: 13, fontFamily: 'Nunito_800ExtraBold', letterSpacing: 0.5 },
   label: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
     marginTop: 2,
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: 14,
     backgroundColor: C.pill,
     maxWidth: 230,
   },
   name: { color: C.text, fontSize: 14, fontFamily: 'Nunito_800ExtraBold', flexShrink: 1 },
+  range: { color: '#6A628F', fontSize: 11, fontFamily: 'Nunito_800ExtraBold' },
   done: { color: '#1B8A5A', fontSize: 11, fontFamily: 'Nunito_900Black' },
   nowPill: { backgroundColor: C.pill, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   nowName: { color: C.text, fontSize: 15, fontFamily: 'Nunito_900Black' },

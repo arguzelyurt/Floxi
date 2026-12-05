@@ -27,7 +27,7 @@ import {
 import { MAPS } from '../core/maps';
 import { PICTURES } from '../core/pictures';
 import { boosterName, Booster } from '../core/monetization';
-import { Key, t } from '../i18n';
+import { Key, pct, t } from '../i18n';
 import { COLORS, UI } from '../game/palette';
 import { beamStyleFor, cellStyleFor, floxStyleFor, pedestalFor, popStyleFor, themeFor, trailStyleFor } from '../game/skins';
 import { BeamView, FloxView, Pixel, PopView, TrailDot } from './GameScreen';
@@ -162,7 +162,7 @@ export default function MarketScreen({ wallet, money, page, onPage, onBuyMoney, 
               return (
                 <Pressable key={d.id} onPress={() => setDetail(item)} style={[styles.dealTile, { width: tileW }]}>
                   <View style={styles.offBadge}>
-                    <Text style={styles.offText}>-%{d.off}</Text>
+                    <Text style={styles.offText}>-{pct(d.off)}</Text>
                   </View>
                   <Preview item={item} cosmetics={wallet.cosmetics} w={tileW - 16} h={58} />
                   <Text style={styles.dealName} numberOfLines={1}>

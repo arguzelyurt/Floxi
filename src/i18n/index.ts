@@ -27,6 +27,9 @@ export function t(key: Key, vars?: Record<string, string | number>): string {
   return s;
 }
 
+/** Yüzde işaretinin yeri dile göre: %50 / 50% */
+export const pct = (n: number | string): string => (current === 'tr' ? `%${n}` : `${n}%`);
+
 /** Sayıyı dile göre biçimler (1.800 / 1,800) */
 export const num = (n: number): string =>
   String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, current === 'tr' ? '.' : ',');

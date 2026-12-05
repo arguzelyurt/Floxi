@@ -7,4 +7,4 @@ export const PRIVACY_URL = 'https://arguzelyurt.github.io/Floxi/privacy.html';
 export const SUPPORT_EMAIL = 'arkagu.software@gmail.com';
 
 /** Deneme derlemesi: Google'ın test reklamları gösterilir, banner yeri her zaman çizilir. Mağazaya göndermeden önce false yap. */
-export const TEST_ADS = true;
+export const TEST_ADS = false;

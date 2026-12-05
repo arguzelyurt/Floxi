@@ -23,6 +23,14 @@ export function flyReward(a: FlyAmounts): void {
   if (show) show(a);
 }
 
+/** Çark ve sandıkta ödül kayda hemen yazılır; efekt "Topla"ya kadar beklesin diye bu miktar sessiz geçer */
+let held = { coins: 0, gems: 0, cash: 0 };
+export function holdReward(a: FlyAmounts): void {
+  held = { coins: a.coins ?? 0, gems: a.gems ?? 0, cash: a.cash ?? 0 };
+  // bakiye net değişmezse (1 para ödeyip 1 para kazanmak) bir sonraki kazanç susmasın
+  setTimeout(() => (held = { coins: 0, gems: 0, cash: 0 }), 1000);
+}
+
 /** Bakiyeler artınca efekti kendiliğinden başlatır (harcama ve ilk yükleme sessiz) */
 export function useRewardWatch(money: { coins: number; gems: number; cash: number } | null | undefined) {
   const prev = useRef<typeof money>(null);
@@ -33,7 +41,10 @@ export function useRewardWatch(money: { coins: number; gems: number; cash: numbe
     if (coins === undefined || gems === undefined || cash === undefined) return;
     const p = prev.current;
     prev.current = { coins, gems, cash };
-    if (p) flyReward({ coins: Math.max(0, coins - p.coins), gems: Math.max(0, gems - p.gems), cash: Math.max(0, cash - p.cash) });
+    if (!p) return;
+    const up = { coins: Math.max(0, coins - p.coins), gems: Math.max(0, gems - p.gems), cash: Math.max(0, cash - p.cash) };
+    flyReward({ coins: Math.max(0, up.coins - held.coins), gems: Math.max(0, up.gems - held.gems), cash: Math.max(0, up.cash - held.cash) });
+    held = { coins: 0, gems: 0, cash: 0 };
   }, [coins, gems, cash]);
 }
 

@@ -5,7 +5,7 @@ import { chestOdds, RARITIES, Reward, WHEEL } from '../core/chests';
 import { GEM_PACKS, PRODUCTS, STARTER_PACK } from '../core/monetization';
 import { AD_MONEY, BOOST_MS, CASH_PACK, CHEST_COST, CHEST_KINDS, ChestKind, Currency, GEM_COST, SHIELD_MAX, TRADE } from '../core/prices';
 import { UI } from '../game/palette';
-import { Key, num, t } from '../i18n';
+import { Key, num, pct, t } from '../i18n';
 import { priceFor } from '../services/iap';
 import { PiggyCard, PIGGY_TEASER_LEVEL } from './PiggyBank';
 import ChestOpen, { ChestLook } from './ChestOpen';
@@ -80,7 +80,7 @@ export function Wheel(p: { free: boolean; cash: number; size?: number; onSpin():
             <View key={w.id} style={styles.legendItem}>
               <View style={[styles.dotC, { backgroundColor: w.color }]} />
               <Text style={styles.legendText} numberOfLines={1}>
-                {t(`wheel.${w.id}` as Key)} · %{w.weight}
+                {t(`wheel.${w.id}` as Key)} · {pct(w.weight)}
               </Text>
             </View>
           ))}
@@ -203,10 +203,10 @@ export function ChestsPage(p: {
 
 function OddsSheet({ kind }: { kind: ChestKind }) {
   const o = chestOdds(kind);
-  const line = (label: string, pct: number, color?: string) => (
+  const line = (label: string, value: number, color?: string) => (
     <View key={label} style={styles.oddRow}>
       <Text style={[styles.oddLabel, color ? { color } : null]}>{label}</Text>
-      <Text style={styles.oddPct}>%{pct}</Text>
+      <Text style={styles.oddPct}>{pct(value)}</Text>
     </View>
   );
   return (
