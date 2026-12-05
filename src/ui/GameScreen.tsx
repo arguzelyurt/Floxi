@@ -130,6 +130,8 @@ const validResume = (level: Level, st?: State): st is State =>
 const SkinCtx = createContext<{ flox: FloxStyle; colorBlind: boolean }>({ flox: 'damla', colorBlind: false });
 
 // İsabet: parlak top raydan piksele uçar (TRAVEL), sonra piksel patlar (halkalar, parçalar, "pop!").
+/** Son flox kendiliğinden gönderilmeden önceki kısa bekleme */
+const AUTO_LAUNCH_MS = 400;
 const POP_MS = 940;
 const TRAVEL = 0.34; // POP_MS'in topun yolda geçen payı
 const TRAVEL_MS = POP_MS * TRAVEL;
@@ -366,7 +368,7 @@ export default function GameScreen(props: Props) {
     return false;
   };
 
-  const launch = (move: Move) => {
+  const launch = (move: Move, auto = false) => {
     const cur = railRef.current;
     if (cur.s.status !== 'playing') return;
     if (!canLaunch(level, cur, move)) {
@@ -378,7 +380,7 @@ export default function GameScreen(props: Props) {
       setPickMode(false);
     }
     const next = railLaunch(level, cur, move);
-    setHistory((h) => [...h, cur]);
+    if (!auto) setHistory((h) => [...h, cur]);
     railRef.current = next;
     setRail(next);
     if (next.hits.length) {
@@ -397,6 +399,23 @@ export default function GameScreen(props: Props) {
     play('tap', 0.8);
     setTimeout(() => play('launch', 0.5), 50);
   };
+
+  // Son flox kaldıysa oyuncuyu bekletmeden otomatik gönder (ray boşken; geri al geçmişine yazılmaz)
+  const lastMove: Move | null = (() => {
+    if (busy || s.status !== 'playing' || floxesLeft(s) + s.dock.length !== 1) return null;
+    if (s.dock.length) return { from: 'dock', index: 0 };
+    return { from: 'lane', index: s.lanes.findIndex((l) => l.length > 0) };
+  })();
+  const autoRef = useRef(() => {});
+  autoRef.current = () => {
+    if (lastMove) launch(lastMove, true);
+  };
+  const autoReady = !!lastMove && canLaunch(level, rail, lastMove);
+  useEffect(() => {
+    if (!autoReady) return;
+    const id = setTimeout(() => autoRef.current(), AUTO_LAUNCH_MS);
+    return () => clearTimeout(id);
+  }, [autoReady, s.launches]);
 
   /** Tura dokununca raydakiler hemen bitsin (sabırsız oyuncu için) */
   const skipAnim = () => {
