@@ -13,14 +13,14 @@ import { hasNativeModule } from './native';
 // Geliştirme derlemelerinde her zaman Google'ın test kimlikleri kullanılır.
 const PROD_UNITS = {
   ios: {
-    interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_INTERSTITIAL',
-    rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_REWARDED',
-    banner: 'ca-app-pub-XXXXXXXXXXXXXXXX/IOS_BANNER',
+    interstitial: '' /* kullanılmıyor */,
+    rewarded: 'ca-app-pub-2323188449867187/1382815414',
+    banner: 'ca-app-pub-2323188449867187/9732737861',
   },
   android: {
-    interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/AND_INTERSTITIAL',
-    rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/AND_REWARDED',
-    banner: 'ca-app-pub-XXXXXXXXXXXXXXXX/AND_BANNER',
+    interstitial: '' /* kullanılmıyor */,
+    rewarded: 'ca-app-pub-2323188449867187/5092006469',
+    banner: 'ca-app-pub-2323188449867187/9756129451',
   },
 };
 

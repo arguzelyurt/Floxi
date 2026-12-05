@@ -1,4 +1,6 @@
 {
-  "CFBundleDisplayName": "Floxi",
-  "NSUserTrackingUsageDescription": "Reklamların sana daha uygun olması için kullanılır. Hayır desen de oyun aynı şekilde çalışır."
+  "ios": {
+    "CFBundleDisplayName": "Floxi",
+    "NSUserTrackingUsageDescription": "Reklamların sana daha uygun olması için kullanılır. Hayır desen de oyun aynı şekilde çalışır."
+  }
 }

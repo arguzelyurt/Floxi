@@ -155,7 +155,13 @@ export default function App() {
   useEffect(() => {
     initFirebase();
     loadProgress().then((p) => {
-      const rolled = { ...p, ads: rollDay(p.ads, todayUTC()) };
+      const rolled = {
+        ...p,
+        ads: rollDay(p.ads, todayUTC()),
+        // Başlangıç paketi ilk açılıştan itibaren görünür (48 saat)
+        starterOfferAt: p.starterOfferAt || (p.level > ECONOMY.starterUnlockLevel ? Date.now() : 0),
+      };
+      if (rolled.starterOfferAt !== p.starterOfferAt) saveProgress(rolled);
       setProgress(rolled);
       Ads.initAds(rolled.ads.removeAds).then(() => setAdsTick((t) => t + 1));
       Iap.initIap({
@@ -816,7 +822,18 @@ export default function App() {
               onBuy={buy}
               onRestore={restore}
             />
-            {(() => {
+          </>
+        ) : (
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <ActivityIndicator color={UI.accent} />
+          </View>
+        )}
+        <RewardFlyHost />
+        {ready && !introDone && <IntroSplash onDone={() => setIntroDone(true)} />}
+        </View>
+      </SafeAreaView>
+      {ready && progress &&
+        (() => {
               const modalBusy = !introDone || shopOpen || livesOpen || missionsOpen || piggyOpen || wheelOpen || !!wheelReward;
               if (modalBusy) return null;
               let candidate: GuideKind | null = null;
@@ -843,17 +860,7 @@ export default function App() {
                   }}
                 />
               );
-            })()}
-          </>
-        ) : (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <ActivityIndicator color={UI.accent} />
-          </View>
-        )}
-        <RewardFlyHost />
-        {ready && !introDone && <IntroSplash onDone={() => setIntroDone(true)} />}
-        </View>
-      </SafeAreaView>
+        })()}
     </SafeAreaProvider>
   );
 }

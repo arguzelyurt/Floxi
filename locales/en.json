@@ -1,4 +1,6 @@
 {
-  "CFBundleDisplayName": "Floxi",
-  "NSUserTrackingUsageDescription": "Used to show ads that are more relevant to you. If you say no, the game works exactly the same."
+  "ios": {
+    "CFBundleDisplayName": "Floxi",
+    "NSUserTrackingUsageDescription": "Used to show ads that are more relevant to you. If you say no, the game works exactly the same."
+  }
 }

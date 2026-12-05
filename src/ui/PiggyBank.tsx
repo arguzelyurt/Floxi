@@ -13,7 +13,7 @@ const PINK = '#FF8FB8';
 const P = ECONOMY.piggy;
 
 /** Kartın görüneceği ilk seviye (açılmadan önce merak uyandıran kilitli hali) */
-export const PIGGY_TEASER_LEVEL = 15;
+export const PIGGY_TEASER_LEVEL = 1;
 
 export type PiggyState = 'locked' | 'filling' | 'ready' | 'full';
 export function piggyState(level: number, piggy: number): PiggyState {

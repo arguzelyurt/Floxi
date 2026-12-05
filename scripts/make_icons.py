@@ -320,29 +320,17 @@ def i_spark(cv):
 
 
 def i_piggy(cv):
-    shadow(cv, 100, 188, 70, 8)
-    pk = '#FF8FB8'
-    for x in (56, 84, 116, 144):
-        shape(cv, rr(x - 11, 140, x + 11, 182, 7), mix(pk, .12, '#000000'), 140, 182, w=5)
-    tail = skia.Path(); tail.moveTo(176, 112); tail.cubicTo(196, 100, 196, 128, 184, 122); tail.cubicTo(176, 118, 186, 104, 194, 108)
-    cv.drawPath(tail, P(Style=skia.Paint.kStroke_Style, StrokeWidth=11, Color=hx(INK), StrokeCap=skia.Paint.kRound_Cap))
-    cv.drawPath(tail, P(Style=skia.Paint.kStroke_Style, StrokeWidth=5, Color=hx(pk), StrokeCap=skia.Paint.kRound_Cap))
-    body = skia.Path().addOval(skia.Rect(22, 52, 182, 168))
-    shape(cv, body, pk, 52, 168, w=6)
-    for a in ((48, 70, 58, 30, 84, 58), (152, 70, 142, 30, 116, 58)):
-        shape(cv, poly([(a[0], a[1]), (a[2], a[3]), (a[4], a[5])]), mix(pk, .1, '#000000'), 30, 70, w=5)
-    shine(cv, 46, 72, 92, 86, 7)
-    cv.drawPath(rr(78, 44, 122, 56, 6), P(Color=hx(INK)))
-    cv.drawPath(rr(82, 47, 118, 53, 3), P(Color=hx('#6B2140')))
-    sn = skia.Path().addOval(skia.Rect(70, 108, 130, 146))
-    shape(cv, sn, '#FFB3CF', 108, 146, w=5)
-    for x in (88, 112):
-        cv.drawOval(skia.Rect(x - 5, 120, x + 5, 134), P(Color=hx('#8E2A55')))
-    for x in (74, 126):
-        cv.drawCircle(x, 96, 9, P(Color=hx(INK)))
-        cv.drawCircle(x + 3, 93, 3.5, P(Color=hx('#FFFFFF')))
-    for x in (50, 150):
-        cv.drawOval(skia.Rect(x - 12, 112, x + 12, 124), P(Color=hx('#FF5C93', 120)))
+    """Elmas kavanozu: altın kapağında yarık olan, elmas dolu cam kumbara"""
+    shadow(cv, 100, 188, 66, 8)
+    jar = rr(34, 56, 166, 184, 38)
+    shape(cv, jar, '#BFE6FF', 56, 184, w=6)
+    for x, y, s, c in ((70, 156, 24, '#3E8BFF'), (128, 158, 25, '#B45CF0'), (100, 138, 26, '#35C9E8'), (66, 116, 18, '#FF5C93'), (134, 118, 19, '#3E8BFF'), (100, 168, 17, '#FF5C93')):
+        g = poly([(x - s, y - s * .25), (x - s * .5, y - s * .75), (x + s * .5, y - s * .75), (x + s, y - s * .25), (x, y + s * .8)])
+        shape(cv, g, c, y - s, y + s, w=4)
+        cv.drawPath(poly([(x - s * .45, y - s * .55), (x, y - s * .55), (x - s * .25, y - s * .25)]), P(Color=hx('#FFFFFF', 170)))
+    shine(cv, 46, 74, 60, 150, 7)
+    shape(cv, rr(48, 24, 152, 62, 12), '#F2B82E', 24, 62, w=6)
+    cv.drawPath(rr(76, 34, 124, 46, 6), P(Color=hx(INK)))
 
 
 ICONS = {

@@ -59,7 +59,7 @@ export const ECONOMY = {
   /** Elmas kumbarası: 30. seviyeden sonra her seviyede 1 elmas, 300'de dolar; 150'den sonra kırılabilir */
   piggy: { perLevel: 1, cap: 300, unlockLevel: 30, minBreak: 150 },
   /** Başlangıç paketi bu seviyeden sonra 48 saatliğine açılır */
-  starterUnlockLevel: 15,
+  starterUnlockLevel: 0,
 } as const;
 
 /** Artık satılmayan coin ürünleri: yarım kalmış bir satın alma gelirse yine işlenir */

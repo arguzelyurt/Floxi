@@ -1,5 +1,5 @@
-import React from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { BackHandler, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FONT, UI } from '../game/palette';
 import { t } from '../i18n';
 import { ICONS, IconName } from './icons';
@@ -68,6 +68,16 @@ const GUIDE_DATA: Record<
 };
 
 export default function TutorialSheet({ kind, onClose }: { kind: GuideKind | null; onClose(): void }) {
+  // Android geri tuşu rehberi kapatır
+  useEffect(() => {
+    if (!kind) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose();
+      return true;
+    });
+    return () => sub.remove();
+  }, [kind, onClose]);
+
   if (!kind) return null;
   const cfg = GUIDE_DATA[kind];
   const steps: GuideStep[] = cfg.steps.map((s) => ({ icon: s.icon, text: t(s.key as never) }));
@@ -78,9 +88,10 @@ export default function TutorialSheet({ kind, onClose }: { kind: GuideKind | nul
     onClose();
   };
 
+  // Bilerek yerel <Modal> değil: iOS'ta reklam izni/takip penceresiyle aynı anda açılan Modal
+  // görünmeden ekranı kilitleyebiliyor.
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={dismiss}>
-      <View style={styles.backdrop}>
+      <View style={styles.backdrop} accessibilityViewIsModal>
         <View style={styles.card}>
           <View style={styles.heroWrap}>
             <Image source={ICONS[cfg.hero]} style={styles.heroImg} />
@@ -108,13 +119,18 @@ export default function TutorialSheet({ kind, onClose }: { kind: GuideKind | nul
           </Pressable>
         </View>
       </View>
-    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   backdrop: {
-    flex: 1,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 90,
+    elevation: 90,
     backgroundColor: 'rgba(42,37,80,0.45)',
     alignItems: 'center',
     justifyContent: 'center',

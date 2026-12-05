@@ -2,7 +2,7 @@
   "expo": {
     "name": "Floxi",
     "slug": "floxi",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -21,6 +21,7 @@
       "requireFullScreen": true
     },
     "android": {
+      "versionCode": 9,
       "package": "com.floxi.game",
       "adaptiveIcon": {
         "backgroundColor": "#1B1446",
@@ -39,8 +40,8 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "androidAppId": "ca-app-pub-2323188449867187~2153630747",
+          "iosAppId": "ca-app-pub-2323188449867187~3289111846",
           "delayAppMeasurementInit": true,
           "userTrackingUsageDescription": "Used to show ads that are more relevant to you. If you say no, the game works exactly the same.",
           "skAdNetworkItems": [

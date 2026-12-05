@@ -65,7 +65,8 @@ export function AnimatedLogo({ size = 56, still }: { size?: number; still?: bool
   const letters = 'Floxi'.split('');
   const pts = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1];
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }} accessibilityRole="header" accessibilityLabel="Floxi">
+    // translateY: Baloo'da harfler satır kutusunun biraz üstünde durur; görsel olarak ortalar
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', transform: [{ translateY: size * 0.073 }] }} accessibilityRole="header" accessibilityLabel="Floxi">
       {letters.map((ch, i) => {
         const ph = i / letters.length;
         const y = v.interpolate({
@@ -82,7 +83,7 @@ export function AnimatedLogo({ size = 56, still }: { size?: number; still?: bool
               style={{
                 fontSize: size,
                 fontFamily: 'Baloo2_800ExtraBold',
-                lineHeight: size * 1.15,
+                lineHeight: Math.round(size * 1.6), // fontun doğal yüksekliği: i'nin noktası kesilmez
                 color: LOGO_COLORS[i % LOGO_COLORS.length],
                 textShadowColor: 'rgba(42,37,80,0.18)',
                 textShadowOffset: { width: 0, height: size * 0.06 },
@@ -166,9 +167,7 @@ export default function HomeScreen(p: Props) {
         {/* Logo kartı: harfler sırayla zıplar, kesikli rayda flox'lar döner */}
         <View style={styles.logoCard}>
           <LogoRail w={logoW} h={LOGO_H} still={still} />
-          <View style={{ marginTop: 0 }}>
-            <AnimatedLogo size={54} still={still} />
-          </View>
+          <AnimatedLogo size={54} still={still} />
         </View>
 
         {shown.length > 0 && (

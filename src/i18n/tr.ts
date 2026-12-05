@@ -604,7 +604,7 @@ export const tr = {
   'guide.welcome.s3': 'Bölümleri geçtikçe yeni adalar, koleksiyon resimleri ve ödüller açılır.',
   'guide.game.title': 'İlk Hamleni Yap!',
   'guide.game.sub': 'Oynanış ipuçları',
-  'guide.game.s1': 'Öndeki bir flox’a dokunup raya fırlat. Üstündeki sayı kaç piksel patlatacağını gösterir.',
+  'guide.game.s1': 'Öndeki bir flox’a dokunup raya fırlat; rayda aynı anda en fazla 3 flox dönebilir. Üstündeki sayı kaç piksel patlatacağını gösterir.',
   'guide.game.s2': 'Flox’a basılı tutarak nereye vuracağını önceden görebilirsin.',
   'guide.game.s3': 'Şarjı bitmeyen flox rıhtıma iner. Rıhtıma az flox indirerek ★★★ yıldız kazan!',
   'guide.market.title': 'Markete Hoş Geldin!',

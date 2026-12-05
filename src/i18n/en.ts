@@ -593,7 +593,7 @@ export const en: Record<keyof typeof tr, string> = {
   'guide.welcome.s3': 'Complete levels to unlock new islands, album pixel art, and chests.',
   'guide.game.title': 'Make Your First Move!',
   'guide.game.sub': 'Quick gameplay tips',
-  'guide.game.s1': 'Tap any front flox to launch it onto the rail. Its number shows how many pixels it can pop.',
+  'guide.game.s1': 'Tap any front flox to launch it onto the rail. Its number shows how many pixels it can pop. Up to 3 flox can ride the rail at once.',
   'guide.game.s2': 'Press and hold a flox to preview which pixels it will hit.',
   'guide.game.s3': 'Unused charge parks the flox in the dock. Park fewer floxes to earn ★★★ stars!',
   'guide.market.title': 'Welcome to the Market!',
