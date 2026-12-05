@@ -45,3 +45,11 @@ test('genel harita: ray bütün adalardan geçer; yol örnekleme eşit aralıkl�
   const part = pathUntil(rail, c[3]);
   assert.ok(Math.hypot(part[part.length - 1].x - c[3].x, part[part.length - 1].y - c[3].y) < 1);
 });
+
+test('komşu haritaların ray düzeni farklı ve ekrana sığar', () => {
+  for (let v = 0; v < 6; v++) {
+    const L = stationLayout(320, 50, v);
+    for (const p of [...L.stations, L.chest]) assert.ok(p.x >= 0 && p.x <= 320);
+    assert.notDeepEqual(L.stations.slice(0, 6), stationLayout(320, 50, v + 1).stations.slice(0, 6));
+  }
+});

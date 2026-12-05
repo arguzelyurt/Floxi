@@ -118,11 +118,15 @@ export interface StationLayout {
   chest: Pt;
   rail: Pt[];
   height: number;
+  cols: number;
 }
 
 /** n durak için yılan düzeni. Ray, ilk durağın solundan başlar, sandıkta biter. */
-export function stationLayout(width: number, n: number): StationLayout {
-  const { cols, top, row, side, bottom } = STATIONS;
+export function stationLayout(width: number, n: number, variant = 0): StationLayout {
+  const { top, row, side, bottom } = STATIONS;
+  // Her haritanın rayı farklı görünsün: 4, 3 ya da 5 sütun; tek numaralılar sağdan başlar
+  const cols = [STATIONS.cols, 3, 5][variant % 3];
+  const mirror = variant % 2 === 1;
   const left = width * side;
   const right = width * (1 - side);
   const xs = Array.from({ length: cols }, (_, k) => lerp(left, right, k / (cols - 1)));
@@ -162,5 +166,6 @@ export function stationLayout(width: number, n: number): StationLayout {
     }
   }
   const height = Math.max(chest.y, stations[n - 1].y) + bottom;
-  return { stations, chest, rail: flatten(start, segs), height };
+  const flip = (p: Pt): Pt => (mirror ? { x: width - p.x, y: p.y } : p);
+  return { stations: stations.map(flip), chest: flip(chest), rail: flatten(start, segs).map(flip), height, cols };
 }

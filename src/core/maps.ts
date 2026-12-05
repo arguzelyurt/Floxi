@@ -24,7 +24,8 @@ export interface MapDef {
 }
 
 /** Harita başına seviye sayısı: önce kısa, sonra giderek uzun */
-const SIZES = [10, 10, 12, 13, 15, 18, 20, 22, 25, 28, 30, 32, 35, 40, 42, 48, ...Array(12).fill(50)];
+// İlk 16 harita giderek uzar (400 seviye); son 12 haritanın boyları da birbirinden farklıdır (600 seviye).
+const SIZES = [10, 10, 12, 13, 15, 18, 20, 22, 25, 28, 30, 32, 35, 40, 42, 48, 44, 52, 40, 56, 46, 60, 43, 54, 47, 62, 45, 51];
 
 const META: { key: string; icon: string }[] = [
   { key: 'meadow', icon: '🌼' },

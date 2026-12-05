@@ -20,6 +20,8 @@ const config = read('src/config.ts');
 check(/PRIVACY_URL = 'https:\/\/[^']+'/.test(config), 'Gizlilik politikası adresi var', 'src/config.ts → PRIVACY_URL boş');
 check(/SUPPORT_EMAIL = '[^']+@[^']+'/.test(config), 'Destek e-postası var', 'src/config.ts → SUPPORT_EMAIL boş');
 
+check(/TEST_ADS = false/.test(config), 'Test reklamları kapalı', 'src/config.ts → TEST_ADS hâlâ true (mağazaya göndermeden önce false yap)');
+
 check(existsSync('assets/icon.png') && existsSync('assets/splash-icon.png'), 'İkon ve açılış görseli var', 'assets/icon.png ya da splash-icon.png eksik');
 check(app.name === 'Floxi' && app.ios?.bundleIdentifier === 'com.floxi.game' && app.android?.package === 'com.floxi.game', 'Ad ve paket kimliği: Floxi / com.floxi.game', 'app.json adı ya da paket kimliği Floxi değil');
 

@@ -2,36 +2,36 @@
 // şeritte durur. "Reklamsız" alınmışsa ya da reklam izni yoksa hiç görünmez. Yüklenemezse boş kalır.
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
+import { TEST_ADS } from '../config';
 import * as Ads from '../services/ads';
 import { UI } from '../game/palette';
 
 export const BANNER_H = 54;
 
-/** Banner gösterilebilir mi (reklamsız değil ve SDK hazır) */
-export const bannerOn = (removeAds: boolean): boolean => !removeAds && (__DEV__ || !!Ads.bannerSetup());
+/** Deneme/geliştirme derlemesinde banner yeri reklam gelmese de görünür */
+const SHOW_SLOT = __DEV__ || TEST_ADS;
+
+/** Banner için yer ayrılacak mı (reklamsız değil) */
+export const bannerOn = (removeAds: boolean): boolean => !removeAds && (SHOW_SLOT || !!Ads.bannerSetup());
 
 export default function AdBanner({ removeAds, reserve }: { removeAds: boolean; /** Yer hep ayrılsın (oyunda düzen kaymasın) */ reserve?: boolean }) {
   const [failed, setFailed] = useState(false);
-  const setup = removeAds ? null : Ads.bannerSetup();
-  if (!setup) {
-    // Geliştirmede (Expo Go / web) reklam modülü yoksa bannerın yerini göster; yayında görünmez
-    if (!__DEV__ || removeAds) return null;
-    return (
-      <View style={{ height: BANNER_H, alignItems: 'center', justifyContent: 'center', backgroundColor: UI.bg }}>
-        <View style={{ width: 320, height: 50, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderStyle: 'dashed', borderColor: UI.dim }}>
-          <Text style={{ color: UI.dim, fontSize: 12 }}>TEST BANNER 320×50</Text>
-        </View>
-      </View>
-    );
-  }
-  const { lib, unitId } = setup;
-  if (failed && !reserve) return null;
+  const [loaded, setLoaded] = useState(false);
+  if (removeAds) return null;
+  const setup = Ads.bannerSetup();
+  if (!SHOW_SLOT && (!setup || (failed && !reserve))) return null;
   return (
     <View style={{ height: BANNER_H, alignItems: 'center', justifyContent: 'center', backgroundColor: UI.bg }}>
-      {!failed && (
-        <lib.BannerAd
-          unitId={unitId}
-          size={lib.BannerAdSize.BANNER}
+      {SHOW_SLOT && !loaded && (
+        <View style={{ position: 'absolute', width: 320, height: 50, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderStyle: 'dashed', borderColor: UI.dim }}>
+          <Text style={{ color: UI.dim, fontSize: 12 }}>BANNER 320×50</Text>
+        </View>
+      )}
+      {setup && !failed && (
+        <setup.lib.BannerAd
+          unitId={setup.unitId}
+          size={setup.lib.BannerAdSize.BANNER}
+          onAdLoaded={() => setLoaded(true)}
           onAdFailedToLoad={() => setFailed(true)}
         />
       )}

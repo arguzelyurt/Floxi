@@ -7,6 +7,7 @@
 // ödüllü reklam akışı test edilebilsin diye __DEV__ modunda ödül 1 sn sonra simüle edilir.
 
 import { Platform } from 'react-native';
+import { TEST_ADS } from '../config';
 import { hasNativeModule } from './native';
 
 // Yayına çıkmadan önce AdMob panelinden alınan gerçek kimliklerle değiştir.
@@ -44,7 +45,7 @@ function loadLib(): Lib | null {
 }
 
 function units(l: Lib) {
-  if (__DEV__) return { interstitial: l.TestIds.INTERSTITIAL, rewarded: l.TestIds.REWARDED, banner: l.TestIds.BANNER };
+  if (__DEV__ || TEST_ADS) return { interstitial: l.TestIds.INTERSTITIAL, rewarded: l.TestIds.REWARDED, banner: l.TestIds.BANNER };
   return Platform.OS === 'ios' ? PROD_UNITS.ios : PROD_UNITS.android;
 }
 
@@ -77,6 +78,7 @@ export async function initAds(removeAds: boolean): Promise<void> {
       canRequestAds = false;
     }
   }
+  if (TEST_ADS) canRequestAds = true; // test reklamları izin formuna bağlı değil
   if (!canRequestAds) return;
 
   if (Platform.OS === 'ios') {

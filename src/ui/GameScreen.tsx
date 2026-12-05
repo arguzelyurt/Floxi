@@ -39,7 +39,7 @@ import PixelArt from './PixelArt';
 import RewardLine from './RewardLine';
 import { mapName } from './MapsScreen';
 import { COLORS, SYMBOLS, UI } from '../game/palette';
-import { FxLevel, Progress, SPEED_MS, todayUTC } from '../game/storage';
+import { FxLevel, Progress, SPEED_MS, todayUTC, trustedNow } from '../game/storage';
 import { Btn, TextLink } from './kit';
 import Sheet from './Sheet';
 import {
@@ -56,6 +56,8 @@ import {
   TrailStyle,
   trailStyleFor,
 } from '../game/skins';
+import { addLives, MAX_LIVES, settleLives } from '../core/lives';
+import { infiniteLivesActive } from '../game/economy';
 import { track } from '../services/analytics';
 import { useAppSize } from './layout';
 import { Move as Anim } from './map/motion';
@@ -428,7 +430,23 @@ export default function GameScreen(props: Props) {
     resetBoard();
   };
 
-  // Reklamla kazanılan can doğrudan bu yeniden başlamaya gider (can sayısı değişmez)
+  const lives = settleLives(progress.lives, trustedNow(progress)).count;
+  const canEarnLife = !!props.payRestart && lives < MAX_LIVES && !infiniteLivesActive(progress, trustedNow(progress));
+
+  /** İsteyen oyuncu video izleyip 1 can kazanır */
+  const earnLifeByAd = async () => {
+    if (adBusy) return;
+    if (!money.rewardedAvailable()) {
+      Alert.alert(t('game.adNone'));
+      return;
+    }
+    setAdBusy(true);
+    const ok = await money.watchAd('life');
+    setAdBusy(false);
+    if (ok) update((p) => ({ ...p, lives: addLives(p.lives, 1, trustedNow(p)) }));
+  };
+
+  // Canlar doluyken: video izleyen can harcamadan baştan başlar
   const restartByAd = async () => {
     if (adBusy) return;
     setAdBusy(true);
@@ -1006,7 +1024,9 @@ export default function GameScreen(props: Props) {
             <Btn label={t('game.rescueSpend', { cost: boosterLabel('extraSlot') })} onPress={rescueBySpend} />
           )}
           <Btn label={t('game.undoCost', { cost: boosterLabel('undo') })} onPress={undo} />
-          {props.payRestart && money.rewardedAvailable() && (
+          {props.payRestart && <Text style={styles.overSub}>{t('game.livesNow', { n: lives, max: MAX_LIVES })}</Text>}
+          {canEarnLife && <Btn label={t('game.earnLifeAd')} gold loading={adBusy} onPress={earnLifeByAd} />}
+          {!canEarnLife && props.payRestart && money.rewardedAvailable() && (
             <Btn label={t('game.restartAd')} gold loading={adBusy} onPress={restartByAd} />
           )}
           <Btn label={props.payRestart ? t('game.restartLife') : t('game.restartFull')} onPress={restart} />

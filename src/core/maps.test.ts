@@ -6,7 +6,10 @@ test('haritalar: ardışık, büyüyen, 400 seviye; 1. harita 10, 5. harita 60 s
   assert.equal(MAPS[0].start, 1);
   for (let i = 1; i < MAPS.length; i++) {
     assert.equal(MAPS[i].start, MAPS[i - 1].end + 1);
-    assert.ok(MAPS[i].end - MAPS[i].start >= MAPS[i - 1].end - MAPS[i - 1].start);
+    const size = MAPS[i].end - MAPS[i].start;
+    const prev = MAPS[i - 1].end - MAPS[i - 1].start;
+    if (i < 16) assert.ok(size >= prev);
+    else assert.notEqual(size, prev);
   }
   assert.equal(MAPS[0].end, 10);
   assert.equal(MAPS[4].end, 60);

@@ -49,7 +49,7 @@ export default function MapScreen({ progress, index, onBack, onShop, onPlay, onC
   const todoBg = shade(th.ground, -0.22);
   const todoEdge = shade(th.ground, 0.22);
 
-  const L = useMemo(() => stationLayout(inner, total), [inner, total]);
+  const L = useMemo(() => stationLayout(inner, total, index), [inner, total, index]);
   const curI = complete ? -1 : level - m.start;
   const donePath = useMemo(
     () => (curI > 0 ? pathUntil(L.rail, L.stations[curI]) : complete ? L.rail : []),
@@ -57,24 +57,24 @@ export default function MapScreen({ progress, index, onBack, onShop, onPlay, onC
   );
   const trees = useMemo(() => {
     const out: { x: number; y: number; d: number }[] = [];
-    const rows = Math.ceil(total / STATIONS.cols) + 1;
+    const rows = Math.ceil(total / L.cols) + 1;
     for (let r = 0; r < rows; r++) {
       const y = STATIONS.top + r * STATIONS.row + STATIONS.row / 2 - 18;
       if (y > L.height - 40) break;
-      out.push({ x: inner * (r % 2 ? 0.46 : 0.14), y, d: (r * 0.29) % 1 });
+      out.push({ x: inner * ((r + index) % 2 ? 0.46 : 0.14), y, d: (r * 0.29) % 1 });
       if (r % 2 === 0) out.push({ x: inner * 0.66, y: y + 2, d: 0.5 });
     }
     return out;
-  }, [inner, total, L.height]);
+  }, [inner, total, index, L]);
   const grass = useMemo(
     () =>
       Array.from({ length: 18 }, (_, i) => ({
-        x: 22 + ((i * 71) % (inner - 44)),
+        x: 22 + (((i + index * 5) * 71) % (inner - 44)),
         y: 26 + ((i * 113) % (L.height - 52)),
         c: ['#FF5A6E', '#FFE08A', '#7BD88F', '#FFFFFF'][i % 4],
         d: (i % 5) / 5,
       })),
-    [inner, L.height],
+    [inner, index, L.height],
   );
   const starsOf = (n: number) => progress.stars[`L${n}`] ?? 0;
   let gotStars = 0;

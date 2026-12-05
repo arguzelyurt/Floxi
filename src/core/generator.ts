@@ -7,6 +7,7 @@
 // Zorluk; resmin katmanlı olması (iç renkler dışarıdan görünmez), renk sayısı ve rıhtım
 // büyüklüğüyle ayarlanır. Zor seviyelerde rıhtımda bir yer eksik.
 
+import LEVEL_DATA from './levelData.json';
 import { PICTURES, Picture } from './pictures';
 import { band, PATTERNS, SHAPES, SIMPLE_SHAPES } from './shapes';
 import { applyMove, Cell, EMPTY, Flox, initialState, Level, legalMoves, Lock, reveal, runLoop } from './rules';
@@ -293,8 +294,63 @@ function shuffleLanes(level: Level, rng: Rng, target: number): Level {
   return best;
 }
 
-/** n. seviye (1'den başlar). 5, 15, 25… elle çizilmiş resim (dinlenme seviyeleri). */
+/** Paketlenmiş seviye: c = hücreler ('.' boş), l = şeritler [renk, şarj, ...] */
+export interface PackedLevel {
+  w: number;
+  h: number;
+  c: string;
+  l: number[][];
+  d: number;
+  p: number;
+  x?: 1;
+  t?: string;
+  q?: number[];
+  k?: number[][];
+}
+
+export function packLevel(v: Level): PackedLevel {
+  return {
+    w: v.w,
+    h: v.h,
+    c: v.cells.map((c) => (c === EMPTY ? '.' : String(c))).join(''),
+    l: v.lanes.map((lane) => lane.flatMap((f) => [f.color, f.charge])),
+    d: v.dockSize,
+    p: v.par!,
+    x: v.hard ? 1 : undefined,
+    t: v.title,
+    q: v.hidden,
+    k: v.locks?.map((k) => [k.lane, k.need]),
+  };
+}
+
+function unpackLevel(n: number, v: PackedLevel): Level {
+  const level: Level = {
+    id: `L${n}`,
+    w: v.w,
+    h: v.h,
+    cells: Array.from(v.c, (c) => (c === '.' ? EMPTY : Number(c))),
+    lanes: v.l.map((a) => Array.from({ length: a.length / 2 }, (_, i) => ({ color: a[i * 2], charge: a[i * 2 + 1] }))),
+    dockSize: v.d,
+    hard: !!v.x,
+    title: v.t,
+    par: v.p,
+  };
+  if (v.q) level.hidden = v.q;
+  if (v.k) level.locks = v.k.map(([lane, need]) => ({ lane, need }));
+  return level;
+}
+
+/**
+ * n. seviye. 1-1000 hazır dosyadan anında gelir (telefonda üretmek beklemeye yol açıyordu);
+ * sonrası cihazda üretilir. Üretici değişirse: `npm run levels`.
+ */
 export function levelFor(n: number): Level {
+  const packed = (LEVEL_DATA as unknown as PackedLevel[])[n - 1];
+  return packed ? unpackLevel(n, packed) : generateLevel(n);
+}
+
+/** n. seviye (1'den başlar). 5, 15, 25… elle çizilmiş resim (dinlenme seviyeleri). */
+export function generateLevel(n: number): Level {
   const d = difficultyFor(n);
   const pic = n % 10 === 5 ? PICTURES[((n - 5) / 10) % PICTURES.length] : undefined;
   const charges = pic ? difficultyFor(Math.min(n, 15)).charges : d.charges;
