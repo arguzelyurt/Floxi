@@ -15,13 +15,13 @@ import { hasNativeModule } from './native';
 const PROD_UNITS = {
   ios: {
     interstitial: '' /* kullanılmıyor */,
-    rewarded: 'ca-app-pub-2323188449867187/1382815414',
-    banner: 'ca-app-pub-2323188449867187/9732737861',
+    rewarded: 'ca-app-pub-4834249348009030/7347684460',
+    banner: 'ca-app-pub-4834249348009030/5544869393',
   },
   android: {
     interstitial: '' /* kullanılmıyor */,
-    rewarded: 'ca-app-pub-2323188449867187/5092006469',
-    banner: 'ca-app-pub-2323188449867187/9756129451',
+    rewarded: 'ca-app-pub-4834249348009030/1687504530',
+    banner: 'ca-app-pub-4834249348009030/3000586206',
   },
 };
 
