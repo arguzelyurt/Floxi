@@ -85,7 +85,22 @@ def drop(f, dur=0.2):
     return np.sin(ph) * env(len(t), 0.001, dur * 0.3)
 
 
-TIMBRE = {'baloncuk': bubble, 'cam': glass, 'ahsap': wood, 'su': drop}
+def musicbox(f, dur=0.55):
+    """Müzik kutusu: bir oktav tiz, çınlayan metal dil"""
+    t = t_(dur)
+    x = np.sin(2 * np.pi * f * 2 * t) + 0.35 * np.sin(2 * np.pi * f * 6.02 * t) * np.exp(-t / 0.05) + 0.25 * np.sin(2 * np.pi * f * t)
+    return x / 1.6 * env(len(t), 0.001, dur * 0.35)
+
+
+def retro(f, dur=0.16):
+    """Retro atari: kare dalga, hızlı oktav atlaması"""
+    t = t_(dur)
+    freq = np.where(t < 0.04, f, f * 2)
+    ph = 2 * np.pi * np.cumsum(freq) / SR
+    return lowpass(np.sign(np.sin(ph)) * 0.5, 0.6) * env(len(t), 0.001, dur * 0.4)
+
+
+TIMBRE = {'baloncuk': bubble, 'cam': glass, 'ahsap': wood, 'su': drop, 'kutu': musicbox, 'retro': retro}
 
 
 # ---------- Olaylar ----------

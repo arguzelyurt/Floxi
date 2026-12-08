@@ -14,7 +14,7 @@ export type CosmeticKind = 'theme' | 'flox' | 'cells' | 'trail' | 'beam' | 'pop'
 export type ItemKind = 'booster' | CosmeticKind;
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
-export const RARITY_PRICE: Record<Rarity, number> = { common: 400, rare: 900, epic: 2000, legendary: 4500 };
+export const RARITY_PRICE: Record<Rarity, number> = { common: 300, rare: 700, epic: 1600, legendary: 4000 };
 
 export interface MarketItem {
   id: string; // ör. 'theme:okyanus'
@@ -83,6 +83,20 @@ export const MARKET: MarketItem[] = [
   c('theme:bahar', 'Bahar Bahçesi', 'rare', { price: 1500, gemPrice: 40 }),
   c('theme:lunapark', 'Lunapark', 'legendary', { cost: { gems: 250 } }),
   c('theme:karkure', 'Kar Küresi', 'epic', { cost: { cash: 8 } }),
+  c('theme:lavanta', 'Lavanta Tarlası', 'common'),
+  c('theme:limon', 'Limonata', 'common'),
+  c('theme:sonbahar', 'Sonbahar', 'rare'),
+  c('theme:yagmur', 'Yağmurlu Gün', 'rare'),
+  c('theme:cikolata', 'Çikolata', 'rare'),
+  c('theme:kalp', 'Aşk Bahçesi', 'epic', { unlockMap: 5 }),
+  c('theme:sakura', 'Sakura', 'epic'),
+  c('theme:muzik', 'Müzik Festivali', 'epic'),
+  c('theme:col', 'Çöl Güneşi', 'epic'),
+  c('theme:ayisigi', 'Ay Işığı', 'legendary', { unlockMap: 20 }),
+  c('theme:kristal', 'Kristal Mağara', 'legendary', { cost: { gems: 220 } }),
+  c('theme:ejder', 'Ejder Vadisi', 'legendary', { cost: { cash: 9 } }),
+  c('theme:uzay', 'Uzay Yolculuğu', 'legendary'),
+  c('theme:krallik', 'Gökkuşağı Krallığı', 'legendary', { cost: { gems: 280 } }),
 
   // Flox görünümleri
   free('flox:damla', 'Damla'),
@@ -91,6 +105,20 @@ export const MARKET: MarketItem[] = [
   c('flox:halka', 'Halka', 'rare'),
   c('flox:gozlu', 'Gözlü', 'epic'),
   c('flox:elmas', 'Elmas', 'legendary'),
+  c('flox:benek', 'Benekli', 'common'),
+  c('flox:cizgili', 'Çizgili', 'common'),
+  c('flox:yildizli', 'Yıldızlı', 'common'),
+  c('flox:cicek', 'Çiçek', 'rare', { unlockMap: 4 }),
+  c('flox:kedi', 'Kedi', 'rare'),
+  c('flox:tavsan', 'Tavşan', 'rare'),
+  c('flox:ninja', 'Ninja', 'rare'),
+  c('flox:robot', 'Robot', 'epic'),
+  c('flox:seytan', 'Minik Şeytan', 'epic'),
+  c('flox:uzayli', 'Uzaylı', 'epic'),
+  c('flox:gunes', 'Güneş', 'epic', { unlockMap: 21 }),
+  c('flox:kral', 'Kral', 'legendary', { cost: { gems: 200 } }),
+  c('flox:melek', 'Melek', 'legendary', { cost: { cash: 8 } }),
+  c('flox:gokkusagi', 'Gökkuşağı Küre', 'legendary'),
 
   // Piksel stilleri
   free('cells:klasik', 'Klasik'),
@@ -99,6 +127,18 @@ export const MARKET: MarketItem[] = [
   c('cells:seker', 'Şeker', 'rare'),
   c('cells:tugla', 'Tuğla', 'rare'),
   c('cells:kristal', 'Kristal', 'epic'),
+  c('cells:nokta', 'Noktalı', 'common'),
+  c('cells:cerceve', 'Çerçeve', 'common'),
+  c('cells:yastik', 'Yastık', 'common'),
+  c('cells:capraz', 'Çapraz Dikiş', 'common'),
+  c('cells:kalp', 'Kalpli', 'rare'),
+  c('cells:yildiz', 'Yıldızlı', 'rare', { unlockMap: 6 }),
+  c('cells:cicek', 'Çiçekli', 'rare'),
+  c('cells:mucevher', 'Mücevher', 'epic'),
+  c('cells:metal', 'Metal', 'epic'),
+  c('cells:jole', 'Jöle', 'epic'),
+  c('cells:altin', 'Altın Kakma', 'legendary', { cost: { cash: 6 } }),
+  c('cells:hologram', 'Hologram', 'legendary', { unlockMap: 24 }),
 
   // Flox izi (rayda arkasında kalan)
   free('trail:standart', 'Standart'),
@@ -106,6 +146,17 @@ export const MARKET: MarketItem[] = [
   c('trail:kuyruk', 'Kuyruklu yıldız', 'rare'),
   c('trail:gokkusagi', 'Gökkuşağı', 'epic'),
   c('trail:baloncuk', 'Baloncuk', 'rare', { unlockMap: 2 }),
+  c('trail:serit', 'Neon Şerit', 'common'),
+  c('trail:kalp', 'Kalpler', 'common'),
+  c('trail:kar', 'Kar Tanesi', 'rare'),
+  c('trail:nota', 'Notalar', 'rare', { unlockMap: 18 }),
+  c('trail:cicek', 'Çiçek Yağmuru', 'rare'),
+  c('trail:alev', 'Alev', 'epic'),
+  c('trail:elektrik', 'Elektrik', 'epic'),
+  c('trail:yildiz', 'Yıldız Yağmuru', 'epic'),
+  c('trail:ejder', 'Ejder Ateşi', 'legendary', { cost: { gems: 180 } }),
+  c('trail:galaksi', 'Galaksi', 'legendary', { cost: { cash: 8 } }),
+  c('trail:altin', 'Altın Toz', 'legendary'),
 
   // İsabet izi: flox'tan vurduğu piksele uzanan ışın
   free('beam:standart', 'Standart'),
@@ -115,12 +166,31 @@ export const MARKET: MarketItem[] = [
   c('beam:yildiz', 'Yıldız tozu', 'rare'),
   c('beam:gokkusagi', 'Gökkuşağı', 'epic'),
   c('beam:altin', 'Altın ışın', 'legendary', { cost: { gems: 120 } }),
+  c('beam:cift', 'Çift Işın', 'common'),
+  c('beam:kalp', 'Kalp Oku', 'rare'),
+  c('beam:kar', 'Buz Işını', 'rare'),
+  c('beam:nota', 'Melodi', 'rare'),
+  c('beam:alev', 'Alev Topu', 'epic'),
+  c('beam:plazma', 'Plazma', 'epic'),
+  c('beam:dalga', 'Dalga', 'epic'),
+  c('beam:ejder', 'Ejder Nefesi', 'legendary', { cost: { gems: 160 } }),
+  c('beam:kozmik', 'Kozmik', 'legendary', { cost: { cash: 7 } }),
 
   // Patlama efekti (piksel silinince)
   free('pop:standart', 'Standart'),
   c('pop:halka', 'Halka', 'common'),
   c('pop:konfeti', 'Konfeti', 'rare'),
   c('pop:yildiz', 'Yıldız', 'epic', { unlockMap: 12 }),
+  c('pop:kalp', 'Kalpler', 'common'),
+  c('pop:baloncuk', 'Baloncuk', 'common'),
+  c('pop:kar', 'Kar', 'rare'),
+  c('pop:nota', 'Nota', 'rare', { unlockMap: 11 }),
+  c('pop:cicek', 'Çiçek', 'rare'),
+  c('pop:havaifisek', 'Havai Fişek', 'epic'),
+  c('pop:simsek', 'Şimşek', 'epic'),
+  c('pop:altin', 'Altın Yağmuru', 'epic'),
+  c('pop:supernova', 'Süpernova', 'legendary', { unlockMap: 27 }),
+  c('pop:gokkusagi', 'Gökkuşağı Patlaması', 'legendary', { cost: { gems: 150 } }),
 
   // Vitrin kaidesi (ana sayfadaki vitrin)
   free('pedestal:sade', 'Sade'),
@@ -130,12 +200,21 @@ export const MARKET: MarketItem[] = [
   c('pedestal:neon', 'Neon', 'legendary'),
   c('pedestal:elmas', 'Elmas', 'legendary', { cost: { gems: 150 } }),
   c('pedestal:banknot', 'Banknot', 'epic', { cost: { cash: 4 } }),
+  c('pedestal:mermer', 'Mermer', 'common'),
+  c('pedestal:pamuk', 'Pamuk Şeker', 'common'),
+  c('pedestal:cicek', 'Çiçek Bahçesi', 'rare'),
+  c('pedestal:buz', 'Buz', 'rare'),
+  c('pedestal:alev', 'Alev', 'epic'),
+  c('pedestal:galaksi', 'Galaksi', 'legendary', { cost: { cash: 6 } }),
+  c('pedestal:taht', 'Kraliyet Tahtı', 'legendary', { cost: { gems: 180 } }),
 
   // Ses paketleri: dokunma, atış, patlama, seri, kazanma sesleri (özgün sentez)
   free('sound:baloncuk', 'Baloncuk'),
   c('sound:cam', 'Cam', 'epic'),
   c('sound:ahsap', 'Ahşap', 'legendary', { cost: { gems: 60 } }),
   c('sound:su', 'Su damlası', 'epic', { cost: { cash: 3 } }),
+  c('sound:kutu', 'Müzik Kutusu', 'epic'),
+  c('sound:retro', 'Retro Atari', 'legendary', { cost: { gems: 80 } }),
 ];
 
 export interface MarketSet {
@@ -148,6 +227,10 @@ export const SETS: MarketSet[] = [
   { id: 'set:okyanus', items: ['theme:okyanus', 'flox:parlak', 'cells:boncuk', 'trail:kivilcim'] },
   { id: 'set:orman', items: ['theme:orman', 'flox:kup', 'cells:tugla', 'pedestal:ahsap'] },
   { id: 'set:neon', items: ['theme:neon', 'flox:gozlu', 'cells:kristal', 'trail:gokkusagi'] },
+  { id: 'set:sonbahar', items: ['theme:sonbahar', 'flox:kedi', 'cells:capraz', 'trail:cicek'] },
+  { id: 'set:festival', items: ['theme:muzik', 'flox:yildizli', 'beam:nota', 'pop:konfeti'] },
+  { id: 'set:kis', items: ['theme:yagmur', 'trail:kar', 'beam:kar', 'pop:kar'] },
+  { id: 'set:seker', items: ['theme:limon', 'flox:tavsan', 'cells:jole', 'pop:baloncuk'] },
 ];
 export const SET_DISCOUNT = 0.25;
 

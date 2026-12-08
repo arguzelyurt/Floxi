@@ -25,6 +25,7 @@ import { WeeklyState, weeklyReady } from '../core/weekly';
 import MapEntry from './map/MapEntry';
 import { Wiggle } from './MissionsPanel';
 import PixelArt from './PixelArt';
+import { PedestalDeco } from './skinfx';
 import { PiggyCard, PIGGY_TEASER_LEVEL } from './PiggyBank';
 import { ICONS } from './icons';
 import { Beads } from './map/Beads';
@@ -176,6 +177,7 @@ export default function HomeScreen(p: Props) {
               <Move key={e.pic.key} kind="bob" ms={2400} phase={i * 0.33} amp={4} off={still}>
                 <View style={[styles.showItem, { backgroundColor: pd.bg, borderColor: pd.border, borderBottomColor: pd.base }]}>
                   <PixelArt pic={e.pic} size={48} />
+                  <PedestalDeco glyph={pd.glyph} color={pd.glyphColor} size={60} />
                 </View>
               </Move>
             ))}

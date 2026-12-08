@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { Theme } from '../game/skins';
 import { useReduceMotion } from './map/motion';
 
-export type SceneKind = 'drift' | 'clouds' | 'bubbles' | 'reef' | 'waves' | 'petals' | 'ferris' | 'snow' | 'sparkle' | 'embers';
+export type SceneKind = 'drift' | 'clouds' | 'bubbles' | 'reef' | 'waves' | 'petals' | 'ferris' | 'snow' | 'sparkle' | 'embers' | 'fall' | 'rise' | 'twinkle';
 
 function useLoops(n: number, ms: (i: number) => number, delay: (i: number) => number, on: boolean) {
   const vals = useRef(Array.from({ length: n }, () => new Animated.Value(0))).current;
@@ -42,10 +42,45 @@ export default function ThemeScene({ theme, w, h, mini }: { theme: Theme; w: num
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
       <LinearGradient colors={sky as [string, string, ...string[]]} style={StyleSheet.absoluteFill} />
+      {theme.orb && (
+        <View style={{ position: 'absolute', right: w * 0.07, top: h * 0.07, width: 120 * k, height: 120 * k, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ position: 'absolute', width: 120 * k, height: 120 * k, borderRadius: 120, backgroundColor: theme.orb, opacity: 0.35 }} />
+          <View style={{ width: 74 * k, height: 74 * k, borderRadius: 74, backgroundColor: theme.orb }} />
+        </View>
+      )}
       {on &&
         parts.map((p, i) => {
           const v = vals[i];
           switch (kind) {
+            case 'fall':
+            case 'rise':
+            case 'twinkle': {
+              const size = p.s * 1.7;
+              const move =
+                kind === 'twinkle'
+                  ? [{ scale: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.5, 1.25, 0.5] }) }]
+                  : [
+                      { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, (kind === 'fall' ? 1 : -1) * (h + 60)] }) },
+                      { translateX: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, (i % 2 ? 18 : -18) * k, 0] }) },
+                    ];
+              return (
+                <Animated.Text
+                  key={i}
+                  allowFontScaling={false}
+                  style={{
+                    position: 'absolute',
+                    left: p.x,
+                    top: kind === 'twinkle' ? p.y : kind === 'fall' ? -30 : h,
+                    fontSize: size,
+                    color: p.c,
+                    opacity: kind === 'twinkle' ? v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.2, 1, 0.2] }) : 0.85,
+                    transform: move,
+                  }}
+                >
+                  {theme.glyph}
+                </Animated.Text>
+              );
+            }
             case 'clouds': {
               const cw = (50 + R(i, 6) * 60) * k;
               return (

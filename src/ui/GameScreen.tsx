@@ -36,6 +36,7 @@ import { t } from '../i18n';
 import { Picture, pictureName } from '../core/pictures';
 import { MapDef } from '../core/maps';
 import PixelArt from './PixelArt';
+import { BeamHead, BeamView, FloxArt, Pixel, PopView, trailLength, TrailView } from './skinfx';
 import RewardLine from './RewardLine';
 import { mapName } from './MapsScreen';
 import { COLORS, SYMBOLS, UI } from '../game/palette';
@@ -595,12 +596,15 @@ export default function GameScreen(props: Props) {
   const trailStyle = trailStyleFor(progress.cosmetics.trail);
   const popStyle = popStyleFor(progress.cosmetics.pop);
   const beamStyle = beamStyleFor(progress.cosmetics.beam);
-  const trailLen = TRAIL_LEN[trailStyle];
-  const trails = rail.riders.flatMap((rd) =>
-    Array.from({ length: trailLen }, (_, i) => i + 1)
-      .filter((k) => rd.pos - k >= 0)
-      .map((k) => ({ id: rd.id, k, color: rd.flox.color, ...stopPos(path[rd.pos - k]) })),
-  );
+  const trailLen = trailLength(trailStyle);
+  const trails = rail.riders.map((rd) => {
+    const head = Math.min(rd.pos, path.length - 1);
+    return {
+      id: rd.id,
+      color: rd.flox.color,
+      points: Array.from({ length: Math.max(0, Math.min(trailLen, head) + 1) }, (_, k) => stopPos(path[head - k])),
+    };
+  });
   const popViews = pops.map((p) => ({ ...p, t: Math.min(1, (now - p.at) / POP_MS) }));
   const WAVE_MS = 750;
   const waveView = wave && now >= wave.at && now - wave.at < WAVE_MS ? { color: wave.color, k: (now - wave.at) / WAVE_MS } : null;
@@ -710,21 +714,28 @@ export default function GameScreen(props: Props) {
                   return <View key={i} pointerEvents="none" style={{ position: 'absolute', left: q.x - r, top: q.y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color, opacity: 0.48 - i * 0.16 }} />;
                 })}
                 <Ball x={head.x} y={head.y} size={Math.max(14, cs * 0.78)} color={color} gold={beamStyle === 'altin'} />
+                <BeamHead kind={beamStyle} x={head.x} y={head.y} size={Math.max(10, cs * 0.55)} />
               </React.Fragment>
             );
           }
+          const after = (p.t - TRAVEL) / 0.3; // ışın vuruştan sonra bir süre parlayıp söner
           return (
+            <React.Fragment key={`burst${p.cell}-${p.rider}`}>
+            {beamStyle !== 'standart' && after < 1 && (
+              <BeamView kind={beamStyle} from={from} to={to} color={color} fade={0.9 * (1 - after)} thick={Math.max(2.5, cs * 0.17)} />
+            )}
             <Burst
-              key={`burst${p.cell}-${p.rider}`}
               x={to.x}
               y={to.y}
               cs={cs}
               color={color}
               v={(p.t - TRAVEL) / (1 - TRAVEL)}
-              fx={fx}
+              // Özel patlama takılıysa genel patlama kısılır, alınan efekt öne çıkar
+              fx={popStyle !== 'standart' && fx === 'normal' ? 'low' : fx}
               seed={p.cell}
               text={fx === 'high' || (fx === 'normal' && ((p.n ?? 1) === 1 || (p.n ?? 1) % 3 === 0))}
             />
+            </React.Fragment>
           );
         })}
         {popViews
@@ -738,6 +749,7 @@ export default function GameScreen(props: Props) {
               size={cs - 2}
               color={COLORS[p.color]}
               t={(p.t - TRAVEL) / (1 - TRAVEL)}
+              simple={fx === 'low'}
             />
           ))}
         {/* Art arda temiz atış serisi */}
@@ -775,16 +787,7 @@ export default function GameScreen(props: Props) {
           </View>
         )}
         {trails.map((tr) => (
-          <TrailDot
-            key={`tr${tr.id}-${tr.k}`}
-            kind={trailStyle}
-            x={tr.x}
-            y={tr.y}
-            k={tr.k}
-            len={trailLen}
-            size={tokenSize}
-            color={tr.color}
-          />
+          <TrailView key={`tr${tr.id}`} kind={trailStyle} points={tr.points} size={tokenSize} color={tr.color} now={now} simple={fx === 'low'} />
         ))}
         {tokens.map((tk) => (
           <View
@@ -1059,108 +1062,7 @@ export default function GameScreen(props: Props) {
 
 export const FloxView = React.memo(function FloxView({ flox, size, style }: { flox: Flox; size: number; colorBlind?: boolean; style?: FloxStyle }) {
   const ctx = useContext(SkinCtx);
-  const kind = style ?? ctx.flox;
-  const colorBlind = ctx.colorBlind;
-  const isLight = flox.color === 8;
-  const txtColor = isLight ? UI.text : '#FFFFFF';
-  const lightBorder = isLight ? { borderWidth: 1.5, borderColor: 'rgba(42,37,80,0.24)' } : null;
-  const label = (
-    <>
-      {colorBlind && <Text style={[styles.floxSym, { fontSize: size * 0.24, color: txtColor }]}>{SYMBOLS[flox.color]}</Text>}
-      <Text style={[styles.floxText, { fontSize: size * (colorBlind ? 0.3 : 0.36), color: txtColor }]}>{flox.charge}</Text>
-    </>
-  );
-  if (kind === 'elmas') {
-    const d = size * 0.74;
-    return (
-      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <View
-          style={[
-            styles.flox,
-            {
-              position: 'absolute',
-              width: d,
-              height: d,
-              borderRadius: d * 0.16,
-              backgroundColor: COLORS[flox.color],
-              transform: [{ rotate: '45deg' }],
-            },
-          ]}
-        >
-          <View style={[styles.gloss, { width: d * 0.5, height: d * 0.16, borderRadius: d, top: d * 0.12, left: d * 0.12 }]} />
-        </View>
-        {label}
-      </View>
-    );
-  }
-  if (kind === 'halka')
-    return (
-      <View
-        style={[
-          styles.flox,
-          {
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            borderWidth: Math.max(3, size * 0.16),
-            borderColor: COLORS[flox.color],
-            backgroundColor: 'rgba(10,14,24,0.85)',
-          },
-        ]}
-      >
-        <Text style={[styles.floxText, { color: COLORS[flox.color], fontSize: size * 0.34 }]}>{flox.charge}</Text>
-      </View>
-    );
-  if (kind === 'gozlu') {
-    const eye = size * 0.24;
-    const pupil = eye * 0.5;
-    return (
-      <View style={[styles.flox, { width: size, height: size, borderRadius: size / 2, backgroundColor: COLORS[flox.color] }]}>
-        {[0.2, 0.56].map((fx) => (
-          <View
-            key={fx}
-            style={{
-              position: 'absolute',
-              top: size * 0.14,
-              left: size * fx,
-              width: eye,
-              height: eye,
-              borderRadius: eye,
-              backgroundColor: '#E9E4F0',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <View style={{ width: pupil, height: pupil, borderRadius: pupil, backgroundColor: '#12141C', marginBottom: 1 }} />
-          </View>
-        ))}
-        <Text style={[styles.floxText, { fontSize: size * 0.3, marginTop: size * 0.3, color: txtColor }]}>{flox.charge}</Text>
-      </View>
-    );
-  }
-  const radius = kind === 'kup' ? size * 0.24 : size / 2;
-  return (
-    <View
-      style={[
-        styles.flox,
-        { width: size, height: size, borderRadius: radius, backgroundColor: COLORS[flox.color], overflow: 'hidden' },
-        lightBorder,
-      ]}
-    >
-      {kind === 'parlak' && (
-        <View
-          style={[
-            styles.gloss,
-            { width: size * 0.26, height: size * 0.26, borderRadius: size, top: size * 0.12, left: size * 0.16 },
-          ]}
-        />
-      )}
-      {kind === 'kup' && (
-        <View style={[styles.gloss, { left: 0, right: 0, top: 0, height: size * 0.3, borderRadius: 0, opacity: 0.25 }]} />
-      )}
-      {label}
-    </View>
-  );
+  return <FloxArt color={flox.color} charge={flox.charge} size={size} kind={style ?? ctx.flox} colorBlind={ctx.colorBlind} />;
 });
 
 const RailStops = React.memo(function RailStops({
@@ -1261,310 +1163,6 @@ const BoardGrid = React.memo(function BoardGrid({
 });
 
 /** Tahtadaki tek piksel; marketteki piksel stiline göre çizilir. */
-export const Pixel = React.memo(function Pixel(props: {
-  size: number;
-  color: string;
-  style: CellStyle;
-  marked?: boolean;
-  dimmed?: boolean;
-  children?: React.ReactNode;
-}) {
-  const { size, style } = props;
-  const radius =
-    style === 'boncuk'
-      ? size / 2
-      : style === 'karo'
-        ? 1
-        : style === 'seker'
-          ? size / 3
-          : style === 'tugla'
-            ? 3
-            : Math.max(2, size / 5);
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: radius,
-        backgroundColor: props.color,
-        borderWidth: props.marked ? 2 : style === 'karo' || props.color === COLORS[8] ? 1 : 0,
-        borderColor: props.marked ? '#FFFFFF' : props.color === COLORS[8] ? 'rgba(42,37,80,0.24)' : 'rgba(0,0,0,0.3)',
-        opacity: props.dimmed ? 0.5 : 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        overflow: 'hidden',
-      }}
-    >
-      {style === 'tugla' ? (
-        <View
-          style={{
-            position: 'absolute',
-            width: size * 0.52,
-            height: size * 0.52,
-            borderRadius: size,
-            borderWidth: 1.5,
-            borderColor: 'rgba(0,0,0,0.25)',
-            backgroundColor: 'rgba(255,255,255,0.18)',
-          }}
-        />
-      ) : style === 'kristal' ? (
-        <>
-          <View
-            style={{
-              position: 'absolute',
-              width: size,
-              height: size,
-              top: -size * 0.55,
-              left: -size * 0.55,
-              backgroundColor: '#E9E4F0',
-              opacity: 0.28,
-              transform: [{ rotate: '45deg' }],
-            }}
-          />
-          <View
-            style={{ position: 'absolute', width: size * 0.14, height: size * 0.14, borderRadius: size, backgroundColor: '#FFFFFF', opacity: 0.45, top: size * 0.16, right: size * 0.18 }}
-          />
-        </>
-      ) : style === 'boncuk' ? (
-        <View
-          style={[styles.gloss, { width: size * 0.3, height: size * 0.3, borderRadius: size, top: size * 0.14, left: size * 0.16 }]}
-        />
-      ) : (
-        <View
-          style={[
-            styles.gloss,
-            { left: 0, right: 0, top: 0, height: size * (style === 'seker' ? 0.45 : 0.32), borderRadius: 0 },
-            { opacity: style === 'seker' ? 0.32 : 0.18 },
-          ]}
-        />
-      )}
-      {style === 'seker' && (
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: size * 0.22, backgroundColor: 'rgba(0,0,0,0.18)' }} />
-      )}
-      {props.children}
-    </View>
-  );
-});
-
-const TRAIL_LEN: Record<TrailStyle, number> = { standart: 3, kivilcim: 4, kuyruk: 6, gokkusagi: 5, baloncuk: 4 };
-
-/** Flox izi: rayda flox'un arkasında kalan efekt (marketten) */
-export function TrailDot(props: { kind: TrailStyle; x: number; y: number; k: number; len: number; size: number; color: number }) {
-  const { kind, x, y, k, len, size, color } = props;
-  const fade = 1 - k / (len + 1);
-  const d = Math.max(4, size * (kind === 'kuyruk' ? 0.9 - k * 0.11 : 0.85 - k * 0.15));
-  const base = { position: 'absolute' as const, left: x - d / 2, top: y - d / 2, width: d, height: d, borderRadius: d };
-  if (kind === 'baloncuk')
-    return <View pointerEvents="none" style={[base, { borderWidth: 2, borderColor: COLORS[color], opacity: 0.7 * fade }]} />;
-  if (kind === 'kivilcim') {
-    const sp = size * 0.18;
-    return (
-      <>
-        <View pointerEvents="none" style={[base, { backgroundColor: COLORS[color], opacity: 0.35 * fade }]} />
-        <View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: x + (k % 2 ? sp : -sp) - 2,
-            top: y + (k % 2 ? -sp : sp) - 2,
-            width: 4,
-            height: 4,
-            borderRadius: 2,
-            backgroundColor: '#E9E4F0',
-            opacity: fade,
-          }}
-        />
-      </>
-    );
-  }
-  const c = kind === 'gokkusagi' ? COLORS[(color + k * 2) % 8] : COLORS[color];
-  return <View pointerEvents="none" style={[base, { backgroundColor: c, opacity: (kind === 'gokkusagi' ? 0.7 : 0.5) * fade }]} />;
-}
-
-/** Piksel silinince çıkan efekt (marketten). t: 0 → 1 */
-const RAINBOW = ['#F03A3A', '#FF8C1A', '#FFE03A', '#36C93A', '#3FE4F2', '#1E3FD8', '#D070FF'];
-
-/** İsabet izi: flox'tan vurduğu piksele uzanan ışın (markette seçilen görünümle) */
-export function BeamView(props: { kind: BeamStyle; from: { x: number; y: number }; to: { x: number; y: number }; color: string; fade: number; thick?: number }) {
-  const { kind, from, to, color, fade } = props;
-  const th = props.thick ?? 5;
-  const len = Math.hypot(to.x - from.x, to.y - from.y);
-  const ang = Math.atan2(to.y - from.y, to.x - from.x);
-  const bar = (w: number, c: string, extra: object = {}) => (
-    <View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: (from.x + to.x) / 2 - len / 2,
-        top: (from.y + to.y) / 2 - w / 2,
-        width: len,
-        height: w,
-        borderRadius: w,
-        backgroundColor: c,
-        opacity: fade,
-        transform: [{ rotate: `${ang}rad` }],
-        ...extra,
-      }}
-    />
-  );
-  // Yol boyunca n nokta
-  const along = (n: number) =>
-    Array.from({ length: n }, (_, i) => {
-      const k = (i + 0.5) / n;
-      return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, k, i };
-    });
-  if (kind === 'lazer')
-    return (
-      <>
-        {bar(th * 2.2, color, { opacity: fade * 0.35 })}
-        {bar(Math.max(2, th * 0.45), '#FFFFFF', { shadowColor: color, shadowOpacity: 1, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } })}
-      </>
-    );
-  if (kind === 'noktali' || kind === 'gokkusagi' || kind === 'yildiz') {
-    const n = Math.max(3, Math.round(len / (th * 2.4)));
-    return (
-      <>
-        {along(n).map((p) =>
-          kind === 'yildiz' ? (
-            <Text
-              key={p.i}
-              pointerEvents="none"
-              style={{ position: 'absolute', left: p.x - th, top: p.y - th * 1.2, fontSize: th * 2.2, color: p.i % 2 ? '#FFFFFF' : color, opacity: fade * (0.5 + 0.5 * p.k) }}
-            >
-              ✦
-            </Text>
-          ) : (
-            <View
-              key={p.i}
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: p.x - th * 0.7,
-                top: p.y - th * 0.7,
-                width: th * 1.4,
-                height: th * 1.4,
-                borderRadius: th,
-                backgroundColor: kind === 'gokkusagi' ? RAINBOW[p.i % RAINBOW.length] : color,
-                borderWidth: 1,
-                borderColor: 'rgba(255,255,255,0.8)',
-                opacity: fade * (0.45 + 0.55 * p.k),
-              }}
-            />
-          ),
-        )}
-      </>
-    );
-  }
-  if (kind === 'simsek') {
-    // Zikzak: yol 4 parçaya bölünür, ara noktalar dikine bir sağa bir sola kayar
-    const nx = -Math.sin(ang);
-    const ny = Math.cos(ang);
-    const amp = th * 1.6;
-    const pts = [0, 0.25, 0.5, 0.75, 1].map((k, i) => ({
-      x: from.x + (to.x - from.x) * k + (i > 0 && i < 4 ? nx * amp * (i % 2 ? 1 : -1) : 0),
-      y: from.y + (to.y - from.y) * k + (i > 0 && i < 4 ? ny * amp * (i % 2 ? 1 : -1) : 0),
-    }));
-    return (
-      <>
-        {pts.slice(1).map((b, i) => (
-          <BeamView key={i} kind="standart" from={pts[i]} to={b} color={i % 2 ? '#FFFFFF' : color} fade={fade} thick={th * 0.8} />
-        ))}
-      </>
-    );
-  }
-  if (kind === 'altin')
-    return (
-      <>
-        {bar(th * 1.6, '#FFC93C', { borderWidth: 1.5, borderColor: '#FFF3B0' })}
-        {along(4).map((p) => (
-          <Text key={p.i} pointerEvents="none" style={{ position: 'absolute', left: p.x - th, top: p.y - th * 2.4, fontSize: th * 1.8, color: '#FFF3B0', opacity: fade }}>
-            ✦
-          </Text>
-        ))}
-      </>
-    );
-  return bar(th, color, { borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)' });
-}
-
-export function PopView(props: { kind: PopStyle; x: number; y: number; size: number; color: string; t: number }) {
-  const { kind, x, y, size, color, t } = props;
-  if (kind === 'halka')
-    return (
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: x,
-          top: y,
-          width: size,
-          height: size,
-          borderRadius: size,
-          borderWidth: 3,
-          borderColor: color,
-          opacity: 1 - t,
-          transform: [{ scale: 0.6 + t * 1.4 }],
-        }}
-      />
-    );
-  if (kind === 'konfeti') {
-    const bit = Math.max(3, size * 0.3);
-    const dist = size * 0.9 * t;
-    return (
-      <>
-        {[
-          [-1, -1],
-          [1, -1],
-          [-1, 1],
-          [1, 1],
-        ].map(([dx, dy], i) => (
-          <View
-            key={i}
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              left: x + size / 2 - bit / 2 + dx * dist,
-              top: y + size / 2 - bit / 2 + dy * dist,
-              width: bit,
-              height: bit,
-              borderRadius: 1,
-              backgroundColor: i % 2 ? '#E9E4F0' : color,
-              opacity: 1 - t,
-              transform: [{ rotate: `${Math.round(t * 180 + i * 30)}deg` }],
-            }}
-          />
-        ))}
-      </>
-    );
-  }
-  if (kind === 'yildiz')
-    return (
-      <View
-        pointerEvents="none"
-        style={{ position: 'absolute', left: x, top: y, width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <Text style={{ color, fontSize: size * (0.9 + t * 0.8), opacity: 1 - t, fontFamily: 'Nunito_900Black' }}>★</Text>
-      </View>
-    );
-  return (
-    <View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: x,
-        top: y,
-        width: size,
-        height: size,
-        borderRadius: size / 3,
-        backgroundColor: color,
-        borderWidth: 2,
-        borderColor: '#FFFFFF',
-        opacity: 1 - t,
-        transform: [{ scale: 1 + t * 0.6 }],
-      }}
-    />
-  );
-}
-
 function FloxButton(props: {
   flox: Flox;
   colorBlind?: boolean;
@@ -1839,7 +1437,6 @@ const styles = StyleSheet.create({
   back: { color: UI.text, fontSize: 34, fontFamily: 'Nunito_700Bold', marginTop: -6, paddingRight: 4 },
   cellMark: { color: 'rgba(18,20,28,0.75)', fontFamily: 'Nunito_900Black' },
   gloss: { position: 'absolute', backgroundColor: '#FFFFFF', opacity: 0.25 },
-  floxSym: { color: 'rgba(18,20,28,0.8)', fontFamily: 'Nunito_900Black', marginBottom: -2 },
   lock: {
     width: 56,
     height: 56,
@@ -1897,13 +1494,6 @@ const styles = StyleSheet.create({
   lanes: { flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 8, flex: 1, minHeight: LANES_MIN_H, overflow: 'hidden' },
   lane: { alignItems: 'center', minWidth: 60 },
   more: { color: UI.dim, marginTop: 4, fontSize: 12 },
-  flox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.35)',
-  },
-  floxText: { color: '#12141C', fontFamily: 'Nunito_900Black' },
   toolbar: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6, paddingBottom: 6 },
   tool: {
     backgroundColor: UI.panel,

@@ -30,7 +30,8 @@ import { boosterName, Booster } from '../core/monetization';
 import { Key, pct, t } from '../i18n';
 import { COLORS, UI } from '../game/palette';
 import { beamStyleFor, cellStyleFor, floxStyleFor, pedestalFor, popStyleFor, themeFor, trailStyleFor } from '../game/skins';
-import { BeamView, FloxView, Pixel, PopView, TrailDot } from './GameScreen';
+import { FloxView } from './GameScreen';
+import { BeamHead, BeamView, PedestalDeco, Pixel, PopView, trailLength, TrailView } from './skinfx';
 import { ChestsPage, GemsPage } from './Fortune';
 import { enough, MoneyBar, Money3, PriceTag } from './money';
 import { gemPriceFor, Currency } from '../core/prices';
@@ -419,6 +420,8 @@ const SOUND_TINT: Record<string, { bg: string; fg: string }> = {
   cam: { bg: '#DFDAED', fg: '#7A3CFF' },
   ahsap: { bg: '#E9DED3', fg: '#A2611E' },
   su: { bg: '#D2E6E3', fg: '#1E8A6A' },
+  kutu: { bg: '#F0D8E6', fg: '#B83A80' },
+  retro: { bg: '#D6E8C8', fg: '#2E7A1E' },
 };
 
 function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosmetics: Cosmetics; w: number; h: number; big?: boolean; inner?: boolean }) {
@@ -460,6 +463,7 @@ function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosm
           }}
         >
           <PixelArt pic={PICTURES[0]} size={box * 0.66} />
+          <PedestalDeco glyph={pd.glyph} color={pd.glyphColor} size={box - 4} />
         </View>
       </View>
     );
@@ -476,15 +480,13 @@ function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosm
   if (!big && item.kind === 'trail') {
     const tk = h * 0.42;
     const kind = trailStyleFor(item.id);
-    const len = kind === 'kuyruk' ? 6 : kind === 'standart' ? 3 : 4;
+    const len = Math.min(trailLength(kind), 7);
     const y = h / 2;
     const x = w - tk * 0.9;
     return (
       <View style={[styles.focus, { width: w, height: h, backgroundColor: theme.board }]}>
         <View style={{ position: 'absolute', left: 4, right: 4, top: y - tk * 0.65, height: tk * 1.3, borderRadius: tk, backgroundColor: theme.rail }} />
-        {Array.from({ length: len }, (_, i) => i + 1).map((k) => (
-          <TrailDot key={k} kind={kind} x={x - k * tk * 0.62} y={y} k={k} len={len} size={tk} color={accentColor} />
-        ))}
+        <TrailView kind={kind} points={Array.from({ length: len + 1 }, (_, k) => ({ x: x - k * ((x - 10) / len), y }))} size={tk} color={accentColor} />
         <View style={{ position: 'absolute', left: x - tk / 2, top: y - tk / 2 }}>
           <FloxView flox={{ color: accentColor, charge: 6 }} size={tk} style={floxStyleFor(cos.flox)} />
         </View>
@@ -505,6 +507,7 @@ function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosm
           <Pixel size={px} color={c} style={cellStyleFor(cos.cells)} />
         </View>
         <BeamView kind={beamStyleFor(item.id)} from={f} to={target} color={c} fade={1} thick={Math.max(3, h * 0.06)} />
+        <BeamHead kind={beamStyleFor(item.id)} x={target.x} y={target.y} size={px * 0.8} />
         <View style={{ position: 'absolute', left: f.x - tk / 2, top: f.y - tk / 2 }}>
           <FloxView flox={{ color: accentColor, charge: 6 }} size={tk} style={floxStyleFor(cos.flox)} />
         </View>
@@ -523,7 +526,7 @@ function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosm
             <Pixel size={px} color={COLORS[SAMPLE[(i + 3) % SAMPLE.length]]} style={cellStyleFor(cos.cells)} />
           </View>
         ))}
-        <PopView kind={popStyleFor(item.id)} x={left + px + gap} y={top} size={px} color={COLORS[accentColor]} t={0.35} />
+        <PopView kind={popStyleFor(item.id)} x={left + px + gap} y={top} size={px} color={COLORS[accentColor]} t={0.3} />
       </View>
     );
   }
@@ -534,7 +537,7 @@ function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosm
   const tokenY = h - R / 2;
   const tokenX = w * 0.66;
   const trailKind = trailStyleFor(cos.trail);
-  const trailLen = trailKind === 'kuyruk' ? 6 : trailKind === 'standart' ? 3 : 4;
+  const trailLen = Math.min(trailLength(trailKind), 6);
   const color = SAMPLE[(item.id.length + (big ? 1 : 0)) % SAMPLE.length];
   const boardLeft = (w - cs * cols) / 2;
   const boardTop = (h - cs * rows) / 2;
@@ -571,9 +574,7 @@ function Preview({ item, cosmetics, w, h, big, inner }: { item: MarketItem; cosm
         color={COLORS[SAMPLE[(7 * 3 + item.id.length) % SAMPLE.length]]}
         t={0.4}
       />
-      {Array.from({ length: trailLen }, (_, i) => i + 1).map((k) => (
-        <TrailDot key={k} kind={trailKind} x={tokenX - k * R * 0.75} y={tokenY} k={k} len={trailLen} size={R * 0.95} color={color} />
-      ))}
+      <TrailView kind={trailKind} points={Array.from({ length: trailLen + 1 }, (_, k) => ({ x: tokenX - k * R * 0.6, y: tokenY }))} size={R * 0.95} color={color} />
       <View style={{ position: 'absolute', left: tokenX - (R * 1.15) / 2, top: tokenY - (R * 1.15) / 2 }}>
         <FloxView flox={{ color, charge: 6 }} size={R * 1.15} style={floxStyleFor(cos.flox)} />
       </View>
