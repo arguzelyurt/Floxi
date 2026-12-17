@@ -14,56 +14,49 @@ Görseller `store/` klasöründe:
 
 | Field | Text | Limit |
 |---|---|---|
-| Name | Floxi: Color Puzzle | 19/30 |
-| Subtitle | Think, send, clear the picture | 30/30 |
-| Keywords | puzzle,color,pixel,mosaic,sort,brain,logic,flow,block,daily,relaxing,offline,conveyor | 85/100 |
+| Name | Floxi: Pixel Picture Puzzle | 27/30 |
+| Subtitle | Reveal art one pixel at a time | 30/30 |
+| Keywords | pixel art,mosaic,picture,reveal,conveyor,rail,island,map,collection,peel,relax,tiles,sprite,paint | 97/100 |
 | Category | Games → Puzzle (secondary: Casual) | |
 | Age rating | 4+ | |
 
 **Promotional text:**
-Send colorful floxes around the board, clear matching pixels and reveal the picture. No timers, no rush: just you and the right order.
+Hidden under a wall of colored pixels is a picture. Send floxes around the rail, pop the pixels they match and watch the artwork appear, island by island.
 
 **Description:**
 
-Floxi is a calm color puzzle you solve by thinking ahead.
+Every Floxi level hides a pixel picture: a heart, an owl, a sailboat, a rainbow. Your job is to uncover it.
 
-A picture made of pixels sits on the board with a conveyor around it. Colorful floxes wait in lanes below. Tap one: it rides the conveyor once around the picture and clears the first pixel it sees whenever the color matches. Peel away the outer layers and the inner colors appear. The whole game is choosing which color to send, and when.
+HOW A LEVEL WORKS
+The picture is covered in colored pixels and a rail loops around it. Below the board, floxes queue up in lanes. Tap one and it rolls onto the rail, circles the board and pops the first pixel it meets if the colors match. The outer pixels hide the inner ones, so the order in which you release floxes decides everything. Park too many on the dock and you are stuck.
 
-WHY FLOXI?
-• No time pressure: every run finishes before your next move.
-• Preview: hold a flox to see exactly which pixels it will clear.
-• Every level is solvable: no impossible puzzles.
-• Play it perfectly: finish without parking for 3 stars.
+WHAT MAKES IT DIFFERENT
+• Press and hold a flox to preview exactly which pixels it will pop.
+• Every board is generated together with a solution, so a way out always exists.
+• Finish without parking a single flox for three stars.
+• Mystery pixels show their color only once the rail can see them, and locked lanes open as the picture shrinks.
 
-NEW CHALLENGES UNLOCK
-• Hidden pixels reveal their color only when they come into view.
-• Locked lanes open after you clear enough pixels.
-• A Hard level every 10 levels, with double rewards.
+A JOURNEY ACROSS ISLANDS
+Levels are laid out on floating islands connected by rails. Finish an island to open the next one, with its own scenery and map reward.
 
-YOUR PROGRESS
-No account needed. Progress, coins and gems are saved on your device only, so they can be lost if you delete the app or switch phones without a device backup. Non-consumable purchases can be restored from Settings.
+A GALLERY OF YOUR OWN
+Every hand-drawn picture you complete is added to your collection. Pick favorites for the showcase.
 
-A REASON TO COME BACK
-• Daily Mosaic: the same puzzle for everyone. Keep your streak and share your result.
-• Daily missions and a reward chest.
-• Collection: complete hand-drawn pictures.
+DAILY PICTURE
+One new picture a day, the same for everybody. Solve it to grow your streak and share the result.
 
-MAKE IT YOURS
-• Spend coins on themes, flox skins and pixel styles.
-• Color-blind mode adds a symbol to every color.
-• Adjust the flox speed.
+STYLE IT
+Coins buy board themes, flox shapes, pixel styles and rail trails. A color-blind mode adds a symbol to every color.
 
-FAIR ADS PROMISE
-No forced ads, ever: nothing interrupts your game. Just a small banner at the bottom and optional reward videos. Remove the banner for good with a one-time purchase.
-
-Plays offline. No account needed.
+A NOTE ON ADS AND SAVING
+Ads never interrupt a level. There is a small banner and optional reward videos, and a one-time purchase removes the banner. No account is needed, progress is stored on your device and the game works offline.
 
 ### Google Play
 
 | Field | Text | Limit |
 |---|---|---|
-| App name | Floxi: Color Puzzle | 19/30 |
-| Short description | Send colorful floxes, clear pixel pictures. A calm puzzle that makes you think. | 79/80 |
+| App name | Floxi: Pixel Picture Puzzle | 27/30 |
+| Short description | Uncover hidden pixel pictures with floxes on a rail. A calm, clever puzzle. | 75/80 |
 | Full description | Same as the App Store description | ≤4000 |
 
 ### In-app product display names (English)
@@ -87,51 +80,44 @@ Plays offline. No account needed.
 
 | Alan | Metin | Sınır |
 |---|---|---|
-| Ad | Floxi: Renk Bulmacası | 21/30 |
-| Alt başlık | Düşün, gönder, resmi temizle | 28/30 |
-| Anahtar kelimeler | bulmaca,renk,piksel,mozaik,sıralama,zeka,beyin,akış,blok,günlük,rahatlatıcı,çevrimdışı | 86/100 |
+| Ad | Floxi: Piksel Resim | 19/30 |
+| Alt başlık | Resmi piksel piksel aç | 22/30 |
+| Anahtar kelimeler | piksel sanat,mozaik,resim,ortaya çıkar,konveyör,ray,ada,harita,koleksiyon,rahatlatıcı,karo,boyama | 97/100 |
 | Kategori | Oyunlar → Bulmaca (ikincil: Gündelik) | |
 | Yaş sınırı | 4+ (şiddet, korku, kumar yok; reklam ve uygulama içi satın alma var) | |
 | Fiyat | Ücretsiz | |
 | Gizlilik politikası URL'si | src/config.ts → PRIVACY_URL (herkese açık olmalı) | |
 
-**Tanıtım metni (170):**
-Renkli flox'ları raya gönder, aynı renkteki pikselleri sildir, resmi temizle. Acele yok, zamanlayıcı yok: sadece sen ve doğru sıra.
+**Tanıtım metni (138):**
+Renkli piksellerin altında bir resim saklı. Flox'ları raya gönder, eşleşen pikselleri patlat, sanat eserinin ada ada ortaya çıkışını izle.
 
 **Açıklama:**
 
-Floxi, düşünerek oynanan sakin bir renk bulmacası.
+Floxi'de her seviyenin altında bir piksel resim saklı: kalp, baykuş, yelkenli, gökkuşağı. Senin işin onu ortaya çıkarmak.
 
-Tahtada piksellerden oluşan bir resim var, etrafında bir ray dönüyor. Alttaki şeritlerde renkli flox'lar sıranı bekliyor. Bir flox'a dokun: raya çıkar, resmin etrafında bir tur atar ve gördüğü ilk piksel kendi rengindeyse onu siler. Dış katmanları temizledikçe içerideki renkler ortaya çıkar. Bütün mesele hangi rengi ne zaman göndereceğin.
+BİR SEVİYE NASIL İŞLER
+Resim renkli piksellerle kaplı, etrafında bir ray dönüyor. Tahtanın altında flox'lar şeritlerde sıra bekliyor. Birine dokun: raya çıkar, tahtanın çevresinde bir tur atar ve karşılaştığı ilk piksel aynı renkteyse patlatır. Dıştaki pikseller içtekileri örter, bu yüzden flox'ları hangi sırayla bıraktığın her şeyi belirler. Rıhtıma çok fazla flox park edersen tıkanırsın.
 
-NEDEN FLOXI?
-• Zaman baskısı yok: her tur tamamen biter, sonra sıra yine sende.
-• Önizleme: bir flox'a basılı tut, hangi pikselleri sileceğini önceden gör.
-• Her seviye çözülebilir: hiçbir bulmaca imkânsız değil.
-• Kusursuz oyna: hiç park etmeden bitir, 3 yıldızı al.
+FARKI NE?
+• Bir flox'a basılı tut: hangi pikselleri patlatacağını önceden gör.
+• Her tahta bir çözümle birlikte üretilir, yani çıkış yolu hep vardır.
+• Hiç park etmeden bitir, üç yıldızı kap.
+• Gizli pikseller rengini ancak raydan görünür olunca açar, kilitli şeritler resim küçüldükçe açılır.
 
-YENİ ŞEYLER AÇILIR
-• Gizli pikseller: rengi ancak görünür olunca ortaya çıkar.
-• Kilitli şeritler: yeterince piksel silince açılır.
-• Her 10 seviyede bir Zor seviye, iki kat ödül.
+ADALARDA YOLCULUK
+Seviyeler raylarla bağlı yüzen adalara dizilmiş. Bir adayı bitir, kendi manzarası ve harita ödülü olan sıradakini aç.
 
-İLERLEMEN
-Hesap gerekmez. İlerleme, coin ve elmaslar yalnızca cihazında saklanır; uygulamayı silersen ya da yedeksiz telefon değiştirirsen kaybolabilir. Kalıcı satın alımlar Ayarlar'dan geri yüklenir.
+KENDİ GALERİN
+Tamamladığın her elle çizilmiş resim koleksiyonuna eklenir. Favorilerini vitrine koy.
 
-HER GÜN BİR NEDEN
-• Günlük Mozaik: herkese aynı bulmaca. Seriyi sürdür, sonucunu paylaş.
-• Günün görevleri ve ödül sandığı.
-• Koleksiyon: elle çizilmiş resimleri tamamla.
+GÜNLÜK RESİM
+Her gün herkes için aynı yeni bir resim. Çöz, serini büyüt, sonucunu paylaş.
 
-SENİN TARZIN
-• Coin'lerinle tema, flox görünümü ve piksel stili al.
-• Renk körlüğü modu: her renge bir sembol.
-• Flox hızını ayarla.
+TARZINI KAT
+Coin'lerle tahta teması, flox şekli, piksel stili ve ray izi al. Renk körlüğü modu her renge bir sembol ekler.
 
-ADİL REKLAM SÖZÜ
-Zorunlu reklam yok: oyunu hiçbir reklam durdurmaz. Altta küçük bir banner ve isteğe bağlı ödüllü videolar var. Banner'ı tek seferlik bir satın almayla kaldırabilirsin.
-
-İnternet olmadan da oynanır. Hesap açman gerekmez.
+REKLAM VE KAYIT HAKKINDA
+Reklam hiçbir seviyeyi bölmez. Altta küçük bir banner ve isteğe bağlı ödüllü videolar var; tek seferlik satın almayla banner kalkar. Hesap gerekmez, ilerleme cihazında saklanır, oyun internetsiz de çalışır.
 
 **Destek URL'si:** gizlilik politikası sayfası ya da destek e-postası olan bir sayfa
 **Telif:** © 2026 [ad soyad]
@@ -142,8 +128,8 @@ Zorunlu reklam yok: oyunu hiçbir reklam durdurmaz. Altta küçük bir banner ve
 
 | Alan | Metin | Sınır |
 |---|---|---|
-| Uygulama adı | Floxi: Renk Bulmacası | 21/30 |
-| Kısa açıklama | Renkli flox'ları gönder, piksel resimleri temizle. Sakin, düşündüren bulmaca. | 77/80 |
+| Uygulama adı | Floxi: Piksel Resim | 19/30 |
+| Kısa açıklama | Flox'larla gizli piksel resimleri aç. Sakin, zekice bir bulmaca. | 64/80 |
 | Tam açıklama | App Store açıklamasıyla aynı | ≤4000 |
 | Kategori | Oyun → Bulmaca | |
 | Etiketler | Bulmaca, Gündelik, Tek oyunculu, Çevrimdışı | |
