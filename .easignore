@@ -48,3 +48,5 @@ _to_delete/
 /build
 
 # EAS: .gitignore yerine bu dosya kullanılır. Firebase dosyaları derlemeye girsin diye burada yoklar.
+
+play-service-account.json

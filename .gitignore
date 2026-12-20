@@ -50,3 +50,6 @@ _to_delete/
 # Firebase yapılandırması (genel depoya konmaz; EAS derlemesi .easignore ile yine de alır)
 GoogleService-Info.plist
 google-services.json
+
+# Play servis hesabı anahtarı (gizli)
+play-service-account.json
