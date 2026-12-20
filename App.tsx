@@ -166,6 +166,9 @@ export default function App() {
       setProgress(rolled);
       Ads.initAds(rolled.ads.removeAds).then(() => setAdsTick((t) => t + 1));
       Iap.initIap({
+        onProducts() {
+          setAdsTick((t) => t + 1);
+        },
         onGranted(productId, purchaseId) {
           update((cur) => applyPurchase(cur, productId, purchaseId, Date.now()));
           track({ name: 'iap_purchase', product: productId });

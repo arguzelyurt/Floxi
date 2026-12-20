@@ -16,6 +16,8 @@ export interface IapHandlers {
   /** Geri yüklenen kalıcı ürün. */
   onRestored(productId: string): void;
   onError(message: string): void;
+  /** Mağaza fiyatları geldi: ekran yeniden çizilsin. */
+  onProducts?(): void;
 }
 
 let lib: Lib | null = null;
@@ -56,18 +58,24 @@ export async function initIap(h: IapHandlers): Promise<void> {
     }),
   );
 
-  try {
-    const skus = Object.values(PRODUCTS).map((p) => p.id);
-    const res = await l.fetchProducts({ skus, type: 'in-app' });
-    products = ((res ?? []) as { id: string; displayPrice: string; title: string }[]).map((p) => ({
-      id: p.id,
-      displayPrice: p.displayPrice,
-      title: p.title,
-    }));
-  } catch {}
+  loadProducts(h);
 
   // Önceki oturumdan kalan kalıcı ürünler (cihaz değişimi, yeniden kurulum).
   await refreshOwned(h);
+}
+
+/** Fiyatlar ilk istekte gelmeyebilir (ağ, mağaza gecikmesi): birkaç kez yeniden dener. */
+async function loadProducts(h: IapHandlers, attempt = 0): Promise<void> {
+  if (!lib) return;
+  const skus = Object.values(PRODUCTS).map((p) => p.id);
+  try {
+    const res = (await lib.fetchProducts({ skus, type: 'in-app' })) as unknown as StoreProduct[] | null;
+    if (res?.length) {
+      products = res.map((p) => ({ id: p.id, displayPrice: p.displayPrice, title: p.title }));
+      h.onProducts?.();
+    }
+  } catch {}
+  if (products.length < skus.length && attempt < 4) setTimeout(() => loadProducts(h, attempt + 1), 3000 * 2 ** attempt);
 }
 
 async function refreshOwned(h: IapHandlers) {
@@ -94,6 +102,7 @@ export async function restore(h: IapHandlers): Promise<void> {
   await refreshOwned(h);
 }
 
-export function priceFor(productId: string, fallbackUsd: number): string {
-  return products.find((p) => p.id === productId)?.displayPrice ?? `$${fallbackUsd.toFixed(2)}`;
+/** Uydurma dolar fiyatı gösterilmez: mağaza fiyatı yoksa "…" */
+export function priceFor(productId: string, _fallbackUsd: number): string {
+  return products.find((p) => p.id === productId)?.displayPrice ?? '…';
 }

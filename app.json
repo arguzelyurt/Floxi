@@ -21,7 +21,7 @@
       "requireFullScreen": true
     },
     "android": {
-      "versionCode": 9,
+      "versionCode": 10,
       "package": "com.floxi.game",
       "adaptiveIcon": {
         "backgroundColor": "#1B1446",
@@ -120,6 +120,10 @@
           "ios": {
             "useFrameworks": "dynamic",
             "ccacheEnabled": true
+          },
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
           }
         }
       ],
@@ -132,7 +136,9 @@
           "backgroundColor": "#DFD8EE"
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "expo-asset",
+      "expo-status-bar"
     ],
     "locales": {
       "tr": "./locales/tr.json",
