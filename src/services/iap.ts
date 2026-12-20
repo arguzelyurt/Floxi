@@ -23,6 +23,8 @@ export interface IapHandlers {
 let lib: Lib | null = null;
 let connected = false;
 let products: StoreProduct[] = [];
+/** Fiyat yükleme son hatası (teşhis için) */
+export let lastError = '';
 const subs: { remove(): void }[] = [];
 
 export const iapAvailable = () => connected;
@@ -74,7 +76,9 @@ async function loadProducts(h: IapHandlers, attempt = 0): Promise<void> {
       products = res.map((p) => ({ id: p.id, displayPrice: p.displayPrice, title: p.title }));
       h.onProducts?.();
     }
-  } catch {}
+  } catch (e) {
+    lastError = e instanceof Error ? e.message : String(e);
+  }
   if (products.length < skus.length && attempt < 4) setTimeout(() => loadProducts(h, attempt + 1), 3000 * 2 ** attempt);
 }
 
@@ -102,7 +106,7 @@ export async function restore(h: IapHandlers): Promise<void> {
   await refreshOwned(h);
 }
 
-/** Uydurma dolar fiyatı gösterilmez: mağaza fiyatı yoksa "…" */
+/** Uydurma dolar fiyatı gösterilmez: mağaza fiyatı yoksa "—" */
 export function priceFor(productId: string, _fallbackUsd: number): string {
-  return products.find((p) => p.id === productId)?.displayPrice ?? '…';
+  return products.find((p) => p.id === productId)?.displayPrice ?? '—';
 }

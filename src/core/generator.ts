@@ -36,7 +36,7 @@ export interface Difficulty {
 }
 
 /** Eğrinin ana hattı: [seviye, hedef bot kazanma oranı]. Arası doğrusal. */
-const CURVE: [number, number][] = [[4, 0.66], [10, 0.5], [25, 0.4], [60, 0.33], [150, 0.28], [400, 0.24], [1000, 0.2]];
+const CURVE: [number, number][] = [[4, 0.66], [10, 0.5], [20, 0.38], [30, 0.26], [60, 0.18], [150, 0.14], [400, 0.1], [1000, 0.08]];
 /** Her 10 seviyelik dalga (1-9, 0 = Zor): girişte nefes, sona doğru tırmanış */
 const WAVE = [-0.1, 0.09, 0.06, 0.03, 0, 0.1, 0.03, 0, -0.03, -0.05];
 
@@ -57,7 +57,7 @@ export function targetWinRate(n: number, hard: boolean, picture: boolean): numbe
     }
   }
   const wave = hard ? -0.1 : n % 10 === 0 ? 0 : WAVE[n % 10];
-  return Math.max(0.12, Math.min(0.8, base + wave + (picture ? 0.05 : 0)));
+  return Math.max(0.06, Math.min(0.8, base + wave + (picture ? 0.05 : 0)));
 }
 
 /**

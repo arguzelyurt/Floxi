@@ -205,6 +205,9 @@ export default function GameScreen(props: Props) {
   // Şeritlerde kaç sıra görünsün: yer varsa 3, yoksa 2 (en az 2 her zaman)
   const laneRoom = usable - (CHROME_H - LANES_MIN_H) - (boardH + RAIL * 2);
   const laneRows = laneRoom >= LANES_MIN_H + 44 ? 3 : 2;
+  // Şeritler ekran genişliğine sığmalı: flox + çerçeve (3+2 px her yan) + şeritler arası boşluk
+  const laneGap = 6;
+  const laneFloxSize = Math.max(30, Math.min(48, Math.floor((width - 24 - (s.lanes.length - 1) * laneGap) / s.lanes.length) - 10));
 
   const stopPos = useCallback(
     (st: Stop) => {
@@ -903,7 +906,7 @@ export default function GameScreen(props: Props) {
       </View>
 
       {/* Şeritler */}
-      <View style={styles.lanes}>
+      <View style={[styles.lanes, { gap: laneGap }]}>
         {s.lanes.map((lane, li) => {
           const rest = lane.slice(0, laneRows);
           const hidden = lane.length - rest.length;
@@ -928,7 +931,7 @@ export default function GameScreen(props: Props) {
                       <FloxButton
                         flox={f}
                         colorBlind={colorBlind}
-                        size={k === 0 ? 48 : 36}
+                        size={k === 0 ? laneFloxSize : Math.round(laneFloxSize * 0.75)}
                         disabled={onRail(rail) >= MAX_ON_RAIL}
                         highlight={k === 0 ? sameMove(hintMove, move) : pickMode}
                         onPress={() => launch(k === 0 ? { from: 'lane', index: li } : move)}
@@ -939,7 +942,7 @@ export default function GameScreen(props: Props) {
                   );
                 return (
                   <View key={k} style={{ opacity: 0.6 - k * 0.15, marginTop: 4 }}>
-                    <FloxView flox={f} size={36} colorBlind={colorBlind} />
+                    <FloxView flox={f} size={Math.round(laneFloxSize * 0.75)} colorBlind={colorBlind} />
                   </View>
                 );
               })}
@@ -1491,8 +1494,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lanes: { flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 8, flex: 1, minHeight: LANES_MIN_H, overflow: 'hidden' },
-  lane: { alignItems: 'center', minWidth: 60 },
+  lanes: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 8, flex: 1, minHeight: LANES_MIN_H, overflow: 'hidden' },
+  lane: { alignItems: 'center' },
   more: { color: UI.dim, marginTop: 4, fontSize: 12 },
   toolbar: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6, paddingBottom: 6 },
   tool: {

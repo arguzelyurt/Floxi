@@ -133,7 +133,13 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#DFD8EE"
+          "backgroundColor": "#DFD8EE",
+          "android": {
+            "image": "./assets/splash-android.png",
+            "imageWidth": 288,
+            "backgroundColor": "#DFD8EE",
+            "resizeMode": "contain"
+          }
         }
       ],
       "expo-localization",
