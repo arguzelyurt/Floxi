@@ -1,5 +1,6 @@
 // Web önizlemesi için boş uygulama: mağaza yalnızca iOS/Android'de.
 import type { IapHandlers, StoreProduct } from './iap';
+export const canSell = (_productId: string) => __DEV__;
 export type { IapHandlers, StoreProduct };
 export const iapAvailable = () => false;
 export const storeProducts = (): StoreProduct[] => [];

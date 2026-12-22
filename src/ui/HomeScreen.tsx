@@ -14,6 +14,8 @@ import { coinX2Active, livesNow } from '../game/economy';
 import { UI } from '../game/palette';
 import { albumEntries, showcaseEntries } from '../game/album';
 import { starterOfferActive } from '../game/purchases';
+import { PRODUCTS } from '../core/monetization';
+import { canSell } from '../services/iap';
 import { Progress } from '../game/storage';
 import { t } from '../i18n';
 import { mapForLevel, mapProgress } from '../core/maps';
@@ -140,7 +142,7 @@ export default function HomeScreen(p: Props) {
   const streak = streakAlive(progress.daily.lastDoneKey, todayKey) ? progress.daily.streak : 0;
   const album = albumEntries(progress);
   const next = album.find((a) => !a.done);
-  const starter = starterOfferActive(progress, now);
+  const starter = starterOfferActive(progress, now) && canSell(PRODUCTS.starter.id);
   const shown = showcaseEntries(progress);
   const pd = pedestalFor(progress.cosmetics.pedestal);
   const map = mapForLevel(n);

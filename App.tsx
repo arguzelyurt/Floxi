@@ -529,7 +529,15 @@ export default function App() {
   const onNext = useCallback(async (playedN: number) => {
     const p = progressRef.current;
     if (!p) return;
-    // Zorunlu reklam yok: seviye sonunda geçiş reklamı gösterilmez.
+    const decision = shouldShowInterstitial(
+      rollDay(p.ads, todayUTC()),
+      { level: playedN, won: true, isDaily: false, online: true, now: Date.now() },
+      getAdRules(),
+    );
+    if (decision.show && (await Ads.showInterstitial())) {
+      track({ name: 'ad_shown', type: 'interstitial', placement: 'level_end' });
+      update((c) => ({ ...c, ads: onInterstitialShown(rollDay(c.ads, todayUTC()), Date.now()) }));
+    }
     const cur = progressRef.current;
     if (cur && !canStartLevel(cur, trustedNow(cur))) {
       setScreen({ kind: 'tabs' });

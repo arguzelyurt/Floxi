@@ -1,6 +1,6 @@
 // Ekranın altındaki küçük banner (320x50). Oyun alanını ve düğmeleri kapatmaz; yeri ayrılmış bir
 // şeritte durur. "Reklamsız" alınmışsa ya da reklam izni yoksa hiç görünmez. Yüklenemezse boş kalır.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { TEST_ADS } from '../config';
 import * as Ads from '../services/ads';
@@ -17,6 +17,12 @@ export const bannerOn = (removeAds: boolean): boolean => !removeAds && (SHOW_SLO
 export default function AdBanner({ removeAds, reserve }: { removeAds: boolean; /** Yer hep ayrılsın (oyunda düzen kaymasın) */ reserve?: boolean }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // Yeni reklam birimlerinde ilk istekler boş dönebilir: 30 sn sonra yeniden dene
+  useEffect(() => {
+    if (!failed) return;
+    const id = setTimeout(() => setFailed(false), 30_000);
+    return () => clearTimeout(id);
+  }, [failed]);
   if (removeAds) return null;
   const setup = Ads.bannerSetup();
   if (!SHOW_SLOT && (!setup || (failed && !reserve))) return null;

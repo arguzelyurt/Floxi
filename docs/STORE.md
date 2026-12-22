@@ -49,7 +49,7 @@ STYLE IT
 Coins buy board themes, flox shapes, pixel styles and rail trails. A color-blind mode adds a symbol to every color.
 
 A NOTE ON ADS AND SAVING
-Ads never interrupt a level. There is a small banner and optional reward videos, and a one-time purchase removes the banner. No account is needed, progress is stored on your device and the game works offline.
+Ads never interrupt a level. There is a small banner, an occasional short ad between levels and optional reward videos; a one-time purchase removes the banner and between-level ads. No account is needed, progress is stored on your device and the game works offline.
 
 ### Google Play
 
@@ -63,7 +63,7 @@ Ads never interrupt a level. There is a small banner and optional reward videos,
 
 | ID | Name | Description |
 |---|---|---|
-| floxi.remove_ads | Ad-free | Removes the banner ad + 500 coins |
+| floxi.remove_ads | Ad-free | Removes banner and between-level ads + 500 coins |
 | floxi.supporter | Supporter pack | Ad-free + rewards without watching ads + 500 gems |
 | floxi.starter_pack | Starter pack | 300 gems + 2,000 coins + 3 cash + 3 "+1 Slot" + 3 "Skip ahead" + 3 Hints |
 | floxi.rescue | Rescue pack | 2 "+1 Slot" + 1 Hint |
@@ -117,7 +117,7 @@ TARZINI KAT
 Coin'lerle tahta teması, flox şekli, piksel stili ve ray izi al. Renk körlüğü modu her renge bir sembol ekler.
 
 REKLAM VE KAYIT HAKKINDA
-Reklam hiçbir seviyeyi bölmez. Altta küçük bir banner ve isteğe bağlı ödüllü videolar var; tek seferlik satın almayla banner kalkar. Hesap gerekmez, ilerleme cihazında saklanır, oyun internetsiz de çalışır.
+Reklam hiçbir seviyeyi bölmez. Altta küçük bir banner, seviyeler arasında ara sıra kısa bir reklam ve isteğe bağlı ödüllü videolar var; tek seferlik satın almayla banner ve seviye arası reklamlar kalkar. Hesap gerekmez, ilerleme cihazında saklanır, oyun internetsiz de çalışır.
 
 **Destek URL'si:** gizlilik politikası sayfası ya da destek e-postası olan bir sayfa
 **Telif:** © 2026 [ad soyad]
@@ -144,7 +144,7 @@ Reklam hiçbir seviyeyi bölmez. Altta küçük bir banner ve isteğe bağlı ö
 
 | Kimlik | Tür | Ad | Fiyat (USD, karşılık gelen kademe) | İçerik |
 |---|---|---|---|---|
-| floxi.remove_ads | Tüketilmeyen | Reklamsız | 4,99 | Alttaki banner reklam kalkar + 500 coin |
+| floxi.remove_ads | Tüketilmeyen | Reklamsız | 4,99 | Banner ve seviye arası reklamlar kalkar + 500 coin |
 | floxi.supporter | Tüketilmeyen | Destekçi paketi | 9,99 | Reklamsız + ödülleri reklam izlemeden al + 500 elmas |
 | floxi.starter_pack | Tüketilen | Başlangıç paketi | 1,99 | 300 elmas + 2.000 coin + 3 kağıt para + 3 "+1 Yer" + 3 "Öne al" + 3 İpucu |
 | floxi.rescue | Tüketilen | Kurtarma paketi | 0,99 | 2 "+1 Yer" + 1 İpucu |

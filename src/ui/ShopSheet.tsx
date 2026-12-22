@@ -4,7 +4,7 @@ import { ECONOMY, GEM_PACKS, PRODUCTS, STARTER_PACK, SUPPORTER_GEMS } from '../c
 import { UI } from '../game/palette';
 import { ProductKey, starterOfferActive, STARTER_WINDOW_MS } from '../game/purchases';
 import { Progress } from '../game/storage';
-import { iapAvailable, priceFor } from '../services/iap';
+import { canSell, iapAvailable, priceFor } from '../services/iap';
 import Sheet from './Sheet';
 import { num, t } from '../i18n';
 
@@ -25,7 +25,7 @@ const GEM_ROWS: { key: ProductKey; amount: number; note?: 'gems.popular' | 'shop
 
 export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore }: Props) {
   const now = Date.now();
-  const starter = starterOfferActive(progress, now);
+  const starter = starterOfferActive(progress, now) && canSell(PRODUCTS.starter.id);
   const hoursLeft = starter ? Math.ceil((progress.starterOfferAt + STARTER_WINDOW_MS - now) / 3600_000) : 0;
 
   return (
@@ -49,7 +49,7 @@ export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore
             onPress={() => onBuy('starter')}
           />
         )}
-        {!progress.ads.removeAds && (
+        {!progress.ads.removeAds && canSell(PRODUCTS.removeAds.id) && (
           <Row
             label={t('shop.removeAds')}
             sub={t('shop.removeAdsSub')}
@@ -57,7 +57,7 @@ export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore
             onPress={() => onBuy('removeAds')}
           />
         )}
-        {!progress.skipRewarded && (
+        {!progress.skipRewarded && canSell(PRODUCTS.supporter.id) && (
           <Row
             label={t('shop.supporter')}
             sub={t('shop.supporterSub', { g: SUPPORTER_GEMS })}
@@ -65,13 +65,15 @@ export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore
             onPress={() => onBuy('supporter')}
           />
         )}
-        <Row
-          label={t('shop.rescue')}
-          sub={t('shop.rescueSub')}
-          price={priceFor(PRODUCTS.rescue.id, PRODUCTS.rescue.usd)}
-          onPress={() => onBuy('rescue')}
-        />
-        {progress.level > ECONOMY.piggy.unlockLevel && (
+        {canSell(PRODUCTS.rescue.id) && (
+          <Row
+            label={t('shop.rescue')}
+            sub={t('shop.rescueSub')}
+            price={priceFor(PRODUCTS.rescue.id, PRODUCTS.rescue.usd)}
+            onPress={() => onBuy('rescue')}
+          />
+        )}
+        {progress.level > ECONOMY.piggy.unlockLevel && canSell(PRODUCTS.piggy.id) && (
           <Row
             label={t('shop.piggy', { n: num(progress.piggy) })}
             sub={
@@ -84,7 +86,7 @@ export default function ShopSheet({ visible, progress, onClose, onBuy, onRestore
             disabled={progress.piggy < ECONOMY.piggy.minBreak}
           />
         )}
-        {GEM_ROWS.map((r) => (
+        {GEM_ROWS.filter((r) => canSell(PRODUCTS[r.key].id)).map((r) => (
           <Row
             key={r.key}
             label={`💎 ${t('shop.gems', { n: num(r.amount) })}`}

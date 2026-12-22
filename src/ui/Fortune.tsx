@@ -6,7 +6,7 @@ import { GEM_PACKS, PRODUCTS, STARTER_PACK } from '../core/monetization';
 import { AD_MONEY, BOOST_MS, CASH_PACK, CHEST_COST, CHEST_KINDS, ChestKind, Currency, GEM_COST, SHIELD_MAX, TRADE } from '../core/prices';
 import { UI } from '../game/palette';
 import { Key, num, pct, t } from '../i18n';
-import { priceFor } from '../services/iap';
+import { canSell, priceFor } from '../services/iap';
 import { PiggyCard, PIGGY_TEASER_LEVEL } from './PiggyBank';
 import ChestOpen, { ChestLook } from './ChestOpen';
 import { ICONS } from './icons';
@@ -241,7 +241,7 @@ export function GemsPage(p: {
   level: number;
   onPiggy(): void;
 }) {
-  const packs = Object.keys(GEM_PACKS) as (keyof typeof GEM_PACKS)[];
+  const packs = (Object.keys(GEM_PACKS) as (keyof typeof GEM_PACKS)[]).filter((k) => canSell(PRODUCTS[k].id));
   const gemBtn = (cost: number, kind: 'infiniteLives' | 'coinX2' | 'shield' | 'trade', disabled?: boolean) => (
     <Pressable disabled={disabled} onPress={() => p.onGem(kind)} style={({ pressed }) => [pressed && { opacity: 0.8 }, disabled && { opacity: 0.4 }]} accessibilityRole="button">
       <PriceTag cost={{ gems: cost }} dim={p.money.gems < cost} />
@@ -255,7 +255,7 @@ export function GemsPage(p: {
           <PiggyCard piggy={p.piggy} level={p.level} onPress={p.onPiggy} />
         </View>
       )}
-      {p.starter && (
+      {p.starter && canSell(PRODUCTS.starter.id) && (
         <Pressable onPress={() => p.onIap('starter')} style={[styles.row, { borderColor: UI.gold, borderWidth: 2 }]} accessibilityRole="button">
           <Move kind="pulse" ms={900}>
             <Image source={ICONS.gem} style={{ width: 44, height: 44 }} />
@@ -269,16 +269,16 @@ export function GemsPage(p: {
           </View>
         </Pressable>
       )}
-      <Text style={styles.h3}>{t('gems.packs')}</Text>
+      {packs.length > 0 && <Text style={styles.h3}>{t('gems.packs')}</Text>}
       <View style={styles.packs}>
         {packs.map((k, i) => (
           <Pressable
             key={k}
             onPress={() => p.onIap(k)}
-            style={({ pressed }) => [styles.pack, i === 2 && { borderColor: '#4FA3FF', borderWidth: 2 }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.pack, k === 'gems1200' && { borderColor: '#4FA3FF', borderWidth: 2 }, pressed && { opacity: 0.85 }]}
             accessibilityRole="button"
           >
-            {i === 2 && <Text style={[styles.best, { backgroundColor: '#3A86FF' }]}>{t('gems.popular')}</Text>}
+            {k === 'gems1200' && <Text style={[styles.best, { backgroundColor: '#3A86FF' }]}>{t('gems.popular')}</Text>}
             <Image source={ICONS.gem} style={{ width: 34 + i * 6, height: 34 + i * 6 }} />
             <Text style={styles.packN}>{num(GEM_PACKS[k])}</Text>
             <View style={[styles.iap, { alignSelf: 'stretch' }]}>

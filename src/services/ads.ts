@@ -1,7 +1,7 @@
 // AdMob sarmalayıcı: izin formu, ödüllü reklam ve banner.
-// Reklam ilkesi: ZORUNLU REKLAM YOK. Geçiş (tam ekran) reklamı gösterilmez; oyunu hiçbir reklam
-// durdurmaz. Yalnız ekranın altında küçük bir banner (oyun alanını kapatmaz, "Reklamsız" ile kalkar)
-// ve oyuncunun kendi seçtiği ödüllü videolar var.
+// Reklam ilkesi: seviye ORTASINDA hiçbir reklam çıkmaz. Ekranın altında küçük bir banner, oyuncunun
+// seçtiği ödüllü videolar ve seyrek geçiş reklamı (yalnız seviye bitip "Sonraki"ye basınca; kurallar
+// core/monetization shouldShowInterstitial). "Reklamsız" banner ve geçiş reklamını kaldırır.
 //
 // Expo Go ve web'de yerel modül yok: o zaman "available" false olur. Geliştirme sırasında
 // ödüllü reklam akışı test edilebilsin diye __DEV__ modunda ödül 1 sn sonra simüle edilir.
@@ -14,12 +14,12 @@ import { hasNativeModule } from './native';
 // Geliştirme derlemelerinde her zaman Google'ın test kimlikleri kullanılır.
 const PROD_UNITS = {
   ios: {
-    interstitial: '' /* kullanılmıyor */,
+    interstitial: 'ca-app-pub-4834249348009030/9408537293',
     rewarded: 'ca-app-pub-4834249348009030/7347684460',
     banner: 'ca-app-pub-4834249348009030/5544869393',
   },
   android: {
-    interstitial: '' /* kullanılmıyor */,
+    interstitial: '' /* Android geçiş birimi henüz yok: boşken gösterilmez */,
     rewarded: 'ca-app-pub-4834249348009030/1687504530',
     banner: 'ca-app-pub-4834249348009030/3000586206',
   },
@@ -30,6 +30,8 @@ type Rewarded = import('react-native-google-mobile-ads').RewardedAd;
 
 let lib: Lib | null = null;
 let rewarded: Rewarded | null = null;
+type Interstitial = import('react-native-google-mobile-ads').InterstitialAd;
+let interstitial: Interstitial | null = null;
 let initStarted = false;
 let canRequestAds = false;
 let privacyOptionsRequired = false;
@@ -54,6 +56,15 @@ function loadRewarded(l: Lib) {
   ad.addAdEventListener(l.AdEventType.ERROR, () => setTimeout(() => loadRewarded(l), 30_000));
   ad.load();
   rewarded = ad;
+}
+
+function loadInterstitial(l: Lib) {
+  const unit = units(l).interstitial;
+  if (!unit) return;
+  const ad = l.InterstitialAd.createForAdRequest(unit);
+  ad.addAdEventListener(l.AdEventType.ERROR, () => setTimeout(() => loadInterstitial(l), 60_000));
+  ad.load();
+  interstitial = ad;
 }
 
 /**
@@ -96,14 +107,14 @@ export async function initAds(removeAds: boolean): Promise<void> {
       .setRequestConfiguration({ maxAdContentRating: lib.MaxAdContentRating.PG })
       .catch(() => {});
     await lib.MobileAds().initialize();
-    // Geçiş reklamı yüklenmez (zorunlu reklam yok). Yalnız ödüllü video; banner kendi bileşeninde yüklenir.
-    void removeAds;
+    // Banner kendi bileşeninde yüklenir.
+    if (!removeAds) loadInterstitial(lib);
     loadRewarded(lib);
   } catch {}
 }
 
 export const adsAvailable = () => !!lib && canRequestAds;
-export const interstitialReady = () => false;
+export const interstitialReady = () => !!interstitial?.loaded;
 export const rewardedReady = () => !!rewarded?.loaded || (!adsAvailable() && __DEV__);
 export const needsPrivacyOptions = () => privacyOptionsRequired;
 
@@ -120,9 +131,22 @@ export function bannerSetup(): { lib: Lib; unitId: string } | null {
   return { lib, unitId: units(lib).banner };
 }
 
-/** Geçiş reklamı kullanılmıyor (zorunlu reklam yok); eski çağrılar için her zaman false. */
+/** true = geçiş reklamı gösterildi ve kapatıldı. Yüklü değilse beklemeden false. */
 export async function showInterstitial(): Promise<boolean> {
-  return false;
+  const l = lib;
+  const ad = interstitial;
+  if (!l || !ad?.loaded || !canRequestAds) return false;
+  return new Promise((resolve) => {
+    const done = (shown: boolean) => {
+      offClose();
+      offError();
+      loadInterstitial(l); // bir sonrakini hazırla
+      resolve(shown);
+    };
+    const offClose = ad.addAdEventListener(l.AdEventType.CLOSED, () => done(true));
+    const offError = ad.addAdEventListener(l.AdEventType.ERROR, () => done(false));
+    ad.show().catch(() => done(false));
+  });
 }
 
 /** true = oyuncu ödülü hak etti (videoyu sonuna kadar izledi). */
@@ -154,5 +178,7 @@ export async function showRewarded(): Promise<boolean> {
   });
 }
 
-/** Eski arayüz: geçiş reklamı olmadığı için bir şey yapmaz. */
-export function dropInterstitial() {}
+/** "Reklamsız" alınınca bekleyen geçiş reklamı atılır. */
+export function dropInterstitial() {
+  interstitial = null;
+}

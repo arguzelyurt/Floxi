@@ -88,7 +88,8 @@ export function difficultyFor(n: number): Difficulty {
     size,
     colors,
     lanes,
-    dockSize: hard && n >= 20 ? Math.max(2, baseDock - 1) : baseDock,
+    // 20'den sonra seviyelerin yarısında rıhtım 2 yerli (Zor seviyeler dahil); diğerleri nefes aldırır
+    dockSize: n >= 20 && (hard || (n > 20 && [1, 3, 6, 8].includes(n % 10))) ? Math.max(2, baseDock - 1) : baseDock,
     charges,
     layered: n > 3,
     hard,

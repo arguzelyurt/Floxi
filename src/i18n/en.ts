@@ -11,7 +11,7 @@ export const en: Record<keyof typeof tr, string> = {
   'common.notNow': 'Not now',
   'common.yes': 'Yes',
   'common.show': 'Show me',
-  'common.fairAds': 'No forced ads: nothing ever interrupts your game. There is a small banner at the bottom; videos are only for rewards and always optional.',
+  'common.fairAds': 'Ads never interrupt a level. There is a small banner at the bottom and an occasional short ad between levels; reward videos are always optional.',
 
   'tab.home': 'Home',
   'tab.daily': 'Daily',
@@ -427,7 +427,7 @@ export const en: Record<keyof typeof tr, string> = {
   'shop.starter': 'Starter pack',
   'shop.starterSub': '{g} gems + {c} coins + {k} cash + boosters · {h} h left',
   'shop.removeAds': 'Ad-free',
-  'shop.removeAdsSub': 'Removes the bottom banner; reward videos are always optional · +500 coins',
+  'shop.removeAdsSub': 'Removes the banner and between-level ads; reward videos are always optional · +500 coins',
   'shop.supporter': 'Supporter pack',
   'shop.supporterSub': 'Ad-free + get rewards without watching ads + {g} gems',
   'shop.rescue': 'Rescue pack',

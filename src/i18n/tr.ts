@@ -10,7 +10,7 @@ export const tr = {
   'common.notNow': 'Şimdi değil',
   'common.yes': 'Evet',
   'common.show': 'Göster',
-  'common.fairAds': 'Zorunlu reklam yok: oyunu hiçbir reklam durdurmaz. Altta küçük bir banner var; videolar yalnız ödül için ve isteğe bağlı.',
+  'common.fairAds': 'Seviye ortasında asla reklam çıkmaz. Altta küçük bir banner ve seviyeler arasında ara sıra kısa bir reklam var; ödüllü videolar isteğe bağlı.',
 
   // Sekmeler
   'tab.home': 'Ana sayfa',
@@ -436,7 +436,7 @@ export const tr = {
   'shop.starter': 'Başlangıç paketi',
   'shop.starterSub': '{g} elmas + {c} coin + {k} kağıt para + güçlendiriciler · {h} saat kaldı',
   'shop.removeAds': 'Reklamsız',
-  'shop.removeAdsSub': 'Alttaki banner reklam kalkar; ödüllü videolar zaten hep isteğe bağlı · +500 coin',
+  'shop.removeAdsSub': 'Banner ve seviye arası reklamlar kalkar; ödüllü videolar zaten hep isteğe bağlı · +500 coin',
   'shop.supporter': 'Destekçi paketi',
   'shop.supporterSub': 'Reklamsız + ödülleri reklam izlemeden al + {g} elmas',
   'shop.rescue': 'Kurtarma paketi',

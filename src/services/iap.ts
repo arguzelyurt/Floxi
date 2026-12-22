@@ -106,6 +106,14 @@ export async function restore(h: IapHandlers): Promise<void> {
   await refreshOwned(h);
 }
 
+/**
+ * Mağazanın tanımadığı ürün (açılmamış, onaylanmamış, çevrimdışı) ekranda gösterilmez.
+ * Geliştirmede mağaza yoktur: düzen görülebilsin diye hepsi görünür.
+ */
+export function canSell(productId: string): boolean {
+  return (__DEV__ && !connected) || products.some((p) => p.id === productId);
+}
+
 /** Uydurma dolar fiyatı gösterilmez: mağaza fiyatı yoksa "—" */
 export function priceFor(productId: string, _fallbackUsd: number): string {
   return products.find((p) => p.id === productId)?.displayPrice ?? '—';
