@@ -8,6 +8,7 @@ import { FX_LEVELS, Progress, SPEEDS, speedName } from '../game/storage';
 import { LangSetting, t } from '../i18n';
 import { Btn, Card, kit, TabHeader } from './kit';
 import PrivacySheet from './PrivacySheet';
+import { gameCenterAvailable, showAchievements } from '../services/gameCenter';
 
 interface Props {
   progress: Progress;
@@ -120,6 +121,20 @@ export default function SettingsScreen({ progress, update, onShop, onRestore, pr
           <Btn label={t('settings.backupMake')} onPress={shareCode} />
           <Btn label={t('settings.backupLoad')} onPress={() => { setBad(false); setPasteOpen(true); }} />
         </Card>
+
+        {gameCenterAvailable() && (
+          <>
+            <Text style={kit.section}>GAME CENTER</Text>
+            <Card>
+              <Btn
+                label={t('settings.achievements')}
+                onPress={async () => {
+                  if (!(await showAchievements(progress))) Alert.alert('Game Center', t('settings.gameCenterSignIn'));
+                }}
+              />
+            </Card>
+          </>
+        )}
 
         <Text style={kit.section}>{t('settings.privacy')}</Text>
         <Card>

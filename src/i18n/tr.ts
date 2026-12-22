@@ -423,6 +423,8 @@ export const tr = {
   'backup.confirmBody':
     'Yedek: seviye {bl}, {bg} elmas, {bc} coin.\nBu telefon: seviye {cl}, {cg} elmas, {cc} coin.\nYüklersen bu telefondaki ilerleme ve bakiyeler yedektekilerle değişir.',
   'backup.done': 'Yedek yüklendi',
+  'settings.achievements': 'Başarımlar',
+  'settings.gameCenterSignIn': 'Başarımlar için telefonun Ayarlar uygulamasında Game Center\'a giriş yap.',
   'settings.privacy': 'GİZLİLİK',
   'settings.privacyText':
     'Adil reklam sözü: ilk 10 seviyede, kaybettiğinde ve oyun ortasında asla reklam yok. Tüm ilerlemen telefonunda saklanır.',

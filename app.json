@@ -2,7 +2,7 @@
   "expo": {
     "name": "Floxi",
     "slug": "floxi",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -18,7 +18,10 @@
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true
       },
-      "requireFullScreen": true
+      "requireFullScreen": true,
+      "entitlements": {
+        "com.apple.developer.game-center": true
+      }
     },
     "android": {
       "versionCode": 10,

@@ -415,6 +415,8 @@ export const en: Record<keyof typeof tr, string> = {
   'backup.confirmBody':
     'Backup: level {bl}, {bg} gems, {bc} coins.\nThis phone: level {cl}, {cg} gems, {cc} coins.\nRestoring replaces the progress and balances on this phone with the backup.',
   'backup.done': 'Backup restored',
+  'settings.achievements': 'Achievements',
+  'settings.gameCenterSignIn': 'Sign in to Game Center in the Settings app to see achievements.',
   'settings.privacy': 'PRIVACY',
   'settings.privacyText':
     'Fair ads promise: no ads in the first 10 levels, when you lose, or mid-level. All your progress stays on your phone.',

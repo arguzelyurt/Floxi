@@ -69,6 +69,7 @@ import MarketScreen from './src/ui/MarketScreen';
 import DailyScreen from './src/ui/DailyScreen';
 import SettingsScreen from './src/ui/SettingsScreen';
 import TabBar, { Tab } from './src/ui/TabBar';
+import { initGameCenter, syncAchievements } from './src/services/gameCenter';
 import { buyItem, buySet, equipItem, Wallet } from './src/core/market';
 import { freeSpinReady } from './src/core/chests';
 import { GEM_COST, GEM_REWARD, CASH_REWARD, Currency } from './src/core/prices';
@@ -152,6 +153,11 @@ export default function App() {
     });
   }, []);
 
+  // Başarımlar: ilerleme değiştikçe Game Center'a bildirilir (yalnız iOS)
+  useEffect(() => {
+    if (progress) syncAchievements(progress);
+  }, [progress?.level, progress?.stars, progress?.daily.streak]);
+
   // Açılış: kayıt, gün değişimi, reklam izni + SDK, mağaza bağlantısı.
   useEffect(() => {
     initFirebase();
@@ -165,6 +171,7 @@ export default function App() {
       if (rolled.starterOfferAt !== p.starterOfferAt) saveProgress(rolled);
       setProgress(rolled);
       Ads.initAds(rolled.ads.removeAds).then(() => setAdsTick((t) => t + 1));
+      initGameCenter(rolled);
       Iap.initIap({
         onProducts() {
           setAdsTick((t) => t + 1);
